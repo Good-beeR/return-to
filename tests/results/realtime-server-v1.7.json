@@ -1,0 +1,65 @@
+{
+  "version": "1.7.0",
+  "date": "2026-12-11",
+  "runtime": "v24.24.0",
+  "method": "One ordinary Node.js server with production autoTick and two active WebSocket clients. Direct transport; commands chosen only from received snapshots.",
+  "limitations": "Precise bot aim does not establish human comfort or real internet conditions. No artificial transport delays, packet loss model or client prediction/rewind.",
+  "checks": {
+    "bothRolesCaptured": true,
+    "bothRolesHit": true,
+    "exactlyTwoManualReleases": true,
+    "noUnintendedOverload": true,
+    "sameFirstSectorProgression": true,
+    "noDamageDuringLesson": true,
+    "noSpuriousStallPause": true,
+    "authoritativeClockTracksRealTime": true,
+    "pauseFreezesSharedClock": true,
+    "identicalFinalSnapshots": true,
+    "seat0OrderedSnapshots": true,
+    "seat0ExactlyOnceEvents": true,
+    "seat1OrderedSnapshots": true,
+    "seat1ExactlyOnceEvents": true,
+    "delayedOldEpochIgnored": true,
+    "rttMeasured": true,
+    "noSocketOrProtocolErrors": true,
+    "realDisconnectFreezesSimulation": true,
+    "reservedSeatRecoversWithoutAutoResume": true,
+    "terminalMessageBeforeSocketClose": true,
+    "hostExitCleansRoom": true
+  },
+  "errors": [],
+  "cooperativeRun": {
+    "wallSeconds": 7.9668186169999995,
+    "simulationSeconds": 7.949999999999977,
+    "tick": 477,
+    "captures": [
+      1,
+      1
+    ],
+    "hits": [
+      1,
+      1
+    ],
+    "manualReleases": 2,
+    "overloads": 0
+  },
+  "rtt": [
+    {
+      "seat": 0,
+      "samples": 21,
+      "medianMs": 0.1963500000001659,
+      "p95Ms": 0.6551080000000127,
+      "minimumMs": 0.08122999999977765,
+      "maximumMs": 4.178172999999333
+    },
+    {
+      "seat": 1,
+      "samples": 21,
+      "medianMs": 0.10675799999989977,
+      "p95Ms": 0.5827210000000065,
+      "minimumMs": 0.03663400000004913,
+      "maximumMs": 2.0168400000002293
+    }
+  ],
+  "passed": true
+}

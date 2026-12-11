@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RETURN TO SENDER — Sector 07 · 1.9</title>
+
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="stage"></div>
+<div id="vignette"></div>
+<div id="grain"></div>
+<div id="scan"></div>
+<div id="labels"></div>
+
+<div id="hud" style="display:none">
+  <div id="chargeLabels" aria-live="off"></div>
+  <div id="onlineBadge" hidden aria-live="off"></div>
+  <div class="hud-top">
+    <section class="room-plate" aria-label="Сектор и волна">
+      <div class="rnum" id="roomNum">СЕКТОР 01 / 03</div>
+      <div class="rname" id="roomName">ПЕРИМЕТР</div>
+      <div class="sector-progress"><div class="wave-pips" id="wavePips" aria-hidden="true"></div><span id="waveMeta">Волна 1 / 2</span></div>
+      <div id="hazardStatus" hidden></div>
+    </section>
+    <section class="core-wrap" aria-label="Общая прочность">
+      <div class="vital" id="coreWrap">
+        <div class="core-label"><span>РЕАКТОР</span><span class="hp-num" id="coreNum">100</span></div>
+        <div class="core-bar"><div class="core-fill" id="coreFill"></div><div class="ticks"></div></div>
+        <div class="vital-detail" id="coreDetail">Целостность узла</div>
+      </div>
+      <div class="vital" id="teamWrap">
+        <div class="core-label"><span>КОМАНДА</span><span class="hp-num" id="teamNum">100</span></div>
+        <div class="core-bar"><div class="core-fill" id="teamFill"></div><div class="ticks"></div></div>
+        <div class="vital-detail" id="teamDetail">Общий запас прочности</div>
+      </div>
+    </section>
+    <div class="hud-right">
+      <div class="threat-status"><strong id="threatCount">00</strong><span>КОНТАКТЫ</span></div>
+      <div class="hud-btns">
+        <button class="icon-btn" id="btnHints" title="Управление и правила (/)" aria-label="Управление и правила" aria-expanded="false" aria-controls="controlsHelp">?</button>
+        <button class="icon-btn" id="btnSound" title="Звук (M)" aria-label="Переключить звук (M)">
+          <svg viewBox="0 0 24 24" id="icoSoundOn"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+          <svg viewBox="0 0 24 24" id="icoSoundOff" style="display:none"><path d="M3 9v6h4l5 5V4L7 9H3zm18.6 3l2.1-2.1-1.4-1.4-2.1 2.1-2.1-2.1-1.4 1.4 2.1 2.1-2.1 2.1 1.4 1.4 2.1-2.1 2.1 2.1 1.4-1.4-2.1-2.1z"/></svg>
+        </button>
+        <button class="icon-btn" id="btnPause" title="Пауза (Esc)" aria-label="Пауза (Esc)"><svg viewBox="0 0 24 24"><path d="M7 4h4v16H7zM13 4h4v16h-4z"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <div id="combo"><small>ЦЕПЬ ПЕРЕДАЧ</small><span id="comboVal">×1.25</span></div>
+  <section class="pcard p1" id="card1" style="--pc:var(--p1)" aria-label="АТЛАС: фазовый модуль">
+    <div class="operator-heading"><div class="operator-identity"><span class="operator-id">01</span><div class="pname">АТЛАС</div></div><div class="battery-readout" aria-label="Энергия поля"><span id="batteryLabel1">Поле</span><strong id="battery1">100%</strong></div></div>
+    <div class="battery-meter" aria-hidden="true"><i></i><b></b></div>
+    <div class="operator-state">
+      <div class="charge-ring" id="ring1"><div class="slot-ico" id="slot1"></div></div>
+      <div class="operator-readout"><div class="operator-meta"><div class="payload-name" id="payloadLabel1">ПОЛЕ ПЕРЕХВАТА</div><div class="aim-readout"><span>ПРИЦЕЛ</span><strong id="aimState1">Ручной</strong></div></div><div class="pstatus ready" id="status1">Готов к перехвату</div></div>
+      <div class="release-time" id="releaseTime1" hidden></div>
+    </div>
+    <div class="release-track" id="releaseBar1" aria-hidden="true"><i id="releaseFill1"></i></div>
+    <div class="pkeys"><span><kbd>W A S D</kbd> ход</span><span><kbd>Q E</kbd> поворот</span><span><kbd>F</kbd> портал</span></div>
+  </section>
+  <section class="pcard p2" id="card2" style="--pc:var(--p2)" aria-label="ВЕКТОР: фазовый модуль">
+    <div class="operator-heading"><div class="operator-identity"><span class="operator-id">02</span><div class="pname">ВЕКТОР</div></div><div class="battery-readout" aria-label="Энергия поля"><span id="batteryLabel2">Поле</span><strong id="battery2">100%</strong></div></div>
+    <div class="battery-meter" aria-hidden="true"><i></i><b></b></div>
+    <div class="operator-state">
+      <div class="charge-ring" id="ring2"><div class="slot-ico" id="slot2"></div></div>
+      <div class="operator-readout"><div class="operator-meta"><div class="payload-name" id="payloadLabel2">ПОЛЕ ПЕРЕХВАТА</div><div class="aim-readout"><span>ПРИЦЕЛ</span><strong id="aimState2">Ручной</strong></div></div><div class="pstatus ready" id="status2">Готов к перехвату</div></div>
+      <div class="release-time" id="releaseTime2" hidden></div>
+    </div>
+    <div class="release-track" id="releaseBar2" aria-hidden="true"><i id="releaseFill2"></i></div>
+    <div class="pkeys"><span><kbd>↑ ← ↓ →</kbd> ход</span><span><kbd>, .</kbd> поворот</span><span><kbd>R Shift</kbd> портал</span></div>
+  </section>
+  <aside id="contextGuide" aria-live="polite"><div class="guide-kicker" id="guideKicker">ПЕРЕХВАТ / 01</div><div id="guideTitle">Займите позиции у реактора</div><div id="guideText"></div></aside>
+  <aside id="toast" role="status" aria-live="polite"><div class="notice-kicker" id="toastTitle">СИСТЕМА</div><div id="toastText"></div></aside>
+  <section id="controlsHelp" hidden role="dialog" aria-modal="true" aria-label="Управление и правила">
+    <div class="help-heading"><div><span>УПРАВЛЕНИЕ</span><small>Игра приостановлена</small></div><button id="btnHintsClose" aria-label="Закрыть справку">×</button></div>
+    <div class="help-controls"><div><strong class="k1">01 / АТЛАС</strong><span><kbd>W A S D</kbd> движение</span><span><kbd>Q / E</kbd> ручной поворот</span><span><kbd>F</kbd> портал / выпуск</span></div><div><strong class="k2">02 / ВЕКТОР</strong><span><kbd>↑ ← ↓ →</kbd> движение</span><span><kbd>, / .</kbd> ручной поворот</span><span><kbd>R Shift</kbd> портал / выпуск</span></div></div>
+    <p><b>Без снаряда — удерживайте кнопку:</b> поле ловит встречный огонь и передаёт заряд напарнику. <b>С зарядом — нажмите эту же кнопку заново:</b> портал выпустит его. Если кнопка уже зажата, сначала отпустите её.</p>
+    <p><b>Движение задаёт направление.</b> Для точного поворота на месте удерживайте <kbd>Q / E</kbd> или <kbd>, / .</kbd>. Поворот одинаково работает с зарядом и без него, в том числе с открытым полем. Линия показывает путь выпуска; при почти точном наведении есть лёгкая доводка снаряда.</p>
+    <p>Над персонажем видно, у кого заряд и сколько осталось до <b>автовыпуска через 3 с</b>. При оглушении таймер останавливается.</p>
+    <p><b>Снаряды уничтожают друг друга при столкновении.</b> Выпускайте заряд навстречу угрозе для защиты. Ответный огонь опасен для команды и реактора — проверяйте линию перед выпуском.</p>
+    <p><b>В учебном секторе</b> поле не расходует заряд, ответный огонь не повреждает команду и реактор.</p>
+    <div class="help-footer"><kbd>Esc</kbd> продолжить <span>Геймпад: стики — ход / прицел · крестовина ← / → — поворот · RT — портал / выпуск</span></div>
+  </section>
+  <div id="restartHold"><span><kbd>R</kbd> Перезапуск операции</span><div class="rh-ring" id="rhRing"></div></div>
+</div>
+<div id="banner"><div class="b-inner"><div class="b-kicker" id="bannerKicker"></div><div class="b-title" id="bannerTitle"></div><div class="b-sub" id="bannerSub"></div></div></div>
+<div id="fps"></div>
+<div id="portraitHint">Поверните экран горизонтально — игра рассчитана на клавиатуру и широкий экран</div>
+
+<!-- ================= MENU ================= -->
+<div class="overlay show" id="menu">
+  <div class="menu-shell">
+    <main class="menu-content">
+      <div class="menu-eyebrow"><span class="menu-mark">07</span><span>СЕКТОР-7 / КООПЕРАТИВ НА ДВОИХ</span></div>
+      <div class="menu-rule"></div>
+      <h1 class="brand">RETURN<br><span>TO SENDER</span></h1>
+      <div class="menu-subtitle">ПРОТОКОЛ ВОССТАНОВЛЕНИЯ КОНТРОЛЯ</div>
+      <p class="menu-story">Сектор 07 вышел из-под контроля. Защитите энергетический узел вдвоём: <b>один ловит выстрел, второй направляет и выпускает его.</b></p>
+      <div class="menu-actions"><button class="btn primary" id="btnStart">На одном компьютере <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M5 19 19 5M6 5h13v13" stroke="currentColor" stroke-width="1.7"/></svg></button><button class="btn ghost primary" id="btnOnline">Играть по сети <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M5 19 19 5M6 5h13v13" stroke="currentColor" stroke-width="1.7"/></svg></button></div>
+      <details class="menu-instructions">
+        <summary>Управление и правила</summary>
+        <div class="menu-loop">
+          <div class="loop-step"><div class="n">01</div><div><strong>Перехват</strong><p>Удерживайте кнопку портала навстречу снаряду.</p></div></div>
+          <div class="loop-step"><div class="n">02</div><div><strong>Передача</strong><p>Снаряд мгновенно перемещается к напарнику.</p></div></div>
+          <div class="loop-step"><div class="n">03</div><div><strong>Ответный огонь</strong><p>Напарник вручную направляет линию и заново нажимает свою кнопку портала. Через 3 с заряд вылетит сам.</p></div></div>
+        </div>
+        <div class="menu-controls">
+          <div class="menu-control"><div class="name">01 / Атлас</div><div class="ctrl-row"><kbd>W A S D</kbd> движение</div><div class="ctrl-row"><kbd>F</kbd> портал / выпуск</div><div class="ctrl-row"><kbd>Q / E</kbd> ручной поворот</div></div>
+          <div class="menu-control"><div class="name">02 / Вектор</div><div class="ctrl-row"><kbd>↑ ← ↓ →</kbd> движение</div><div class="ctrl-row"><kbd>R Shift</kbd> портал / выпуск</div><div class="ctrl-row"><kbd>, / .</kbd> ручной поворот</div></div>
+        </div>
+        <p class="menu-mechanics">Первый учебный стрелок стоит на месте: попробуйте обе роли. Затем придёт подвижное подкрепление. Второй стрелок появится через 10 секунд после первого или раньше, если первого уничтожить. Движение задаёт направление; отдельные клавиши позволяют точно повернуться на месте. Управление одинаково с зарядом и без него. Встречные снаряды уничтожают друг друга. За пределами учебного сектора ответный огонь опасен для напарника и реактора; закрывайте поле между перехватами, чтобы избежать перегрева. Геймпад: левый стик — движение, правый — прицел, RT — портал / выпуск.</p>
+      </details>
+      <div class="menu-secondary"><button class="text-btn" id="btnArt">Обзор арен</button><button class="text-btn" id="btnTests">Диагностика</button></div>
+      <div class="menu-foot">Вдвоём за одним компьютером или по сети<br>Версия 1.9 / Архитектура, снаряды и повороты</div>
+    </main>
+    <div class="menu-scene-caption"><div class="scene-n">SECTOR 07</div><div class="scene-t">INTERCEPT PROTOCOL / ATLAS + VECTOR</div><div class="scene-line"></div></div>
+  </div>
+</div>
+<div class="overlay" id="onlineLobby" role="dialog" aria-modal="true" aria-labelledby="onlineTitle" aria-hidden="true">
+  <div class="panel online-panel">
+    <div class="rail-top"></div>
+    <div class="panel-inner">
+      <div class="brand-kicker" id="onlineRole">Два игрока · одна операция</div>
+      <h2 id="onlineTitle">Игра по сети</h2>
+      <p class="online-status" id="onlineStatus" role="status" aria-live="polite">Создайте комнату или откройте приглашение напарника.</p>
+      <p class="online-note" id="onlineServerNote" hidden>Для игры по сети откройте игру через сервер. Автономный файл работает на одном компьютере.</p>
+      <div id="onlineEntry">
+        <p class="online-note">Создатель комнаты играет за Атласа, напарник — за Вектора.</p>
+        <label class="online-check" id="onlineLocalTestOption" hidden><input type="checkbox" id="onlineLocalTest"><span><strong>Проверка двух окон на этом ПК</strong><small>Можно переключать окна без общей паузы.</small></span></label>
+        <button class="btn" id="onlineCreate">Создать комнату</button>
+        <div class="online-divider"><span>или подключиться</span></div>
+        <label class="online-input-label" for="onlineRoomInput">Ссылка приглашения или код комнаты</label>
+        <div class="online-input-row"><input id="onlineRoomInput" type="text" spellcheck="false" autocomplete="off" placeholder="Вставьте приглашение напарника" maxlength="512"><button class="btn ghost" id="onlineJoin">Войти</button></div>
+      </div>
+      <div id="onlineInRoom" hidden>
+        <p class="online-test-mode" id="onlineTestMode" hidden><strong>Проверка двух окон</strong><span>При переключении окна кнопки отпускаются, бой продолжается.</span></p>
+        <div id="onlinePlayers" class="online-players">
+          <div class="online-player" id="onlinePlayer0"><i aria-hidden="true"></i><div><strong>Атлас</strong><span>Ждём игрока</span></div></div>
+          <div class="online-player" id="onlinePlayer1"><i aria-hidden="true"></i><div><strong>Вектор</strong><span>Ждём игрока</span></div></div>
+        </div>
+        <div id="onlineInviteArea" hidden>
+          <label class="online-input-label" for="onlineInvite">Пригласить напарника</label>
+          <div class="online-input-row"><input id="onlineInvite" type="text" readonly aria-label="Ссылка приглашения"><button class="btn ghost" id="onlineCopy">Копировать</button></div>
+          <button class="btn ghost" id="onlineOpenSecond" hidden>Открыть второе окно</button>
+          <p class="online-note" id="onlineAddressHint" hidden>Эта ссылка открывается только на этом компьютере. Для напарника используйте сетевой адрес сервера.</p>
+        </div>
+        <p class="online-note" id="onlineRoomHint">Оба игрока нажимают «Я готов». Затем операция начинается.</p>
+        <p class="online-controls"><kbd>W A S D</kbd> движение · <kbd>Q / E</kbd> поворот · <kbd>F</kbd> портал / выпуск</p>
+        <button class="btn" id="onlineReady" disabled>Я готов</button>
+      </div>
+      <p class="online-error" id="onlineError" role="alert" hidden></p>
+      <div class="online-footer"><button class="btn ghost" id="onlineRetry" hidden>Подключиться снова</button><button class="text-btn" id="onlineLeave">В меню</button></div>
+    </div>
+    <div class="rail-bot"></div>
+  </div>
+</div>
+<div id="artBar"><button class="btn ghost" id="artPrev" aria-label="Предыдущий сектор">‹</button><span id="artTitle">СЕКТОР 1</span><button class="btn ghost" id="artNext" aria-label="Следующий сектор">›</button><button class="btn ghost" id="artFx" aria-pressed="false">ЭФФЕКТЫ: ВЫКЛ</button><button class="btn ghost" id="artMotion" aria-pressed="false">ДВИЖЕНИЕ: ВЫКЛ</button><button class="btn ghost" id="artExit">В меню</button></div>
+<div id="artHint">Арт-просмотр · реальная сцена и модели · без симуляции · ← / → сектор · H движение · F эффекты · Esc выход</div>
+
+<!-- ================= PAUSE ================= -->
+<div class="overlay" id="pause">
+  <div class="panel center-panel">
+    <div class="rail-top"></div>
+    <div class="panel-inner">
+      <h2 id="pauseTitle" style="color:var(--cyan)">Пауза</h2>
+      <div class="sub pause-sub" id="pauseSub">Симуляция приостановлена.</div>
+      <div class="btn-row">
+        <button class="btn" id="btnResume">Продолжить</button>
+        <button class="btn ghost" id="btnPauseSound">ЗВУК: ВКЛ</button>
+        <button class="btn ghost" id="btnPauseRestart">Перезапустить</button>
+        <button class="btn ghost" id="btnPauseMenu">В меню</button>
+      </div>
+      <div class="pause-keys">
+        <kbd>W A S D</kbd> + <kbd>F</kbd> — Атлас &nbsp;·&nbsp; <kbd>← ↑ ↓ →</kbd> + <kbd>R-Shift</kbd> — Вектор<br>
+        <kbd>Q / E</kbd> и <kbd>, / .</kbd> — удерживать для ручного поворота<br>
+        Движение задаёт направление; поворот одинаково работает с зарядом и без него<br>
+        Без заряда — удерживать портал; с зарядом — нажать заново для выпуска<br>
+        <kbd>Esc</kbd>/<kbd>P</kbd> — пауза · <kbd>M</kbd> — звук · удержать <kbd>R</kbd> — быстрый перезапуск
+      </div>
+    </div>
+    <div class="rail-bot"></div>
+  </div>
+</div>
+
+<!-- ================= END ================= -->
+<div class="overlay" id="end">
+  <div class="panel center-panel">
+    <div class="rail-top"></div>
+    <div class="panel-inner">
+      <div class="brand-kicker" id="endKicker">ОТЧЁТ ОБ ОПЕРАЦИИ</div>
+      <h2 id="endTitle">Контроль восстановлен</h2>
+      <div class="sub" id="endSub"></div>
+      <div class="rank-badge" id="endRank">A</div>
+      <div class="stat-grid" id="endStats"></div>
+      <div class="btn-row">
+        <button class="btn" id="btnAgain">Повторить операцию</button>
+        <button class="btn ghost" id="btnEndMenu">В меню</button>
+      </div>
+    </div>
+    <div class="rail-bot"></div>
+  </div>
+</div>
+
+<!-- ================= SELFTEST ================= -->
+<div class="overlay" id="selftest">
+  <div class="panel test-panel">
+    <div class="rail-top"></div>
+    <div class="panel-inner">
+      <div class="brand-kicker">АВТОПРОВЕРКА СИМУЛЯЦИИ · РЕГРЕССИОННЫЕ СЦЕНАРИИ</div>
+      <div class="test-sum" id="testSum" style="margin-top:8px"></div>
+      <div class="test-list" id="testList"></div>
+      <div class="btn-row"><button class="btn acid" id="btnTestsClose">Закрыть</button></div>
+    </div>
+    <div class="rail-bot"></div>
+  </div>
+</div>
+
+<!-- ================= ERROR ================= -->
+<div class="overlay" id="fatal">
+  <div class="panel err-panel">
+    <div class="rail-top"></div>
+    <div class="panel-inner">
+      <h2>Ошибка запуска</h2>
+      <p id="fatalMsg"></p>
+    </div>
+    <div class="rail-bot"></div>
+  </div>
+</div>
+
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module" src="./src/main.js"></script>
+</body></html>

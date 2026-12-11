@@ -1,0 +1,6 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> return-to-sender@1.9.0 test:realtime
+> node tests/network-realtime.mjs
+
+PASS real-time server: 21/21

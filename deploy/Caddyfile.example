@@ -1,0 +1,5 @@
+# Replace game.example.com with the domain pointed at your server.
+# Run Caddy on the same host as the game process/container.
+game.example.com {
+    reverse_proxy 127.0.0.1:3000
+}

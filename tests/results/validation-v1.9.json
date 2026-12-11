@@ -1,0 +1,76 @@
+{
+  "version": "1.9.0",
+  "date": "2026-12-11",
+  "runtime": "v24.24.0",
+  "previewSha256": "29fade6f4bda2bf6cf6df7cd311609ac4b5685bf5f3593ae449256b3cc2559b4",
+  "unit": {
+    "passed": 410,
+    "total": 410,
+    "command": "npm test",
+    "report": "unit-tests-v1.9.txt"
+  },
+  "realtimeServer": {
+    "passed": 21,
+    "total": 21,
+    "command": "npm run test:realtime",
+    "report": "realtime-server-v1.9.json"
+  },
+  "ordinaryOnlineBrowser": {
+    "passed": 21,
+    "total": 21,
+    "report": "browser-online-v1.9.json",
+    "method": "Two independent page sessions in one browser context (separate sessionStorage, opener=null), production buttons and native keyboard events, real automatically ticking Node server and WebSocket. requestAnimationFrame/Game.loop and the production input timer run normally. No artificial latency, no manual simulation stepping, no aim assignments, no overridden focus handlers. This headless runtime does not validate physical focus switching.",
+    "rendering": {
+      "viewport": {
+        "width": 700,
+        "height": 440
+      },
+      "deviceScaleFactor": 0.5,
+      "backend": "SwiftShader"
+    }
+  },
+  "enemyTurningRenderer": {
+    "passed": 25,
+    "total": 25,
+    "report": "browser-enemy-turn-v1.9.json",
+    "method": "Controlled fixed-time fixture in the actual WebGL renderer (Chromium SwiftShader), measuring model world matrices and visible warning mesh endpoints against authoritative simulation headings and real fired projectile velocities / charge displacement. Gameplay RAF is stopped; tutorial role swap is triggered by its normal successful-return event. Screenshots are actual rendered frames. This is not a human playtest, a network latency test, or a device FPS benchmark."
+  },
+  "projectileArt": {
+    "passed": 12,
+    "total": 12,
+    "report": "browser-projectiles-v1.9.json",
+    "method": "Actual WebGL source scene, stationary projectile fixtures at real camera scales. Model/material/pool checks are controlled, not a human aiming playtest."
+  },
+  "reactorImpactDecor": {
+    "passed": 7,
+    "total": 7,
+    "report": "browser-impact-v1.9.json"
+  },
+  "visualCapture": {
+    "frames": 12,
+    "report": "visual-capture-v1.9.json",
+    "method": "Controlled visual fixtures in actual WebGL renderer; not a human gameplay test."
+  },
+  "sourcePreservation": {
+    "passed": true,
+    "report": "source-preservation-v1.9.json"
+  },
+  "finalStandalone": {
+    "passed": 7,
+    "total": 7,
+    "report": "offline-final-v1.9.json"
+  },
+  "syntaxAndRelativeImports": {
+    "files": 52,
+    "passed": true
+  },
+  "limits": [
+    "No subjective two-human playtest or physical keyboard rollover check in this environment.",
+    "Visual fixtures use controlled rendering time; online and standalone smoke tests use real RAF and native keyboard events.",
+    "Browser rendering uses SwiftShader; this is not a gaming-hardware FPS measurement.",
+    "The two browser clients use separate page sessions in one Chromium engine; cross-engine compatibility and native OS focus switching were not verified.",
+    "No WAN, public HTTPS deployment, native Windows launcher or Docker runtime test in this iteration.",
+    "Turning can extend enemy preparation time for large target changes; player aim and attack telegraph durations remain unchanged."
+  ],
+  "passed": true
+}

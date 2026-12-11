@@ -1,0 +1,93 @@
+{
+  "method": "Two independent browser contexts, production buttons and native keyboard events, real automatically ticking Node server and WebSocket. requestAnimationFrame/Game.loop and the production input timer run normally. No artificial latency, no manual simulation stepping, no aim assignments, no overridden focus handlers. This headless runtime does not validate physical focus switching.",
+  "checks": {
+    "version17Visible": true,
+    "ordinaryRoomDefaultAndCreatorRoleExplained": true,
+    "creatorOwnsFirstSeat": true,
+    "ordinaryRoomDoesNotOfferSecondWindow": true,
+    "invitationContainsOnlyRoom": true
+  },
+  "errors": [],
+  "screenshots": [],
+  "engine": {
+    "protocolVersion": "1.3",
+    "product": "HeadlessChrome/158.0.8127.0",
+    "revision": "@df5c5abe6527926adf7ebf8540a8e6a0f9df7945",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+    "jsVersion": "15.8.62"
+  },
+  "failure": "page.waitForFunction: Timeout 30000ms exceeded.\n    at /workspace/scratch/b53bc1357b2c/ui-network-v17.mjs:27:106",
+  "failureRoom": {
+    "phase": "waiting",
+    "pauseReason": "disconnected",
+    "time": 0,
+    "players": [
+      {
+        "foreground": true,
+        "command": {
+          "mx": 0,
+          "mz": 0,
+          "turn": 0,
+          "catch": false,
+          "catchPressed": false,
+          "aim": null
+        },
+        "connected": true
+      },
+      {
+        "foreground": true,
+        "command": {
+          "mx": 0,
+          "mz": 0,
+          "turn": 0,
+          "catch": false,
+          "catchPressed": false,
+          "aim": null
+        },
+        "connected": false
+      }
+    ],
+    "heroes": [
+      {
+        "x": -2.4,
+        "z": 0.8,
+        "active": false,
+        "slot": false,
+        "held": false,
+        "stun": 0,
+        "cooldown": 0
+      },
+      {
+        "x": 2.4,
+        "z": 0.8,
+        "active": false,
+        "slot": false,
+        "held": false,
+        "stun": 0,
+        "cooldown": 0
+      }
+    ]
+  },
+  "failureClients": [
+    {
+      "gamePhase": "menu",
+      "onlineStatus": "connected",
+      "roomPhase": "waiting",
+      "pauseReason": "disconnected",
+      "foreground": true,
+      "active": false,
+      "keys": [],
+      "pendingPause": false,
+      "errors": ""
+    },
+    {
+      "gamePhase": "menu",
+      "onlineStatus": "error",
+      "foreground": true,
+      "active": false,
+      "keys": [],
+      "pendingPause": false,
+      "errors": "В комнате уже два игрока."
+    }
+  ]
+}

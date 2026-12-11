@@ -1,0 +1,139 @@
+{
+  "version": "1.9",
+  "method": "Controlled visual fixtures in actual WebGL renderer; not a human gameplay test.",
+  "errors": [],
+  "shots": [
+    {
+      "name": "menu-1440",
+      "calls": 255,
+      "triangles": 43718,
+      "memory": {
+        "geometries": 164,
+        "textures": 11
+      },
+      "phase": "menu",
+      "room": 0
+    },
+    {
+      "name": "arena-1-1440",
+      "calls": 419,
+      "triangles": 63236,
+      "memory": {
+        "geometries": 216,
+        "textures": 19
+      },
+      "phase": "art",
+      "room": 0
+    },
+    {
+      "name": "effects-1-1440",
+      "calls": 438,
+      "triangles": 63912,
+      "memory": {
+        "geometries": 223,
+        "textures": 22
+      },
+      "phase": "art",
+      "room": 0
+    },
+    {
+      "name": "arena-2-1440",
+      "calls": 499,
+      "triangles": 77958,
+      "memory": {
+        "geometries": 279,
+        "textures": 31
+      },
+      "phase": "art",
+      "room": 1
+    },
+    {
+      "name": "effects-2-1440",
+      "calls": 518,
+      "triangles": 78634,
+      "memory": {
+        "geometries": 279,
+        "textures": 31
+      },
+      "phase": "art",
+      "room": 1
+    },
+    {
+      "name": "arena-3-1440",
+      "calls": 574,
+      "triangles": 87300,
+      "memory": {
+        "geometries": 361,
+        "textures": 40
+      },
+      "phase": "art",
+      "room": 2
+    },
+    {
+      "name": "effects-3-1440",
+      "calls": 613,
+      "triangles": 89848,
+      "memory": {
+        "geometries": 368,
+        "textures": 40
+      },
+      "phase": "art",
+      "room": 2
+    },
+    {
+      "name": "tutorial-hud-1440",
+      "calls": 377,
+      "triangles": 58020,
+      "memory": {
+        "geometries": 363,
+        "textures": 41
+      },
+      "phase": "playing",
+      "room": 0
+    },
+    {
+      "name": "loaded-hud-1440",
+      "calls": 380,
+      "triangles": 58470,
+      "memory": {
+        "geometries": 363,
+        "textures": 41
+      },
+      "phase": "playing",
+      "room": 0
+    },
+    {
+      "name": "loaded-hud-960",
+      "calls": 380,
+      "triangles": 58470,
+      "memory": {
+        "geometries": 363,
+        "textures": 41
+      },
+      "phase": "playing",
+      "room": 0
+    },
+    {
+      "name": "loaded-hud-800",
+      "calls": 380,
+      "triangles": 58470,
+      "memory": {
+        "geometries": 363,
+        "textures": 41
+      },
+      "phase": "playing",
+      "room": 0
+    },
+    {
+      "name": "online-lobby-1440",
+      "calls": 255,
+      "triangles": 43718,
+      "memory": {
+        "geometries": 363,
+        "textures": 41
+      },
+      "phase": "menu",
+      "room": 0
+    }
+  ]
+}

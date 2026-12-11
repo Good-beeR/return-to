@@ -1,0 +1,88 @@
+{
+  "version": "1.7.0",
+  "date": "2026-12-11",
+  "runtime": "v24.24.0",
+  "platform": "linux",
+  "browserLaunch": "Emulated Linux xdg-open via an isolated child-process PATH; no real browser is opened.",
+  "processCreationObservation": "Node child_process APIs are instrumented in isolated CLI test children; this environment does not expose their /proc process tree.",
+  "nativeWindowsTested": false,
+  "checks": {
+    "ordinaryCliStartsOneServer": {
+      "passed": true,
+      "detail": {
+        "pid": 16,
+        "port": 44523
+      }
+    },
+    "httpClientOnSamePort": {
+      "passed": true
+    },
+    "ordinaryStartupDoesNotLaunchBrowser": {
+      "passed": true
+    },
+    "websocketAndHttpShareOneListener": {
+      "passed": true
+    },
+    "createAllocatesRoomsOnDemand": {
+      "passed": true
+    },
+    "roomCreationDoesNotSpawnProcesses": {
+      "passed": true
+    },
+    "openFlagInvokesOnlyTheFakeLauncher": {
+      "passed": true
+    },
+    "launchUsesActualAssignedLocalPort": {
+      "passed": true
+    },
+    "healthAlreadyReadyAtBrowserInvocation": {
+      "passed": true
+    },
+    "occupiedPortExitsWithFailure": {
+      "passed": true,
+      "detail": {
+        "code": 1,
+        "stderr": "listen EADDRINUSE: address already in use 127.0.0.1:44523"
+      }
+    },
+    "occupiedPortHasClearAddressInUseError": {
+      "passed": true
+    },
+    "occupiedPortNeverLaunchesBrowser": {
+      "passed": true
+    },
+    "existingServerRemainsHealthy": {
+      "passed": true
+    }
+  },
+  "errors": [],
+  "launchInvocation": {
+    "url": "http://localhost:46729/",
+    "args": [
+      "http://localhost:46729/"
+    ],
+    "parentPid": 28,
+    "invokedAt": 1796992656550,
+    "healthStatus": 200,
+    "health": {
+      "ok": true,
+      "protocol": 2,
+      "rooms": 0
+    }
+  },
+  "spawnAudit": [
+    {
+      "pid": 28,
+      "method": "spawn",
+      "command": "xdg-open",
+      "args": [
+        "http://localhost:46729/"
+      ]
+    }
+  ],
+  "passed": true,
+  "cleanup": {
+    "childrenExited": true,
+    "temporaryLauncherRemoved": true
+  }
+}

@@ -1,0 +1,37 @@
+export const CFG={
+  dt:1/60,maxCatchup:5,maxFrameDt:.1,
+  hero:{radius:.42,speed:4.6,catchSpeed:.70,turnRate:10,catchTurnRate:4.0,acceleration:38,braking:48,turnAcceleration:42,
+    catchRange:1.5,catchHalf:55*Math.PI/180,catchCost:.16,portalDrain:.32,chargeRegen:.50,rechargeDelay:.45,minActivation:.20,overheatTime:2.5,
+    releaseDelay:.42,stunTime:.42,stunImmunity:1.15,knockback:2.6,knockbackDrag:11,
+    manualTurnRate:2.4,deviceOff:.45,aimPreview:7},
+  combo:{per:.25,max:4,speedPer:.06},
+  proj:{orbR:.16,orbSpeed:8.2,returnSpeed:10.4,orbDmg:25,orbCoreDmg:8,
+    neutralSpeed:5.0,neutralLife:7,neutralDmg:34,neutralCap:1,neutralTeamDmg:6,neutralCoreDmg:6,
+    emitterPeriod:7.0,emitterJitter:1.0,emitterInitial:2.6,emitterWindup:1.15,emitterClearance:4.5,emitterMuzzle:.82,
+    bombR:.26,bombSpeed:3.7,bombDmg:30,bombAoE:2.3,bombCoreDmg:18,bombFuse:5,
+    barrelDmg:40,barrelCoreDmg:14,maxProj:60,selfLock:.45},
+  core:{hp:100,radius:.9,healOnRoom:12},
+  team:{hp:100,healOnRoom:12,orbDamage:8,bombDamage:16,barrelDamage:14,ramDamage:12},
+  ai:{decisionInterval:.65,targetCommit:1.6,targetMaxFocus:6,responseHold:1.25,relocateMin:1.4,relocateMaxTime:2.4,coreClearance:1.6},
+  barrel:{radius:.5,friction:2.4,catchMin:.8,releaseSpeed:6.2},
+  enemy:{
+    shooter:{providesAmmo:true,hp:40,radius:.45,fireCd:2.9,telegraph:.72,strafe:2.0,range:5.9,acceleration:8,braking:12},
+    shield:{providesAmmo:true,hp:70,radius:.55,turnRate:.85,halfArc:70*Math.PI/180,openEvery:3.8,openTime:2.8,counterWindow:2.0,fireCd:4.8,telegraph:.78,speed:1.25,holdDist:4.0,acceleration:3.8,braking:7.5},
+    bomber:{providesAmmo:true,hp:55,radius:.5,fireCd:4.0,telegraph:1.05,keepDist:6.5,speed:1.6,acceleration:5,braking:9},
+    rammer:{providesAmmo:false,hp:65,radius:.5,chargeSpeed:10.5,telegraph:.9,chargeTime:.85,recover:1.8,strafe:2.2,cd:2.5,coreDmg:10,acceleration:7,braking:12}},
+  attackSpacing:.48,spawnTelegraph:1,intermission:3,restartHold:.7
+};
+export const PAL={
+  sky:0x344a54,fog:0x344a54,
+  floor:0x59615f,crack:0x3e4c50,paint:0xc9a86e,
+  ink:0x18272d,cream:0xf0e3c9,creamDim:0xc1bdab,ash:0x91a0a0,
+  panel:0x354b52,panelHi:0x50676b,panelLo:0x25383f,
+  rust:0xbc8050,rustHi:0xd9a368,rustDk:0x815e46,
+  acid:0xb8de79,acidDk:0x719650,
+  magenta:0xe28cac,magentaDk:0x9a5f79,
+  cyan:0x79d9d4,cyanDk:0x4c8f92,
+  amber:0xf5b65e,gold:0xffe2a1,
+  steel:0xa4b0ab,steelDk:0x52686c,iron:0x2d4149,
+  p1:0xf2b65b,p1dk:0xb0793c,p2:0x73d2cf,p2dk:0x3f8288,
+  hazard:0xc2a5ff,danger:0xff7061,white:0xffffff
+};

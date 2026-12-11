@@ -1,0 +1,802 @@
+{
+  "version": "1.9.0",
+  "method": "Controlled fixed-time fixture in the actual WebGL renderer (Chromium SwiftShader), measuring model world matrices and visible warning mesh endpoints against authoritative simulation headings and real fired projectile velocities / charge displacement. Gameplay RAF is stopped; tutorial role swap is triggered by its normal successful-return event. Screenshots are actual rendered frames. This is not a human playtest, a network latency test, or a device FPS benchmark.",
+  "checks": {
+    "midpoint_shooter": true,
+    "midpoint_shield": true,
+    "midpoint_bomber": true,
+    "midpoint_rammer": true,
+    "midpoint_teacher": true,
+    "short_arc_shooter": true,
+    "short_arc_shield": true,
+    "short_arc_bomber": true,
+    "short_arc_rammer": true,
+    "short_arc_teacher": true,
+    "start_without_snap_shooter": true,
+    "body_signal_physics_shooter": true,
+    "start_without_snap_shield": true,
+    "body_signal_physics_shield": true,
+    "start_without_snap_bomber": true,
+    "body_signal_physics_bomber": true,
+    "start_without_snap_rammer": true,
+    "body_signal_physics_rammer": true,
+    "start_without_snap_teacher": true,
+    "body_signal_physics_teacher": true,
+    "teacher_role_swap_smooth": true,
+    "teacher_stays_planted_and_waits": true,
+    "teacher_warning_and_release_match": true,
+    "noRuntimeErrors": true,
+    "noMaterialWarnings": true
+  },
+  "errors": [],
+  "warnings": [],
+  "observations": {
+    "midpoint": [
+      {
+        "kind": "shooter",
+        "start": {
+          "forward": {
+            "x": 0,
+            "z": 1
+          },
+          "x": 0,
+          "z": 0,
+          "visible": true,
+          "yaw": 0
+        },
+        "middle": {
+          "forward": {
+            "x": 0.0233312161070193,
+            "z": 0.9997277901283766
+          },
+          "x": 0,
+          "z": 0,
+          "visible": true,
+          "yaw": 0.02333333333333349
+        },
+        "end": {
+          "forward": {
+            "x": 0.0466497302393557,
+            "z": 0.9989113087099352
+          },
+          "x": 0,
+          "z": 0,
+          "visible": true,
+          "yaw": 0.0466666666666667
+        },
+        "bisector": {
+          "x": 0.02333121610701916,
+          "z": 0.9997277901283766
+        },
+        "correct": true,
+        "physicalStepDegrees": 2.6738030439438436,
+        "allowedStepDegrees": 2.6738030439438414,
+        "bounded": true
+      },
+      {
+        "kind": "shield",
+        "start": {
+          "forward": {
+            "x": 0,
+            "z": 1
+          },
+          "x": 0,
+          "z": 0,
+          "visible": true,
+          "yaw": 0
+        },
+        "middle": {
+          "forward": {
+            "x": 0.00708327410074665,
+            "z": 0.9999749132993357
+          },
+          "x": 0,
+          "z": 0,
+          "visible": true,
+          "yaw": 0.007083333333333392
+        },
+        "end": {
+          "forward": {
+            "x": 0.014166192809539055,
+            "z": 0.9998996544560274
+          },
+          "x": 0,
+          "z": 0,
+          "visible": true,
+          "yaw": 0.014166666666666721
+        },
+        "bisector": {
+          "x": 0.007083274100746618,
+          "z": 0.9999749132993356
+        },
+        "correct": true,
+        "physicalStepDegrees": 0.8116902097686695,
+        "allowedStepDegrees": 0.8116902097686662,
+        "bounded": true
+      },
+      {
+        "kind": "bomber",
+        "start": {
+          "forward": {
+            "x": 0,
+            "z": 1
+          },
+          "x": 0,
+          "z": 0,
+          "visible": true,
+          "yaw": 0
+        },
+        "middle": {
+          "forward": {
+            "x": 0.018332306344419805,
+            "z": 0.9998319491515033
+          },
+          "x": 0,
+          "z": 0,
+          "visible": true,
+          "yaw": 0.018333333333333375
+        },
+        "end": {
+          "forward": {
+            "x": 0.03665845116956739,
+            "z": 0.9993278530881887
+          },
+          "x": 0,
+          "z": 0,
+          "visible": true,
+          "yaw": 0.03666666666666669
+        },
+        "bisector": {
+          "x": 0.018332306344419777,
+          "z": 0.9998319491515034
+        },
+        "correct": true,
+        "physicalStepDegrees": 2.1008452488130196,
+        "allowedStepDegrees": 2.1008452488130183,
+        "bounded": true
+      },
+      {
+        "kind": "rammer",
+        "start": {
+          "forward": {
+            "x": 0,
+            "z": 1
+          },
+          "x": 0,
+          "z": 0,
+          "visible": true,
+          "yaw": 0
+        },
+        "middle": {
+          "forward": {
+            "x": 0.024997395914712305,
+            "z": 0.9996875162757026
+          },
+          "x": 0,
+          "z": 0,
+          "visible": true,
+          "yaw": 0.024999999999999974
+        },
+        "end": {
+          "forward": {
+            "x": 0.049979169270678435,
+            "z": 0.9987502603949663
+          },
+          "x": 0,
+          "z": 0,
+          "visible": true,
+          "yaw": 0.05000000000000011
+        },
+        "bisector": {
+          "x": 0.024997395914712384,
+          "z": 0.9996875162757025
+        },
+        "correct": true,
+        "physicalStepDegrees": 2.8647889756541223,
+        "allowedStepDegrees": 2.864788975654116,
+        "bounded": true
+      },
+      {
+        "kind": "teacher",
+        "start": {
+          "forward": {
+            "x": 0,
+            "z": 1
+          },
+          "x": 0,
+          "z": 0,
+          "visible": true,
+          "yaw": 0
+        },
+        "middle": {
+          "forward": {
+            "x": 0.0233312161070193,
+            "z": 0.9997277901283766
+          },
+          "x": 0,
+          "z": 0,
+          "visible": true,
+          "yaw": 0.02333333333333349
+        },
+        "end": {
+          "forward": {
+            "x": 0.0466497302393557,
+            "z": 0.9989113087099352
+          },
+          "x": 0,
+          "z": 0,
+          "visible": true,
+          "yaw": 0.0466666666666667
+        },
+        "bisector": {
+          "x": 0.02333121610701916,
+          "z": 0.9997277901283766
+        },
+        "correct": true,
+        "physicalStepDegrees": 2.6738030439438436,
+        "allowedStepDegrees": 2.6738030439438414,
+        "bounded": true
+      }
+    ],
+    "shortArc": [
+      {
+        "kind": "shooter",
+        "middle": {
+          "x": -1,
+          "z": 2.220446049250313e-16
+        },
+        "physicalStepDegrees": 0.3999999999999752,
+        "shortArc": true
+      },
+      {
+        "kind": "shield",
+        "middle": {
+          "x": -1,
+          "z": 2.220446049250313e-16
+        },
+        "physicalStepDegrees": 0.3999999999999752,
+        "shortArc": true
+      },
+      {
+        "kind": "bomber",
+        "middle": {
+          "x": -1,
+          "z": 2.220446049250313e-16
+        },
+        "physicalStepDegrees": 0.3999999999999752,
+        "shortArc": true
+      },
+      {
+        "kind": "rammer",
+        "middle": {
+          "x": -1,
+          "z": 2.220446049250313e-16
+        },
+        "physicalStepDegrees": 0.3999999999999752,
+        "shortArc": true
+      },
+      {
+        "kind": "teacher",
+        "middle": {
+          "x": -1,
+          "z": 2.220446049250313e-16
+        },
+        "physicalStepDegrees": 0.3999999999999752,
+        "shortArc": true
+      }
+    ],
+    "attacks": [
+      {
+        "kind": "shooter",
+        "noStartSnap": true,
+        "began": true,
+        "startSample": {
+          "start": {
+            "forward": {
+              "x": 0.9997407100037996,
+              "z": 0.02277087528178645
+            },
+            "x": 0,
+            "z": 0,
+            "visible": true,
+            "yaw": 1.5480234832222437
+          },
+          "middle": {
+            "forward": {
+              "x": 0.9999351753998357,
+              "z": 0.011386175745183304
+            },
+            "x": 0,
+            "z": 0,
+            "visible": true,
+            "yaw": 1.5594099050085701
+          },
+          "end": {
+            "forward": {
+              "x": 1,
+              "z": 2.220446049250313e-16
+            },
+            "x": 0,
+            "z": 0,
+            "visible": true,
+            "yaw": 1.5707963267948966
+          },
+          "bisector": {
+            "x": 0.9999351753998356,
+            "z": 0.011386175745183249
+          },
+          "correct": true
+        },
+        "signal": {
+          "visible": true,
+          "sameRoot": true,
+          "direction": {
+            "x": 1,
+            "z": 2.220446049250313e-16
+          },
+          "start": {
+            "x": 0.6500000000000004,
+            "z": 1.4432899320127043e-16
+          },
+          "end": {
+            "x": 11.84,
+            "z": 2.6290081223123707e-15
+          }
+        },
+        "locked": {
+          "x": 1,
+          "z": 0
+        },
+        "physical": {
+          "x": 1,
+          "z": 0
+        },
+        "elapsed": 0.7333333333333342,
+        "telegraph": 0.72,
+        "bodyLineAndAttackAgree": true,
+        "fullWarning": true
+      },
+      {
+        "kind": "shield",
+        "noStartSnap": true,
+        "began": true,
+        "startSample": {
+          "start": {
+            "forward": {
+              "x": 0.9999383270512023,
+              "z": 0.011105948588154169
+            },
+            "x": 0,
+            "z": 0,
+            "visible": true,
+            "yaw": 1.5596901498889104
+          },
+          "middle": {
+            "forward": {
+              "x": 0.9999845816439379,
+              "z": 0.005553059913132264
+            },
+            "x": 0,
+            "z": 0,
+            "visible": true,
+            "yaw": 1.5652432383419035
+          },
+          "end": {
+            "forward": {
+              "x": 1,
+              "z": 2.220446049250313e-16
+            },
+            "x": 0,
+            "z": 0,
+            "visible": true,
+            "yaw": 1.5707963267948966
+          },
+          "bisector": {
+            "x": 0.9999845816439377,
+            "z": 0.005553059913132096
+          },
+          "correct": true
+        },
+        "signal": {
+          "visible": true,
+          "sameRoot": true,
+          "direction": {
+            "x": 1,
+            "z": 2.220446049250313e-16
+          },
+          "start": {
+            "x": 0.75,
+            "z": 1.6653345369377348e-16
+          },
+          "end": {
+            "x": 11.84,
+            "z": 2.6290081223123707e-15
+          }
+        },
+        "locked": {
+          "x": 1,
+          "z": 0
+        },
+        "physical": {
+          "x": 1,
+          "z": 0
+        },
+        "elapsed": 0.7833333333333345,
+        "telegraph": 0.78,
+        "bodyLineAndAttackAgree": true,
+        "fullWarning": true
+      },
+      {
+        "kind": "bomber",
+        "noStartSnap": true,
+        "began": true,
+        "startSample": {
+          "start": {
+            "forward": {
+              "x": 0.9996592531168418,
+              "z": 0.02610321163915108
+            },
+            "x": 0,
+            "z": 0,
+            "visible": true,
+            "yaw": 1.5446901498889105
+          },
+          "middle": {
+            "forward": {
+              "x": 0.9999148096505126,
+              "z": 0.01305271778516548
+            },
+            "x": 0,
+            "z": 0,
+            "visible": true,
+            "yaw": 1.5577432383419036
+          },
+          "end": {
+            "forward": {
+              "x": 1,
+              "z": 2.220446049250313e-16
+            },
+            "x": 0,
+            "z": 0,
+            "visible": true,
+            "yaw": 1.5707963267948966
+          },
+          "bisector": {
+            "x": 0.9999148096505126,
+            "z": 0.01305271778516548
+          },
+          "correct": true
+        },
+        "signal": {
+          "visible": true,
+          "sameRoot": true,
+          "direction": {
+            "x": 1,
+            "z": 2.220446049250313e-16
+          },
+          "start": {
+            "x": 0.7000000000000002,
+            "z": 1.5543122344752196e-16
+          },
+          "end": {
+            "x": 11.740000000000002,
+            "z": 2.606803661819868e-15
+          }
+        },
+        "locked": {
+          "x": 1,
+          "z": 0
+        },
+        "physical": {
+          "x": 1,
+          "z": 0
+        },
+        "elapsed": 1.0500000000000007,
+        "telegraph": 1.05,
+        "bodyLineAndAttackAgree": true,
+        "fullWarning": true
+      },
+      {
+        "kind": "rammer",
+        "noStartSnap": true,
+        "began": true,
+        "startSample": {
+          "start": {
+            "forward": {
+              "x": 0.9999554481540361,
+              "z": 0.009439370056367859
+            },
+            "x": 0,
+            "z": 0,
+            "visible": true,
+            "yaw": 1.5613568165555771
+          },
+          "middle": {
+            "forward": {
+              "x": 0.9999888619764814,
+              "z": 0.004719737596732277
+            },
+            "x": 0,
+            "z": 0,
+            "visible": true,
+            "yaw": 1.566076571675237
+          },
+          "end": {
+            "forward": {
+              "x": 1,
+              "z": 2.220446049250313e-16
+            },
+            "x": 0,
+            "z": 0,
+            "visible": true,
+            "yaw": 1.5707963267948966
+          },
+          "bisector": {
+            "x": 0.9999888619764814,
+            "z": 0.004719737596732227
+          },
+          "correct": true
+        },
+        "signal": {
+          "visible": true,
+          "sameRoot": true,
+          "direction": {
+            "x": 1,
+            "z": 2.220446049250313e-16
+          },
+          "start": {
+            "x": 0,
+            "z": 0
+          },
+          "end": {
+            "x": 8.924999999999999,
+            "z": 1.981748098955904e-15
+          }
+        },
+        "locked": {
+          "x": 1,
+          "z": 0
+        },
+        "physical": {
+          "x": 1,
+          "z": 0
+        },
+        "elapsed": 0.916666666666668,
+        "telegraph": 0.9,
+        "bodyLineAndAttackAgree": true,
+        "fullWarning": true
+      },
+      {
+        "kind": "teacher",
+        "noStartSnap": true,
+        "began": true,
+        "startSample": {
+          "start": {
+            "forward": {
+              "x": 0.9997407100037996,
+              "z": 0.02277087528178645
+            },
+            "x": 0,
+            "z": 0,
+            "visible": true,
+            "yaw": 1.5480234832222437
+          },
+          "middle": {
+            "forward": {
+              "x": 0.9999351753998357,
+              "z": 0.011386175745183304
+            },
+            "x": 0,
+            "z": 0,
+            "visible": true,
+            "yaw": 1.5594099050085701
+          },
+          "end": {
+            "forward": {
+              "x": 1,
+              "z": 2.220446049250313e-16
+            },
+            "x": 0,
+            "z": 0,
+            "visible": true,
+            "yaw": 1.5707963267948966
+          },
+          "bisector": {
+            "x": 0.9999351753998356,
+            "z": 0.011386175745183249
+          },
+          "correct": true
+        },
+        "signal": {
+          "visible": true,
+          "sameRoot": true,
+          "direction": {
+            "x": 1,
+            "z": 2.220446049250313e-16
+          },
+          "start": {
+            "x": 0.6500000000000004,
+            "z": 1.4432899320127043e-16
+          },
+          "end": {
+            "x": 11.84,
+            "z": 2.6290081223123707e-15
+          }
+        },
+        "locked": {
+          "x": 1,
+          "z": 0
+        },
+        "physical": {
+          "x": 1,
+          "z": 0
+        },
+        "elapsed": 1.1000000000000008,
+        "telegraph": 1.1,
+        "bodyLineAndAttackAgree": true,
+        "fullWarning": true
+      }
+    ],
+    "teacherRoleSwap": {
+      "maxStepDegrees": 2.6738030439438565,
+      "allowedStepDegrees": 2.6738030439438414,
+      "changedRoles": true,
+      "bounded": true,
+      "hasIntermediateOrientation": true,
+      "planted": true,
+      "noShotDuringSwap": true,
+      "warningAligned": true,
+      "releasedAlongVisibleWarning": true
+    }
+  },
+  "shots": [
+    {
+      "name": "teacher-01-role-swap",
+      "time": 0,
+      "stage": "swap",
+      "state": "recover",
+      "headingDegrees": 146.30993247402023,
+      "visible": {
+        "forward": {
+          "x": -0.8320502943378438,
+          "z": 0.5547001962252293
+        },
+        "x": 0,
+        "z": -2.4,
+        "visible": true,
+        "yaw": -0.982793723247329
+      },
+      "signal": {
+        "visible": false,
+        "sameRoot": true,
+        "direction": {
+          "x": -0.8320502943378438,
+          "z": 0.5547001962252291
+        },
+        "start": {
+          "x": -0.540832691319598,
+          "z": -2.0394448724536005
+        },
+        "end": {
+          "x": -9.85147548496007,
+          "z": 4.167650323306713
+        }
+      },
+      "projectiles": []
+    },
+    {
+      "name": "teacher-02-mid-turn",
+      "time": 0.35,
+      "stage": "swap",
+      "state": "idle",
+      "headingDegrees": 90.16006855119944,
+      "visible": {
+        "forward": {
+          "x": -0.002793719613211852,
+          "z": 0.9999960975577469
+        },
+        "x": 0,
+        "z": -2.4,
+        "visible": true,
+        "yaw": -0.0027937232473273454
+      },
+      "signal": {
+        "visible": false,
+        "sameRoot": true,
+        "direction": {
+          "x": -0.002793719613211852,
+          "z": 0.9999960975577469
+        },
+        "start": {
+          "x": -0.001815917748587706,
+          "z": -1.750002536587464
+        },
+        "end": {
+          "x": -0.03307764022042833,
+          "z": 9.439953795083722
+        }
+      },
+      "projectiles": []
+    },
+    {
+      "name": "teacher-03-warning",
+      "time": 1.2000000000000006,
+      "stage": "catch",
+      "state": "aim",
+      "headingDegrees": 33.69006752597979,
+      "visible": {
+        "forward": {
+          "x": 0.8320502943378438,
+          "z": 0.5547001962252293
+        },
+        "x": 0,
+        "z": -2.4,
+        "visible": true,
+        "yaw": 0.982793723247329
+      },
+      "signal": {
+        "visible": true,
+        "sameRoot": true,
+        "direction": {
+          "x": 0.8320502943378437,
+          "z": 0.5547001962252293
+        },
+        "start": {
+          "x": 0.5408326913195989,
+          "z": -2.0394448724536005
+        },
+        "end": {
+          "x": 11.84,
+          "z": 5.493333333333335
+        }
+      },
+      "projectiles": []
+    },
+    {
+      "name": "teacher-04-release",
+      "time": 2.3499999999999965,
+      "stage": "catch",
+      "state": "recover",
+      "headingDegrees": 33.69006752597979,
+      "visible": {
+        "forward": {
+          "x": 0.8320502943378438,
+          "z": 0.5547001962252293
+        },
+        "x": 0,
+        "z": -2.4,
+        "visible": true,
+        "yaw": 0.982793723247329
+      },
+      "signal": {
+        "visible": false,
+        "sameRoot": true,
+        "direction": {
+          "x": 0.8320502943378437,
+          "z": 0.5547001962252293
+        },
+        "start": {
+          "x": 0.5408326913195989,
+          "z": -2.0394448724536005
+        },
+        "end": {
+          "x": 11.84,
+          "z": 5.493333333333335
+        }
+      },
+      "projectiles": [
+        {
+          "kind": "orb",
+          "x": 0.5408326913195983,
+          "z": -2.039444872453601,
+          "vx": 4.825891707159493,
+          "vz": 3.2172611381063287
+        }
+      ]
+    }
+  ],
+  "result": {
+    "passed": 25,
+    "total": 25
+  }
+}

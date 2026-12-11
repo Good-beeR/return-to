@@ -1,0 +1,21 @@
+{
+  "name": "return-to-sender",
+  "version": "1.9.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch server/index.mjs",
+    "test": "node tests/run.mjs && node tests/motion.mjs && node tests/combat.mjs && node tests/ai.mjs && node tests/enemy-turn.mjs && node tests/aim.mjs && node tests/aim-feel.mjs && node tests/locomotion.mjs && node tests/spacing.mjs && node tests/relay.mjs && node tests/input.mjs && node tests/projectiles.mjs && node tests/tutorial.mjs && node tests/trajectory.mjs && node tests/presentation.mjs && node tests/network-server.mjs && node tests/network-client.mjs && node tests/online-input.mjs",
+    "build": "node scripts/build-preview.mjs",
+    "playtest": "node tests/playtest.mjs",
+    "start": "node server/index.mjs",
+    "test:network": "node tests/network-server.mjs && node tests/network-client.mjs && node tests/online-input.mjs",
+    "test:realtime": "node tests/network-realtime.mjs"
+  },
+  "dependencies": {
+    "three": "0.160.0"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

@@ -1,0 +1,220 @@
+{
+  "method": "Targeted fault-injection regression, separate from ordinary online smoke. Two isolated cases use real native WebSocket, production Game.loop/RAF and UI buttons. A test-only WebSocket subclass suppresses exactly the first welcome and following messages on that socket, then closes it. Production automatic retry must recover without a manual retry click. The subclass records private values only in page memory; report exports comparisons, never keys or tokens. Each case also exercises the other player with a normal handshake and both ready.",
+  "rendering": {
+    "viewport": {
+      "width": 700,
+      "height": 440
+    },
+    "deviceScaleFactor": 0.5,
+    "backend": "SwiftShader"
+  },
+  "cases": [
+    {
+      "dropRole": "host",
+      "checks": {
+        "singleRoomAfterHostHandshake": true,
+        "hostAutomaticRetryPreservesOriginalRoomAndSeat": true,
+        "exactlyOneWelcomeIsSuppressed": true,
+        "automaticRetryUsesSamePreSavedAttempt": true,
+        "originalReservationAndTokenArePreserved": true,
+        "normalOtherPlayerHandshakeWorks": true,
+        "onlyOneRoomAndTwoCorrectConnectedSeats": true,
+        "uiRecoversWithoutRoomFullOrOtherErrors": true,
+        "privateAttemptsDoNotEnterInvitationOrVisibleUi": true,
+        "afterWelcomeClientUsesNormalResumeToken": true,
+        "bothReadyStartRealGameLoops": true
+      },
+      "host": {
+        "socketCount": 2,
+        "seenWelcome": 2,
+        "deliveredWelcome": 1,
+        "suppressedWelcomeCount": 1,
+        "handshakeTypes": [
+          "create",
+          "create"
+        ],
+        "sameAttempt": true,
+        "attemptSavedBeforeEverySend": true,
+        "lostWelcomePreserved": true,
+        "statuses": [
+          "connecting",
+          "reconnecting",
+          "reconnecting",
+          "connected"
+        ],
+        "errorCodes": [],
+        "clientConnected": true,
+        "clientSeat": 0,
+        "statusText": "Связь установлена",
+        "uiError": "",
+        "inviteKeys": [
+          "room"
+        ],
+        "privateAttemptAbsentFromVisibleUi": true,
+        "intentUsesResumeToken": true,
+        "raf": true
+      },
+      "guest": {
+        "socketCount": 1,
+        "seenWelcome": 1,
+        "deliveredWelcome": 1,
+        "suppressedWelcomeCount": 0,
+        "handshakeTypes": [
+          "join"
+        ],
+        "sameAttempt": true,
+        "attemptSavedBeforeEverySend": true,
+        "lostWelcomePreserved": null,
+        "statuses": [
+          "connecting",
+          "connected"
+        ],
+        "errorCodes": [],
+        "clientConnected": true,
+        "clientSeat": 1,
+        "statusText": "Связь установлена",
+        "uiError": "",
+        "inviteKeys": [
+          "room"
+        ],
+        "privateAttemptAbsentFromVisibleUi": true,
+        "intentUsesResumeToken": true,
+        "raf": true
+      },
+      "gameLoopBefore": [
+        {
+          "frame": 20033.9,
+          "time": 0.15,
+          "pump": 5
+        },
+        {
+          "frame": 15761.8,
+          "time": 0.15,
+          "pump": 3
+        }
+      ],
+      "gameLoopAfter": [
+        {
+          "frame": 20300.5,
+          "time": 0.39999999999999997,
+          "pump": 5
+        },
+        {
+          "frame": 16011.7,
+          "time": 0.39999999999999997,
+          "pump": 3
+        }
+      ],
+      "result": {
+        "passed": 11,
+        "total": 11
+      }
+    },
+    {
+      "dropRole": "guest",
+      "checks": {
+        "singleRoomAfterHostHandshake": true,
+        "exactlyOneWelcomeIsSuppressed": true,
+        "automaticRetryUsesSamePreSavedAttempt": true,
+        "originalReservationAndTokenArePreserved": true,
+        "normalOtherPlayerHandshakeWorks": true,
+        "onlyOneRoomAndTwoCorrectConnectedSeats": true,
+        "uiRecoversWithoutRoomFullOrOtherErrors": true,
+        "privateAttemptsDoNotEnterInvitationOrVisibleUi": true,
+        "afterWelcomeClientUsesNormalResumeToken": true,
+        "bothReadyStartRealGameLoops": true
+      },
+      "host": {
+        "socketCount": 1,
+        "seenWelcome": 1,
+        "deliveredWelcome": 1,
+        "suppressedWelcomeCount": 0,
+        "handshakeTypes": [
+          "create"
+        ],
+        "sameAttempt": true,
+        "attemptSavedBeforeEverySend": true,
+        "lostWelcomePreserved": null,
+        "statuses": [
+          "connecting",
+          "connected"
+        ],
+        "errorCodes": [],
+        "clientConnected": true,
+        "clientSeat": 0,
+        "statusText": "Связь установлена",
+        "uiError": "",
+        "inviteKeys": [
+          "room"
+        ],
+        "privateAttemptAbsentFromVisibleUi": true,
+        "intentUsesResumeToken": true,
+        "raf": true
+      },
+      "guest": {
+        "socketCount": 2,
+        "seenWelcome": 2,
+        "deliveredWelcome": 1,
+        "suppressedWelcomeCount": 1,
+        "handshakeTypes": [
+          "join",
+          "join"
+        ],
+        "sameAttempt": true,
+        "attemptSavedBeforeEverySend": true,
+        "lostWelcomePreserved": true,
+        "statuses": [
+          "connecting",
+          "reconnecting",
+          "reconnecting",
+          "connected"
+        ],
+        "errorCodes": [],
+        "clientConnected": true,
+        "clientSeat": 1,
+        "statusText": "Связь установлена",
+        "uiError": "",
+        "inviteKeys": [
+          "room"
+        ],
+        "privateAttemptAbsentFromVisibleUi": true,
+        "intentUsesResumeToken": true,
+        "raf": true
+      },
+      "gameLoopBefore": [
+        {
+          "frame": 15421.1,
+          "time": 0.49999999999999994,
+          "pump": 3
+        },
+        {
+          "frame": 15102.9,
+          "time": 0.49999999999999994,
+          "pump": 5
+        }
+      ],
+      "gameLoopAfter": [
+        {
+          "frame": 15804.3,
+          "time": 1.0000000000000013,
+          "pump": 3
+        },
+        {
+          "frame": 15602.8,
+          "time": 1.0000000000000013,
+          "pump": 5
+        }
+      ],
+      "result": {
+        "passed": 10,
+        "total": 10
+      }
+    }
+  ],
+  "errors": [],
+  "result": {
+    "passed": 21,
+    "total": 21,
+    "runtimeErrors": 0
+  }
+}

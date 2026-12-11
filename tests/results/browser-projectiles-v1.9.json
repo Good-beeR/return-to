@@ -1,0 +1,139 @@
+{
+  "version": "1.9",
+  "method": "Actual WebGL source scene, stationary projectile fixtures at real camera scales. Model/material/pool checks are controlled, not a human aiming playtest.",
+  "checks": {
+    "allLit": true,
+    "flatFaceNormals": true,
+    "exactRadius": true,
+    "distinctColors": true,
+    "headingCorrect": true,
+    "shadowOnFloor": true,
+    "bombHidesOrb": true,
+    "barrelHidesOrb": true,
+    "reusedSlotResetsColor": true,
+    "geometryDoesNotGrow": true,
+    "noRuntimeErrors": true,
+    "noMaterialWarnings": true
+  },
+  "errors": [],
+  "warnings": [],
+  "shots": [
+    {
+      "width": 1440,
+      "height": 900,
+      "calls": 355,
+      "triangles": 53328,
+      "orbs": [
+        {
+          "id": 1,
+          "faction": "hostile",
+          "combo": 0,
+          "x": 434.02911042434096,
+          "y": 402.2481398795603
+        },
+        {
+          "id": 2,
+          "faction": "friendly",
+          "combo": 0,
+          "x": 624.676370141447,
+          "y": 402.2481398795603
+        },
+        {
+          "id": 3,
+          "faction": "neutral",
+          "combo": 0,
+          "x": 815.323629858553,
+          "y": 402.2481398795603
+        },
+        {
+          "id": 4,
+          "faction": "friendly",
+          "combo": 4,
+          "x": 1005.9708895756592,
+          "y": 402.2481398795603
+        }
+      ]
+    },
+    {
+      "width": 960,
+      "height": 600,
+      "calls": 355,
+      "triangles": 53328,
+      "orbs": [
+        {
+          "id": 1,
+          "faction": "hostile",
+          "combo": 0,
+          "x": 311.6961284217318,
+          "y": 257.1165822015678
+        },
+        {
+          "id": 2,
+          "faction": "friendly",
+          "combo": 0,
+          "x": 423.8987094739106,
+          "y": 257.1165822015678
+        },
+        {
+          "id": 3,
+          "faction": "neutral",
+          "combo": 0,
+          "x": 536.1012905260894,
+          "y": 257.1165822015678
+        },
+        {
+          "id": 4,
+          "faction": "friendly",
+          "combo": 4,
+          "x": 648.3038715782682,
+          "y": 257.1165822015678
+        }
+      ]
+    },
+    {
+      "width": 800,
+      "height": 500,
+      "calls": 355,
+      "triangles": 53328,
+      "orbs": [
+        {
+          "id": 1,
+          "faction": "hostile",
+          "combo": 0,
+          "x": 272.5465826883017,
+          "y": 213.1562467157503
+        },
+        {
+          "id": 2,
+          "faction": "friendly",
+          "combo": 0,
+          "x": 357.51552756276726,
+          "y": 213.1562467157503
+        },
+        {
+          "id": 3,
+          "faction": "neutral",
+          "combo": 0,
+          "x": 442.48447243723274,
+          "y": 213.1562467157503
+        },
+        {
+          "id": 4,
+          "faction": "friendly",
+          "combo": 4,
+          "x": 527.4534173116983,
+          "y": 213.1562467157503
+        }
+      ]
+    },
+    {
+      "name": "Four headings for hostile and friendly orbs",
+      "width": 1440,
+      "height": 900
+    }
+  ],
+  "result": {
+    "passed": 12,
+    "total": 12
+  }
+}
