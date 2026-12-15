@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Последняя смена · Макет первого акта</title>
+<style>
+@font-face{font-family:Russo;src:url(../vendor/fonts/russo-one-cyrillic-400-normal.woff2);unicode-range:U+0400-045F,U+0490-0491,U+2116}
+@font-face{font-family:Russo;src:url(../vendor/fonts/russo-one-latin-400-normal.woff2)}
+@font-face{font-family:Rubik;src:url(../vendor/fonts/rubik-cyrillic-400-normal.woff2);unicode-range:U+0400-045F,U+0490-0491,U+2116}
+@font-face{font-family:Rubik;src:url(../vendor/fonts/rubik-latin-400-normal.woff2)}
+:root{color-scheme:dark;--amber:#ffb435;--honey:#ffdb82;--ice:#7de3e1;--ink:#1a1224;--paper:#ffe6bb;--soft:#c7b7cc}
+*{box-sizing:border-box}body{margin:0;background:#21192c;color:#fff4db;font:16px/1.46 Rubik,Arial,sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(#d09aa224 1px,transparent 1.4px) 0 0/6px 6px;mask-image:linear-gradient(124deg,black,transparent 29%, transparent 67%,black)}
+main{position:relative;width:min(1440px,95vw);margin:auto;padding:clamp(16px,3vw,54px) 0 25px}
+header,.tools,footer,.facts,.opts,.topline,.keys{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,footer,.topline{justify-content:space-between}
+h1,h2,p{margin:0}h1,h2{font:400 clamp(24px,3.2vw,46px)/1.07 Russo,Arial,sans-serif;text-transform:uppercase;transform:skewX(-7deg);letter-spacing:-.03em}
+h1{margin-top:5px;text-shadow:0 4px #150f19}h2{font-size:clamp(22px,2.2vw,32px);line-height:1.13}
+small,.eyebrow,.balance,.tag,.keys{font:400 13px/1.25 Russo,Arial,sans-serif;color:var(--soft)}
+.eyebrow{letter-spacing:.08em;text-transform:uppercase;color:var(--honey)}
+button{border:0;font:400 15px/1.22 Russo,Arial,sans-serif;background:#48364d;color:#fff4db;padding:12px 15px;cursor:pointer;border-radius:6px;box-shadow:0 3px #160e1e;transition:filter .14s,transform .15s}
+button:hover:enabled{filter:brightness(1.16)}button:active:enabled{transform:translateY(1px)}button:focus-visible,summary:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
+button:disabled{opacity:.52;cursor:default}
+.tools{gap:9px}.tools button[aria-pressed=true]{color:var(--ice);border-color:#558a8f}.tools button{font-size:13px;background:transparent;border:1px solid #735775;box-shadow:none;padding:10px 12px}.balance{font-size:20px;color:var(--amber);margin-right:12px}
+#window{margin-top:22px;border:3px solid #100c17;border-radius:12px;box-shadow:0 5px #140e1d;overflow:hidden;background:#382339;position:relative}
+#stage{position:relative;isolation:isolate;height:clamp(276px,27vw,400px);background:radial-gradient(ellipse at 40% -50%,#a06151,#573447 55%,#382337)}
+#stage>svg{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+#stage:before{content:"";position:absolute;inset:0;background:radial-gradient(#eccca815 1px,transparent 1.3px) 0 0/5px 5px}
+#stage .zone{position:absolute;text-align:center;top:5%;font:400 12px Russo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ffdfb6bf;pointer-events:none}
+#stage .land{position:absolute;width:12%;opacity:.4;filter:sepia(.4) saturate(.55);pointer-events:none}
+#stage .land svg{display:block;width:100%;overflow:visible}
+#links path{vector-effect:non-scaling-stroke;fill:none;stroke-linecap:round}
+#links .rail{stroke:#2b1c2a;stroke-width:11}
+#links .path{stroke:#b88875;stroke-width:3;stroke-dasharray:3 7}
+#links .way{stroke:var(--ice);stroke-width:5}
+#links .fork{stroke:var(--amber);stroke-width:4;stroke-dasharray:6 6}
+#links .gone{stroke:#705361;stroke-width:3}
+.pin{font-size:clamp(47px,4.7vw,72px);position:absolute;padding:0;display:grid;place-items:center;translate:-50% -50%;width:1em;height:1em;border-radius:50%;background:transparent;box-shadow:none;isolation:isolate;color:#ffe4ba;--fill:#443041}
+.pin[data-kind=event]{color:#e7c7ff}.pin[data-kind=market]{color:#a7eceb}.pin[data-kind=service]{color:#c3e69a}.pin[data-kind=elite]{color:#ff9272}.pin[data-kind=final]{color:#ffd27c;font-size:clamp(56px,6.1vw,88px)}
+.pin svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px #211827)}
+.pin.done{--fill:#21444d;color:var(--ice)}.pin.next{--fill:#914629;color:#ffe49d}
+.pin.current:before,.pin.chosen:before{content:"";position:absolute;inset:-.05em;border:2px solid currentColor;border-radius:100%}
+.pin.chosen{color:#261a24;--fill:var(--amber)}
+.pin.chosen:before{border-color:var(--honey);inset:-.11em;border-style:dashed}
+.pin.chosen:after{content:"";position:absolute;top:-.4em;background:var(--honey);clip-path:polygon(0 0,100% 0,50% 100%);height:.22em;width:.3em}
+.pin.gone{opacity:.42}.pin.gone:hover,.pin.gone:focus-visible,.pin.gone.chosen{opacity:1}
+.pin small{position:absolute;top:104%;white-space:nowrap;line-height:1.2;background:#231729;color:var(--ice);font-size:12px;padding:3px 6px;border-radius:3px;pointer-events:none;z-index:3}
+.pin.chosen small{background:var(--amber);color:#281c28;top:115%}
+.pin:not(.chosen):hover{transform:scale(1.08);z-index:3}
+.keys{font:14px Rubik,Arial,sans-serif;background:#2d2035;padding:11px 20px;gap:13px 22px}
+.keys span{display:inline-flex;align-items:center;gap:6px}.keys svg{width:22px;height:22px;color:var(--paper)}.keys #progress{margin-left:auto;color:var(--ice);font:14px Russo,Arial,sans-serif}
+#decision{display:grid;grid-template-columns:1fr 1fr;border-radius:9px;margin:18px 0 14px;overflow:hidden;background:var(--paper);color:#2c1e2b;box-shadow:0 5px #100c17;border:2px solid #110c17}
+#brief,#order{padding:clamp(16px,1.8vw,26px)}
+#brief{background:linear-gradient(124deg,#fff1ce,#f3d09e)}
+#brief .tag{color:#87452e;letter-spacing:.07em;margin-bottom:8px;display:block;text-transform:uppercase}
+#brief p{margin:10px 0 0}
+#brief .facts{gap:4px 14px;color:#76452e;font:14px/1.3 Russo,Arial,sans-serif;margin-top:12px}
+#order{display:flex;flex-direction:column;justify-content:center;gap:12px;background:#ffebc5;border-left:2px dashed #aa6d488b}
+#order .tag{color:#71412e}#order button{background:#38293e}
+#order button.go{background:#ffb637;color:#291c25;box-shadow:0 3px #b15e28;border:2px solid #2c1725}
+#order .opts{gap:10px}#order .opts button{flex:1 1 145px}
+#order .opts button[aria-pressed=true]{color:var(--ink);background:#ffd47d;outline:2px solid #38283b}
+#order .opts button span{display:block;font:13px Rubik,Arial,sans-serif;opacity:.86;margin-top:5px}
+#order .opts button:disabled{opacity:.65}
+#order .opts button:focus-visible{outline:3px solid #964a20;outline-offset:3px}#order .go:focus-visible{outline:3px solid #137984}
+#note{color:#6e4934;font-size:14px}
+footer{color:var(--soft);font-size:14px;align-items:flex-start}footer details{flex:1}footer summary{cursor:pointer;color:var(--paper)}#record{margin:10px 0;line-height:1.8}
+#summary{max-width:70%;text-align:right}
+@media(max-width:980px){
+ .keys{gap:9px 14px}.keys #progress{font-size:12px}.pin{font-size:45px}
+ #stage .zone{font-size:10px}.pin small{font-size:10px}.tools button{font-size:12px}
+ #decision{grid-template-columns:1fr 1.1fr}
+}
+@media(max-width:760px){
+ main{width:94vw}.balance{font-size:16px}.tools{gap:7px}.tools button{padding:9px}
+ #window{margin-top:14px}#stage{height:472px}#stage .zone{display:none}
+ #stage .land{width:27%;opacity:.3}.keys{font-size:12px;padding:8px 12px}.keys #progress{margin-left:0}
+ #decision{grid-template-columns:1fr}#order{border:0;border-top:2px dashed #aa6d488b}
+ .pin,.pin[data-kind=final]{font-size:44px}
+ .pin small{display:none}#summary{text-align:left;max-width:none}footer{display:block}footer details{margin-bottom:10px}
+}
+@media(min-width:761px) and (max-height:850px){
+ main{padding:16px 0;width:95vw}
+ h1{font-size:34px}
+ #window{margin-top:14px}#stage{height:clamp(240px,39vh,328px)}
+ .pin,.pin[data-kind=final]{font-size:clamp(45px,7.3vh,59px)}
+ #stage .zone{top:3%;font-size:11px}
+ #stage .land{width:9%}
+ .keys{padding:8px 16px}
+ #decision{margin:14px 0 11px}#brief,#order{padding:16px 20px}
+ #order{gap:9px}#brief p{font-size:15px;line-height:1.35}
+ #brief .facts{margin-top:10px}
+ #order button{padding:10px;font-size:14px}
+}
+@media(min-width:761px) and (max-width:1000px){
+ header{gap:9px}h1{font-size:26px}.eyebrow{font-size:11px}.balance{font-size:15px;margin-right:0}
+ .tools{gap:6px}.tools button{padding:8px 7px}.pin{font-size:44px}
+ .keys{font-size:12px;gap:8px}
+ #order .opts button{flex-basis:100px}#brief,#order{padding:12px}
+}
+@media(max-width:760px){.pin.chosen:after{display:none}.pin[data-kind=final]{font-size:42px}
+ #stage .land{width:20%;bottom:0!important}.tools{gap:6px}.tools .balance{margin-right:0}
+ .tools button{padding:9px 6px;font-size:11px}#order .opts button{flex-basis:120px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head><body>
+<main>
+<header>
+  <div><div class="eyebrow">Акт I  ·  макет маршрута</div><h1>Последняя смена</h1></div>
+  <div class="tools"><span id="scrap" class="balance"></span><button id="repair">Ремонт −5</button><button id="back">Шаг назад</button><button id="start">С начала</button><button id="fork">К развилке у печей</button></div>
+</header>
+<section id="window" aria-label="Маршрут к кораблю">
+  <div id="stage">
+    <svg viewBox="0 0 1200 350" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="#402738" stroke="#291c2c" stroke-width="3">
+        <path d="M-5-8h1220v43L1090 21l-97 32-86-27-134-12-114 29-112-23-85 29-92 3-89-38-68 23L65 24-5 75Z"/>
+        <path d="M-5 260l84 29 99-12 56 34 80 7 110-44 66 8 60 41 138-18 134 14 48-40 93 33 65-10 87 14 93-44v100H-5Z"/>
+      </g>
+      <g stroke="#c28e75" fill="none" opacity=".23">
+        <path d="M-3 83l92-40 122 9 74-20 62 37 112-2 86-25 122 19 96-30 138 14 79 23 98-30 132 19M-9 223l100 40 95-5 48 27 82 11 109-40 80 11 48 36 115-27 112 13 70-32 112 31 130-29 110 9"/>
+        <path d="M-9 219l100 40 95-5 48 27 82 11 109-40 80 11 48 36 115-27 112 13 70-32 112 31 130-29 110 9M-3 98L89 58l122 9 74-20 62 37 112-2 86-25 122 19 96-30 138 14 79 23 98-30 132 19" stroke-dasharray="4 5"/>
+        <path d="M-10 99Q90 26 205 145T410 185T620 135T810 154T1100 137T1230 114M-10 105Q90 32 205 151T410 191T620 141T810 160T1100 143T1230 120"/>
+        <ellipse cx="693" cy="270" rx="76" ry="25"/><ellipse cx="693" cy="270" rx="61" ry="19"/>
+        <ellipse cx="483" cy="102" rx="38" ry="15"/><ellipse cx="483" cy="102" rx="30" ry="11"/>
+      </g>
+      <g fill="#231526" opacity=".6"><path d="M0 338l24-12 42 8 43-12 73 15 69-2 30 16H0ZM880 350l58-19 64 6 79-14 40 9 80-30v50Z"/></g>
+    </svg>
+    <div class="zone" style="left:6%">01 · Разъезд</div><div class="zone" style="left:42%">02 · Литейная</div><div class="zone" style="right:6%">03 · Космопорт</div>
+    <div aria-hidden="true" class="land" style="bottom:-5%;left:-1%"><svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" stroke="#17111f" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="82" cy="93" rx="72" ry="17" fill="#17111f" opacity=".53" stroke="none"/><path d="M11 86 30 77 30 70 58 67 72 61 113 68 123 75 147 80 136 89 144 95 109 98 97 108 66 103 45 108 37 99 14 98 24 92Z" fill="#7e4c47" stroke-width="2.7"/><path d="M16 86 34 78 34 72 58 69 67 66 70 74 40 85 29 85 26 89ZM99 70 118 75 122 80 104 82Z" fill="#a0746c" stroke-width="0"/><path d="M28 89 51 77 80 73 111 76 129 87 108 94 76 99 50 95Z" fill="#30273e" stroke-width="2"/><path d="M32 89 57 81 102 81 123 87" fill="none" stroke="#17111f" stroke-width="3"/><g transform="translate(12 75) scale(0.62)"><path d="M-8 1-4-5 3-6 8 0 5 4-5 3Z" fill="#4a485c" stroke-width="2"/><path d="M-6 0-3-4 3-5 1-1Z" fill="#a0746c" stroke-width="0"/></g><g transform="translate(136 103) scale(0.73)"><path d="M-8 1-4-5 3-6 8 0 5 4-5 3Z" fill="#4a485c" stroke-width="2"/><path d="M-6 0-3-4 3-5 1-1Z" fill="#a0746c" stroke-width="0"/></g><g transform="translate(55 111) scale(0.5)"><path d="M-8 1-4-5 3-6 8 0 5 4-5 3Z" fill="#4a485c" stroke-width="2"/><path d="M-6 0-3-4 3-5 1-1Z" fill="#a0746c" stroke-width="0"/></g><path d="M92 78 109 51 139 45 131 68 116 71 108 84Z" fill="#c8653f" stroke-width="2.7"/><path d="M110 53 136 47 128 55 105 60Z" fill="#f48640" stroke-width="0"/><path d="M117 66 127 63 130 57M118 52 114 60" fill="none" stroke="#17111f" stroke-width="1.8"/><path d="M127 72 Q136 72 135 81T145 88" fill="none" stroke="#17111f" stroke-width="3.5"/><g transform="translate(53 50) scale(1.22)"><g class="landmark-smoke"><path d="M-4 1Q-9-1-8-6C-16-5-20-10-19-15Q-29-14-31-22C-32-31-20-32-17-26Q-11-30-7-23C2-23 6-16 2-11Q9-6 4 1Z" fill="#86768d" stroke-width="2.1"/><path d="M-29-22Q-27-33-18-24Q-12-27-9-22Q-16-23-18-20Q-21-26-29-22" fill="#c2abb0" stroke-width="0"/><path d="M-14-13Q-7-15-9-19Q3-19-1-10L4-6Q6-2 2 1H-3Q-4-4-2-6Q-10-6-14-13" fill="#625675" stroke-width="0"/></g></g><g transform="rotate(28 78 62)"><path d="M89 28 90 8" fill="none" stroke="#17111f" stroke-width="3"/><ellipse cx="90" cy="8" rx="4.2" ry="4.2" fill="#e34c3c" stroke-width="2.3"/><g class="landmark-pulse"><ellipse cx="89" cy="7" rx="2.4" ry="2.4" fill="#ffcf6a" stroke-width="0"/></g><path d="M54 77 45 86 44 66 54 57M102 57 114 69 111 85 102 78" fill="#a0746c" stroke-width="2.7"/><path d="M50 75 54 38Q55 21 73 20L87 20Q104 21 105 40L108 77 99 93H57Z" fill="#f48640" stroke-width="3.2"/><path d="M87 22Q102 27 100 41L96 71 84 91H98L106 77 103 39Q102 24 87 22Z" fill="#c8653f" stroke-width="0"/><path d="M53 40Q58 29 79 29T106 40L107 64Q78 54 51 66Z" fill="#f4e8d0" stroke-width="2.4"/><path d="M96 34 104 40 106 62 93 58Z" fill="#d3b59b" stroke-width="0"/><path d="M59 47Q60 37 78 37T97 47Q96 56 85 55H68Q58 56 59 47Z" fill="#28536a" stroke-width="3.2"/><path d="M61 47Q61 38 79 39L68 53 64 53Z" fill="#56dae3" stroke-width="0"/><path d="M65 44 70 42" fill="none" stroke="#ddffef" stroke-width="2.3"/><path d="M88 37 81 44 85 48 78 54M81 44 75 43" fill="none" stroke="#17111f" stroke-width="1.8"/><path d="M62 30Q65 26 74 25M58 70 70 68" fill="none" stroke="#f4e8d0" stroke-width="3"/><path d="M95 71 95 76M88 70 88 75M81 70 81 75" fill="none" stroke="#17111f" stroke-width="3.5"/><path d="M51 79Q78 73 106 79L101 90 56 89Z" fill="#4a485c" stroke-width="2.7"/><ellipse cx="55" cy="56" rx="1.5" ry="1.5" fill="#17111f" stroke-width="0"/><ellipse cx="101" cy="52" rx="1.5" ry="1.5" fill="#17111f" stroke-width="0"/></g><path d="M22 86 30 60 41 65 50 91 40 98Z" fill="#f48640" stroke-width="2.7"/><path d="M27 78 31 64 39 67 42 74Z" fill="#f4e8d0" stroke-width="0"/><path d="M35 86 44 93M136 74 143 71M16 105 27 103" fill="none" stroke="#17111f" stroke-width="2.4"/><path d="M32 96 53 84 65 91 76 87 86 96 107 84 124 94 106 101 92 110 67 105 53 99Z" fill="#a0746c" stroke-width="2.7"/><path d="M37 95 53 86 51 93 60 98ZM90 97 106 87 103 95Z" fill="#d3b59b" stroke-width="0"/><path d="M54 87 65 93 76 89 68 99ZM87 99 106 95 119 94 106 99 92 107Z" fill="#7e4c47" stroke-width="0"/><path d="M72 99 82 101M25 51 18 42M18 57 10 54" fill="none" stroke="#ffcf6a" stroke-width="2.4"/><g transform="translate(121 98) scale(0.78)"><path d="M-8 1-4-5 3-6 8 0 5 4-5 3Z" fill="#4a485c" stroke-width="2"/><path d="M-6 0-3-4 3-5 1-1Z" fill="#a0746c" stroke-width="0"/></g></svg></div>
+<div aria-hidden="true" class="land" style="bottom:-3%;right:-2%"><svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" stroke="#17111f" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="82" cy="93" rx="72" ry="17" fill="#17111f" opacity=".53" stroke="none"/><path d="M11 82 25 71 63 65 127 70 147 81V91L130 102 65 110 19 99 11 92Z" fill="#4a485c" stroke-width="2.7"/><path d="M67 101 144 81V90L129 100 67 108Z" fill="#30273e" stroke-width="0"/><path d="M11 82 25 71 63 65 127 70 147 81 128 93 65 102 20 91Z" fill="#5f6480" stroke-width="2.7"/><ellipse cx="83" cy="83" rx="48" ry="13" fill="#4a485c" stroke-width="2.4"/><ellipse cx="84" cy="84" rx="38" ry="10" fill="#30273e" stroke-width="2"/><path d="M31 91 64 98M112 92 126 90M135 86 141 82" fill="none" stroke="#ffcf6a" stroke-width="2.2"/><path d="M20 93V98M37 96V102M82 102V107M126 95V101" fill="none" stroke="#17111f" stroke-width="1.8"/><path d="M36 82V29H66M54 82V57H78" fill="none" stroke="#17111f" stroke-width="9.4"/><path d="M36 82V29H66M54 82V57H78" fill="none" stroke="#5f6480" stroke-width="5"/><path d="M36 39 54 55 36 68 54 82M36 55 54 68 36 82" fill="none" stroke="#17111f" stroke-width="3"/><path d="M39 26V15" fill="none" stroke="#17111f" stroke-width="3.2"/><ellipse cx="39" cy="14" rx="4.2" ry="4.2" fill="#e34c3c" stroke-width="2.3"/><g class="landmark-pulse"><ellipse cx="38" cy="13" rx="2.4" ry="2.4" fill="#ffcf6a" stroke-width="0"/></g><path d="M29 24H62V32H29ZM30 50H67V58H30Z" fill="#c8653f" stroke-width="2.4"/><path d="M34 27H55M34 53H60" fill="none" stroke="#ffcf6a" stroke-width="2.1"/><path d="M70 50Q47 67 51 92L68 78 80 77ZM104 49Q126 61 125 90L109 78 92 77Z" fill="#e34c3c" stroke-width="3"/><path d="M108 56 120 82 108 76Z" fill="#893643" stroke-width="0"/><path d="M76 69H99L104 86Q88 94 71 87Z" fill="#4a485c" stroke-width="2.7"/><path d="M81 79 79 86M90 80V87M98 79 99 85" fill="none" stroke="#959cb2" stroke-width="2.4"/><path d="M66 68Q57 31 87 5Q115 27 107 68Q104 81 86 80Q68 79 66 68Z" fill="#f4e8d0" stroke-width="3.4"/><path d="M90 12Q112 32 105 68Q104 76 90 78Q100 46 90 12Z" fill="#d3b59b" stroke-width="0"/><path d="M87 5Q99 14 105 30Q87 24 68 30Q74 15 87 5Z" fill="#e34c3c" stroke-width="2.8"/><path d="M88 9Q97 16 102 28L94 26Z" fill="#893643" stroke-width="0"/><path d="M77 21 84 13" fill="none" stroke="#f4e8d0" stroke-width="2.8"/><ellipse cx="83" cy="43" rx="13" ry="13" fill="#4a485c" stroke-width="2.7"/><ellipse cx="83" cy="43" rx="8" ry="8" fill="#28536a" stroke-width="2.1"/><path d="M77 46Q74 37 84 36L87 38 80 48Z" fill="#56dae3" stroke-width="0"/><path d="M79 41 82 39" fill="none" stroke="#ddffef" stroke-width="2.7"/><path d="M65 59Q85 69 108 59L106 69Q85 78 68 69Z" fill="#e34c3c" stroke-width="2.5"/><path d="M83 64Q88 61 91 67L90 91 85 96 81 90Z" fill="#f48640" stroke-width="2.7"/><path d="M70 51 70 57M99 35 100 42" fill="none" stroke="#a0746c" stroke-width="1.6"/><path d="M19 84V75M140 85V76" fill="none" stroke="#17111f" stroke-width="3"/><ellipse cx="19" cy="74" rx="3.7" ry="3.7" fill="#56dae3" stroke-width="2.3"/><ellipse cx="140" cy="75" rx="3.7" ry="3.7" fill="#56dae3" stroke-width="2.3"/><g class="landmark-pulse"><g transform="translate(122 18) scale(0.85)"><path d="M0-9 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z" fill="#f4e8d0" stroke-width="0"/></g><g transform="translate(132 28) scale(0.46)"><path d="M0-9 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z" fill="#f4e8d0" stroke-width="0"/></g><ellipse cx="19" cy="73" rx="2" ry="2" fill="#ddffef" stroke-width="0"/><ellipse cx="140" cy="74" rx="2" ry="2" fill="#ddffef" stroke-width="0"/></g></svg></div>
+<div aria-hidden="true" class="land" style="bottom:-6%;left:44%"><svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" stroke="#17111f" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="82" cy="93" rx="72" ry="17" fill="#17111f" opacity=".53" stroke="none"/><path d="M13 78 82 61 146 77V90L90 111 14 94Z" fill="#4a485c" stroke-width="2.7"/><path d="M90 95 144 79 144 89 90 109Z" fill="#30273e" stroke-width="0"/><path d="M13 78 76 59 146 77 90 98Z" fill="#5f6480" stroke-width="2.7"/><path d="M19 79 87 95" fill="none" stroke="#959cb2" stroke-width="2"/><path d="M28 83V93M71 94V104M101 95V105M136 82V92" fill="none" stroke="#17111f" stroke-width="1.8"/><path d="M33 88 41 90M46 91 54 93" fill="none" stroke="#ffcf6a" stroke-width="2.7"/><g transform="translate(51 30) scale(0.97)"><g transform="translate(0 -4) scale(0.71)"><g class="landmark-smoke"><path d="M-4 1Q-9-1-8-6C-16-5-20-10-19-15Q-29-14-31-22C-32-31-20-32-17-26Q-11-30-7-23C2-23 6-16 2-11Q9-6 4 1Z" fill="#86768d" stroke-width="2.1"/><path d="M-29-22Q-27-33-18-24Q-12-27-9-22Q-16-23-18-20Q-21-26-29-22" fill="#c2abb0" stroke-width="0"/><path d="M-14-13Q-7-15-9-19Q3-19-1-10L4-6Q6-2 2 1H-3Q-4-4-2-6Q-10-6-14-13" fill="#625675" stroke-width="0"/></g></g><path d="M-8 0H8L12 57Q2 64-12 57Z" fill="#c8653f" stroke-width="2.7"/><path d="M-9 12Q0 15 9 12L10 22Q0 25-10 22ZM-11 34Q0 38 11 34L12 44Q0 48-12 44Z" fill="#f4e8d0" stroke-width="1.6"/><path d="M3 0H7L11 56 3 59Z" fill="#39213466" stroke-width="0"/><path d="M-11-3H11V4Q0 9-11 4Z" fill="#4a485c" stroke-width="2.5"/><ellipse cx="0" cy="-3" rx="11" ry="4" fill="#17111f" stroke-width="2.2"/><path d="M-7-4 1-5" fill="none" stroke="#5f6480" stroke-width="1.8"/></g><g transform="translate(83 43) scale(0.78)"><g transform="translate(0 -4) scale(0.71)"><g class="landmark-smoke"><path d="M-4 1Q-9-1-8-6C-16-5-20-10-19-15Q-29-14-31-22C-32-31-20-32-17-26Q-11-30-7-23C2-23 6-16 2-11Q9-6 4 1Z" fill="#86768d" stroke-width="2.1"/><path d="M-29-22Q-27-33-18-24Q-12-27-9-22Q-16-23-18-20Q-21-26-29-22" fill="#c2abb0" stroke-width="0"/><path d="M-14-13Q-7-15-9-19Q3-19-1-10L4-6Q6-2 2 1H-3Q-4-4-2-6Q-10-6-14-13" fill="#625675" stroke-width="0"/></g></g><path d="M-8 0H8L12 57Q2 64-12 57Z" fill="#c8653f" stroke-width="2.7"/><path d="M-9 12Q0 15 9 12L10 22Q0 25-10 22ZM-11 34Q0 38 11 34L12 44Q0 48-12 44Z" fill="#f4e8d0" stroke-width="1.6"/><path d="M3 0H7L11 56 3 59Z" fill="#39213466" stroke-width="0"/><path d="M-11-3H11V4Q0 9-11 4Z" fill="#4a485c" stroke-width="2.5"/><ellipse cx="0" cy="-3" rx="11" ry="4" fill="#17111f" stroke-width="2.2"/><path d="M-7-4 1-5" fill="none" stroke="#5f6480" stroke-width="1.8"/></g><path d="M23 58 57 65 64 88 57 96 23 87Z" fill="#c8653f" stroke-width="2.7"/><path d="M23 58 36 54 65 61 57 67Z" fill="#f48640" stroke-width="2.3"/><path d="M13 84V75Q13 68 22 70L47 76V91" fill="none" stroke="#17111f" stroke-width="10.4"/><path d="M13 84V75Q13 68 22 70L47 76V91" fill="none" stroke="#959cb2" stroke-width="6"/><path d="M29 68 27 75M36 70 34 77" fill="none" stroke="#17111f" stroke-width="2.6"/><path d="M113 61 115 45 127 42 129 54 140 57 136 84 119 91Z" fill="#a0746c" stroke-width="2.7"/><path d="M123 49 122 57M133 61 132 72" fill="none" stroke="#17111f" stroke-width="3"/><ellipse cx="120" cy="39" rx="4.2" ry="4.2" fill="#e34c3c" stroke-width="2.3"/><g class="landmark-pulse"><ellipse cx="119" cy="38" rx="2.4" ry="2.4" fill="#ffcf6a" stroke-width="0"/></g><path d="M56 93V66L65 56 77 49 96 46 112 50 123 65V90L87 105Z" fill="#c8653f" stroke-width="3"/><path d="M58 66 67 56 92 49 77 57 76 69Z" fill="#f48640" stroke-width="0"/><path d="M58 68 74 72 74 98 58 92Z" fill="#7e4c47" stroke-width="0"/><path d="M75 100V74L82 60 94 54 109 53 122 64V91L87 105Z" fill="#a0746c" stroke-width="2.7"/><path d="M82 97V75Q85 63 99 60Q111 57 115 69V91Z" fill="#30273e" stroke-width="2.7"/><path d="M84 94V85L90 88 94 78 98 84 105 73 108 79 113 71V89Z" fill="#e34c3c" stroke-width="0"/><g class="landmark-pulse"><path d="M84 94 93 88 97 91 104 83 105 87 113 81V89Z" fill="#ffcf6a" stroke-width="0"/></g><path d="M91 68V94M103 62V92" fill="none" stroke="#17111f" stroke-width="3.9"/><path d="M63 75 69 77M63 81 69 83M63 87 69 89" fill="none" stroke="#17111f" stroke-width="2.5"/><path d="M79 99 116 88 124 92 85 104Z" fill="#959cb2" stroke-width="2.3"/><g transform="translate(137 95) scale(0.65)"><path d="M-8 1-4-5 3-6 8 0 5 4-5 3Z" fill="#4a485c" stroke-width="2"/><path d="M-6 0-3-4 3-5 1-1Z" fill="#a0746c" stroke-width="0"/></g><g transform="translate(147 92) scale(0.42)"><path d="M-8 1-4-5 3-6 8 0 5 4-5 3Z" fill="#4a485c" stroke-width="2"/><path d="M-6 0-3-4 3-5 1-1Z" fill="#a0746c" stroke-width="0"/></g></svg></div>
+    <svg id="links" aria-hidden="true" preserveAspectRatio="none"></svg>
+    <div id="pins"></div>
+  </div>
+  <div class="keys" id="keys"></div>
+</section>
+<section id="decision" aria-live="polite">
+  <div id="brief"></div><div id="order"></div>
+</section>
+<footer>
+  <details><summary>Журнал пути</summary><ol id="record"></ol></details>
+  <span id="summary"></span>
+</footer>
+</main>
+<script type="application/json" id="plan">
+{"nodes":[{"id":"crash","n":1,"row":0,"kind":"fight","title":"Место крушения","tag":"Смена ролей","body":"Ловите по очереди. Верните снаряд с каждой стороны и посадите обоих роботов.","reward":"+5 лома · общий модуль I · до +8 сборщику и до +8 роботам","next":["crossing","sort"],"b":1,"scrap":5},
+{"id":"crossing","n":2,"row":-1,"kind":"fight","title":"Переезд","tag":"Открытый двор","body":"Выйдите из линии партнёра перед ответом. Дальше можно спасти чужую батарею.","reward":"+3 лома · личные модули","next":["battery","mail"],"b":2,"scrap":3},
+{"id":"sort","n":2,"row":1,"kind":"fight","title":"Сортировка","tag":"Два прохода","body":"Меняйтесь проходами после выстрела. Нижний путь ведёт к грузовому крану.","reward":"+3 лома · личные модули","next":["mail","crane"],"b":2,"scrap":3},
+{"id":"battery","n":3,"row":-1,"kind":"event","title":"Чужая батарея","tag":"У жилого блока ещё горит лампа","body":"Снять батарею целиком или взять лишь остаточный заряд с линии?","reward":"Разобрать · +2 лома|Оставить свет · до +10 роботам","next":["power"],"b":0,"scrap":0},
+{"id":"mail","n":3,"row":0,"kind":"event","title":"Письмо без марки","tag":"Адресат не найден","body":"На конверте два отпечатка маленьких ладоней. Приёмник всё ещё ждёт ответа.","reward":"Сдать пломбу · +2 лома|Доставить письмо · быстрый ремонт в бою за навигатор","next":["power"],"b":0,"scrap":0},
+{"id":"crane","n":3,"row":1,"kind":"event","title":"Заевший кран","tag":"Тележка зависла над складом","body":"Можно сдать мотор или убрать с прохода пустой контейнер до начала боя.","reward":"Снять мотор · +2 лома|Открыть проход на складе","next":["power"],"b":0,"scrap":0},
+{"id":"power","n":4,"row":0,"kind":"fight","title":"Склад батарей","tag":"Крепление под охраной","body":"Уведите щитоносца в сторону и верните выстрел в крепление.","reward":"+4 лома · силовой модуль","next":["marketA","kiln"],"b":3,"scrap":4,"part":"power"},
+{"id":"marketA","n":5,"row":-1,"kind":"market","title":"Барахолка","tag":"До печей","body":"Покупка пригодится уже у печей. До навигатора других торговцев не будет.","reward":"Одна покупка или проезд","next":["kilnB"],"b":0,"scrap":0},
+{"id":"kiln","n":5,"row":1,"kind":"fight","title":"Остывшая плавильня","tag":"Сначала к печам","body":"Первый бомбардировщик. Разойдитесь и верните бомбу подальше от сборщика. К рынку накопится ещё 4 лома.","reward":"+4 лома · затем рынок","next":["marketB"],"b":4,"scrap":4},
+{"id":"kilnB","n":6,"row":-1,"kind":"fight","title":"Остывшая плавильня","tag":"После рынка","body":"Разойдитесь при первой бомбе. Возвращайте её подальше от сборщика.","reward":"+4 лома","next":["press"],"b":4,"scrap":4},
+{"id":"marketB","n":6,"row":1,"kind":"market","title":"Барахолка","tag":"После печей","body":"Есть время залатать повреждения и выбрать оснащение перед первой встречей с таранщиком.","reward":"Одна покупка или проезд","next":["press"],"b":0,"scrap":0},
+{"id":"press","n":7,"row":0,"kind":"fight","title":"Линия прессов","tag":"Поперечный коридор","body":"Уведите таранщика от сборщика. Поймайте выстрел стрелка и ответьте сбоку.","reward":"+4 лома","next":["work","night"],"b":5,"scrap":4},
+{"id":"work","n":8,"row":-1,"kind":"service","title":"Мастерская","tag":"Бесплатный ремонт","body":"Бригада подлатает сборщик и роботов. Следом более спокойный выезд через водосброс.","reward":"До +12 сборщику и до +12 на двоих","next":["drain"],"b":0,"scrap":0},
+{"id":"night","n":8,"row":1,"kind":"event","title":"Ночная смена","tag":"Сирена всё ещё зовёт рабочих","body":"Диспетчер читает фамилии в пустой цех. Можно разобрать реле или остановить перекличку.","reward":"Разобрать · +2 лома|Отключить сирену · вторая группа на 6 с позже","next":["quarry"],"b":0,"scrap":0},
+{"id":"drain","n":9,"row":-1,"kind":"fight","title":"Водосброс","tag":"Два прострела","body":"Пропустите таранщика между собой, затем выведите стрелка на линию ответа.","reward":"+4 лома","next":["nav"],"b":6,"scrap":4},
+{"id":"quarry","n":9,"row":1,"kind":"elite","title":"Двор разборщиков","tag":"Опасный груз","body":"Тесный обход. В разгар работы появится бомбардировщик, на выходе — таранщик.","reward":"+8 лома","next":["nav"],"b":6,"scrap":8,"elite":true},
+{"id":"nav","n":10,"row":0,"kind":"fight","title":"Обломки навигатора","tag":"Два крепления","body":"Разделите углы на A и B. Пока один готовит ответ, второй держит путь к напарнику открытым.","reward":"+5 лома · навигационный блок","next":["dock","marketC"],"b":7,"scrap":5,"part":"navigation"},
+{"id":"dock","n":11,"row":-1,"kind":"service","title":"Сухой док","tag":"Перед запуском","body":"Восстановите корпуса перед последней погрузкой. Неиспользованный запас ремонта сгорит.","reward":"До +12 сборщику и до +12 на двоих","next":["launch"],"b":0,"scrap":0},
+{"id":"marketC","n":11,"row":1,"kind":"market","title":"Последний лоток","tag":"Перед запуском","body":"Последний обмен. Оставшийся лом не переносится в следующую вылазку.","reward":"Одна покупка или проезд","next":["launch"],"b":0,"scrap":0},
+{"id":"launch","n":12,"row":0,"kind":"final","title":"Стартовая площадка","tag":"Последний рейс","body":"Верните питание на стартовый стол. Снимите стопор возвратом и под прикрытием щита вернитесь к своим местам.","reward":"За обеими дверцами горит свет","next":[],"b":8,"scrap":0}],"battles":[{"waves":["С","СС"],"cap":2,"wind":1,"heavy":0,"sec":0,"kind":"Перехват","reward":5},
+{"waves":["С","СС"],"cap":2,"wind":1,"heavy":0,"sec":32,"kind":"Защита","reward":3},
+{"waves":["Щ","СС","СЩ"],"cap":3,"wind":2,"heavy":0,"sec":46,"kind":"1 крепление","reward":4},
+{"waves":["Б","СС","БС"],"cap":3,"wind":2,"heavy":1,"sec":42,"kind":"Защита","reward":4},
+{"waves":["СТ","С","ТС"],"cap":3,"wind":2,"heavy":1,"sec":42,"kind":"Защита","reward":4},
+{"waves":["СЩ","СТ","СС"],"cap":3,"wind":2,"heavy":1,"sec":46,"kind":"2 реле","reward":4},
+{"waves":["СЩ","БС","ТСС"],"cap":4,"wind":2,"heavy":1,"sec":55,"kind":"2 крепления","reward":5},
+{"waves":["СЩ","БС","ТЩСС"],"cap":4,"wind":2,"heavy":1,"sec":65,"kind":"Запуск","reward":0},
+{"waves":["СЩ","БСС","ТЩ"],"cap":4,"wind":2,"heavy":1,"sec":50,"kind":"2 реле","reward":8}],"prices":{"fit":8,"swap":4,"kit":3,"repair":5}}
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {nodes,battles,prices}=JSON.parse($('plan').textContent);
+const byId=id=>nodes.find(n=>n.id===id);
+const kinds={fight:'Бой',event:'Событие',market:'Рынок',service:'Ремонт',elite:'Тяжёлый бой',final:'Финал'};
+const signs={
+ fight:'<path d="M12 16l7 7-7 7m22-14-7 7 7 7"/><circle cx="23" cy="23" r="2" fill="currentColor"/>',
+ elite:'<path d="m11 18 12-6 12 6m-24 8 12-6 12 6m-24 8 12-6 12 6"/>',
+ event:'<circle cx="23" cy="23" r="2.5" fill="currentColor"/><path d="M18 18q-5 5 0 10m10-10q5 5 0 10m-14-14q-8 9 0 18m18-18q8 9 0 18"/>',
+ market:'<path d="M14 24v9h18v-9M11 20l4-7h16l4 7q-2 6-8 1-4 5-8 0-5 5-8-1Zm9-7-1 7m7-7 1 7M21 33v-6h5v6"/>',
+ service:'<path d="M21 15l4 4 5-1 2-6q5 12-6 13l-9 10-5-5 10-9q-3-4-1-6Z"/>',
+ final:'<path d="M18 29q-4-11 5-21 9 10 5 21Zm-1-7-4 4v7l6-4m10-7 4 4v7l-6-4M23 33v5"/><circle cx="23" cy="19" r="2"/>'
+};
+function icon(kind){
+ const base=kind==='event'?'M23 1 45 23 23 45 1 23Z':kind==='service'?'M8 5h30l3 3v30l-3 3H8l-3-3V8Z':kind==='market'||kind==='final'?'M23 3a20 20 0 1 0 .1 0Z':'M23 2l18 10v22L23 44 5 34V12Z';
+ return '<svg viewBox="0 0 46 46" focusable="false" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="'+base+'" stroke="#150f1e" stroke-width="5" fill="var(--fill,#37283b)"/><path d="'+base+'" stroke-width="1.8"/><g stroke-width="2.4">'+signs[kind]+'</g></svg>';
+}
+$('keys').innerHTML=Object.keys(kinds).map(k=>'<span>'+icon(k)+kinds[k]+'</span>').join('')+'<span id="progress"></span>';
+const small=matchMedia('(max-width:760px)');
+function xy(n){
+ if(!small.matches)return [5.3+(n.n-1)*8.12,51+n.row*24+(n.n===7?4:0)];
+ // Turns fall on single nodes. The outgoing arms take different radii.
+ const xs=[9,31,53,85,66,42,10,26,43,60,75,90];
+ return [xs[n.n-1],(n.n<=4?17:n.n<=7?50:83)+n.row*10.4];
+}
+const state0={log:[],coins:0,fit:false,mail:false,kit:false};
+let state,focus,shopping=false,undo=[];
+const last=()=>state.log.length?byId(state.log.at(-1).id):null;
+const ways=()=>last()?last().next:['crash'];
+function available(){
+ const ids=new Set();
+ function more(id){if(ids.has(id))return;ids.add(id);byId(id).next.forEach(more)}
+ ways().forEach(more);return ids;
+}
+function reset(fork){
+ state={...state0,log:[]};undo=[];focus='crash';shopping=false;
+ if(fork)for(const id of ['crash','crossing','mail','power']){save();advance(id,'keep',false)}
+ if(fork)toggleRepair(false);
+ render();
+}
+function toggleRepair(redraw=true){
+ const row=state.log.at(-1),delta=row?.repaired?prices.repair:-prices.repair;
+ if(!row||!byId(row.id).b||state.coins+delta<0)return;
+ row.repaired=!row.repaired;row.delta+=delta;state.coins+=delta;
+ if(redraw)render();
+}
+function advance(id,choice,redraw=true){
+ const n=byId(id);if(!ways().includes(id))return;
+ let delta=n.scrap, extra='';
+ if(n.kind==='event'){
+   if(choice==='sell')delta+=2;
+   if(choice==='keep'&&id==='mail')state.mail=true;
+   extra=n.reward.split('|')[choice==='sell'?0:1];
+ }
+ if(n.kind==='market'&&prices[choice]){
+   if(prices[choice]>state.coins)return;
+   delta=-prices[choice];extra=shop[choice][0];
+   if(choice==='fit')state.fit=true;
+   if(choice==='kit')state.kit=true;
+ }
+ if(n.b){
+   if(state.kit){extra='Ремкомплект на этот бой';state.kit=false;}
+   if(id==='nav'&&state.mail){extra='Письмо доставлено · быстрый ремонт';state.mail=false;}
+ }
+ state.log.push({id,extra,delta});state.coins+=delta;
+ shopping=false;focus=ways()[0]||id;
+ if(redraw)render();
+}
+function save(){undo.push({state:structuredClone(state),focus})}
+const shop={fit:['Второй модуль','Общий слот II'],swap:['Обмен модуля','Один общий слот'],kit:['Ремкомплект','Быстрый ремонт в следующем бою']};
+function choose(choice){
+ save();advance(focus,choice);$('pin-'+focus).focus({preventScroll:true});
+}
+function inspector(){
+ const a=byId(focus),up=ways(),next=up.includes(a.id),finished=!up.length,b=battles[a.elite?8:a.b-1];
+ const known=state.log.find(r=>r.id===focus);
+ const hint=known?'Пройдено':next?'По пути':available().has(focus)?'Впереди':'Другая ветка';
+ const flag=id=>state.log.some(r=>r.id===id&&r.delta===0);
+ const mod=a.id==='nav'&&state.mail?'Письмо ускорит первый ремонт.':a.id==='power'&&flag('crane')?'Кран убрал контейнер.':a.id==='quarry'&&flag('night')?'Вторая группа задержится на 6 секунд.':'';
+ const fmt=b?'<span>'+b.kind+'</span><span>Всего до '+b.waves.join('').length+'</span><span>На поле до '+b.cap+'</span>':'';
+ $('brief').innerHTML='<span class="tag">'+a.n+' / 12 &nbsp;·&nbsp; '+kinds[a.kind]+' &nbsp;·&nbsp; '+hint+'</span><h2>'+a.title+'</h2><p>'+a.body+(mod?' '+mod:'')+'</p><div class="facts">'+(a.kind==='event'?a.tag:fmt||a.tag)+'</div>';
+ const order=$('order');order.replaceChildren();
+ function el(tag,cls,content,owner=order){let x=document.createElement(tag);x.className=cls;x.textContent=content;owner.append(x);return x}
+ function btn(parent,name,action,tip){
+   const b=el('button','',name,parent);
+   if(tip)el('span','',tip,b);
+   b.onclick=action;return b;
+ }
+ if(finished){el('span','tag','12 остановок · 8 боёв');el('h2','',flag('mail')?'Письмо доставлено':'Экипаж на борту');el('p','','Остаток лома — '+state.coins+'. В новую вылазку он не переносится.');return}
+ if(!shopping&&(up.length>1||!next)){
+   el('div','tag',next?'Куда дальше?':'Доступный путь');
+   const group=el('div','opts','');
+   for(const id of up){
+     const n=byId(id);
+     const tip={marketA:'Покупка до боя',kiln:'Ещё 4 лома к рынку',night:'Тяжёлый бой впереди',work:'Впереди водосброс',crossing:'Двор без перегородки',sort:'Два прохода',dock:'Бесплатный ремонт',marketC:'Последняя покупка'}[id]||kinds[n.kind];
+     const b=btn(group,n.title,()=>{focus=id;shopping=false;render();$('pin-'+id).focus({preventScroll:true})},tip);
+     b.setAttribute('aria-pressed',String(focus===id));
+   }
+ }
+ if(!next){el('div','',known?.extra||a.reward.replace('|',' / ')).id='note';return}
+ if(a.kind==='event'){
+   const group=el('div','opts','');
+   a.reward.split('|').forEach((label,i)=>btn(group,label,()=>choose(i?'keep':'sell')));
+ }else if(a.kind==='market'){
+   if(!shopping){
+     btn(order,'Посмотреть товары',()=>{shopping=true;render();order.querySelector('button:enabled')?.focus({preventScroll:true})}).className='go';
+     el('div','tag','Модуль · 8    /    Обмен · 4    /    Ремкомплект · 3');
+     return;
+   }
+   const group=el('div','opts','');
+   for(const [key,[name,tip]] of Object.entries(shop)){
+     if(key==='fit'&&state.fit)continue;
+     const b=btn(group,name+' · '+prices[key],()=>choose(key),tip);
+     b.disabled=prices[key]>state.coins;
+   }
+   btn(order,'Уехать без покупки',()=>choose('skip')).className='go';
+ }else{
+   el('div','tag',a.reward);
+   btn(order,a.kind==='final'?'Завершить акт':a.b?'Пройти бой по схеме':'Починиться и выехать',()=>choose('go')).className='go';
+ }
+}
+function render(){
+ const reachable=available(),curr=last(),up=ways(),visited=state.log.map(r=>r.id);
+ $('scrap').textContent='Лом × '+state.coins;
+ $('back').disabled=!undo.length&&!shopping;
+ const repair=state.log.at(-1)?.repaired;
+ $('repair').hidden=!curr?.b||curr.kind==='final';
+ $('repair').textContent=repair?'Учтён ремонт −5':'Учесть ремонт −5';
+ $('repair').disabled=state.coins<prices.repair&&!repair;
+ $('repair').setAttribute('aria-pressed',String(!!repair));
+ $('progress').textContent='Пройдено '+visited.length+' / 12  ·  боёв '+visited.filter(id=>byId(id).b).length+' / 8';
+ $('summary').textContent='Пример бюджета. Можно учесть один ремонт после боя. Урон и бои не моделируются.';
+ $('record').innerHTML=state.log.map(r=>'<li>'+byId(r.id).title+(r.extra?' · '+r.extra:'')+(r.repaired?' · ремонт −5':'')+' ('+(r.delta>0?'+':'')+r.delta+')</li>').join('');
+ const links=$('links'),w=$('stage').clientWidth,h=$('stage').clientHeight;
+ const coords=n=>{const [x,y]=xy(n);return [w*x/100,h*y/100]};
+ links.setAttribute('viewBox','0 0 '+w+' '+h);let rails='',ink='';
+ for(const a of nodes){
+   const [sx,sy]=coords(a);
+   for(const id of a.next){
+     const [ex,ey]=coords(byId(id)),mid=(sx+ex)/2;
+     const turn=small.matches&&(a.n===4||a.n===7);
+     const d='M'+sx+' '+sy+(turn?(ey-sy>h*.33?' Q'+sx+' '+ey+' '+ex+' '+ey:' Q'+ex+' '+sy+' '+ex+' '+ey):'C'+mid+' '+sy+' '+mid+' '+ey+' '+ex+' '+ey);
+     const cls=curr===a?'fork':visited.includes(a.id)&&visited.includes(id)?'way':reachable.has(a.id)?'path':'gone';
+     rails+='<path d="'+d+'" class="rail"/>';ink+='<path d="'+d+'" class="'+cls+'"/>';
+   }
+   const [x,y]=xy(a);
+   let pin=$('pin-'+a.id);
+   if(!pin){
+     pin=document.createElement('button');pin.id='pin-'+a.id;pin.dataset.kind=a.kind;
+     pin.onclick=()=>{shopping=false;focus=a.id;render()};
+     $('pins').append(pin);
+   }
+   const label=a.title+' · '+kinds[a.kind]+' · '+a.n+' из 12';
+   pin.setAttribute('aria-label',label);pin.title=label;
+   pin.setAttribute('aria-pressed',String(a.id===focus));
+   pin.className='pin'+(visited.includes(a.id)?' done':up.includes(a.id)?' next':reachable.has(a.id)?'':' gone')+(curr===a?' current':'')+(focus===a.id?' chosen':'');
+   pin.style.left=x+'%';pin.style.top=y+'%';
+   pin.innerHTML=icon(a.kind)+(curr===a&&a.id!==focus?'<small>Вы здесь</small>':a.id===focus?'<small>'+kinds[a.kind]+'</small>':'');
+ }
+ links.innerHTML=rails+ink;inspector();
+}
+$('repair').onclick=()=>toggleRepair();
+$('start').onclick=()=>reset(false);
+$('fork').onclick=()=>reset(true);
+$('back').onclick=()=>{if(shopping){shopping=false;render();return}if(!undo.length)return;({state,focus}=undo.pop());shopping=false;render()};
+reset(true);new ResizeObserver(render).observe($('stage'));
+</script>
+</body></html>

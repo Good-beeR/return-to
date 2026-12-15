@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { sampleEntityPose } from '../src/presentation.js';
 import { applyState, captureState } from '../src/net-state.js';
-import { Simulation } from '../src/simulation.js';
+import { Simulation } from './support/combat-simulation.mjs';
 
 const cases=[];
 const test=(name,run)=>cases.push({name,run});

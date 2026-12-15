@@ -1,0 +1,35 @@
+{
+  "method": "Final standalone bundle: equipped collector and passengers after real Simulation.step to arrival/settle, with a closer inspection camera for armor faces.",
+  "errors": [],
+  "arrival": {
+    "steps": 82,
+    "phase": "arriving",
+    "stage": "settle",
+    "rideMix": 1,
+    "heroes": [
+      {
+        "x": -0.55,
+        "z": 3.1
+      },
+      {
+        "x": 0.55,
+        "z": 3.1
+      }
+    ],
+    "core": {
+      "x": 0,
+      "z": 3.2
+    }
+  },
+  "resourceCycle": {
+    "first": {
+      "geometries": 428,
+      "textures": 29
+    },
+    "second": {
+      "geometries": 428,
+      "textures": 29
+    }
+  },
+  "passed": true
+}

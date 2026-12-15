@@ -1,0 +1,1988 @@
+{
+  "mode": "production Node server + two Chromium pages with independent tab sessions",
+  "actions": "DOM controls and keyboard; RTS read-only state observation; presentation pixel ratio .35 and WebGL sync capped at 5 Hz in this functional harness; menu rendering paused while booting second page; client input/UI and authoritative simulation/server settings unchanged",
+  "errors": [],
+  "checks": [
+    {
+      "name": "Creator gets seat 0 and enables the explicit two-window mode",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "Guest joins the same room in seat 1",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "Both browsers show the initial map inside the existing room",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "Inspecting the final node cannot skip the initial crash encounter",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "Both ready buttons start the authoritative expedition",
+      "passed": true,
+      "details": [
+        {
+          "seat": 0,
+          "connected": true,
+          "phase": "playing",
+          "roomPhase": "playing",
+          "pauseReason": null,
+          "localTest": true,
+          "tick": 0,
+          "operation": "arriving",
+          "heroes": [
+            {
+              "x": -0.55,
+              "z": 6.7,
+              "ability": {
+                "id": "phase_brake",
+                "charges": 1,
+                "maxCharges": 1,
+                "cooldown": 0,
+                "cooldownDuration": 7,
+                "activeT": 0,
+                "activeDuration": 0,
+                "dx": 0,
+                "dz": -1,
+                "speed": 0,
+                "activation": 0,
+                "pressed": false
+              }
+            },
+            {
+              "x": 0.55,
+              "z": 6.7,
+              "ability": {
+                "id": "boost",
+                "charges": 1,
+                "maxCharges": 1,
+                "cooldown": 0,
+                "cooldownDuration": 4,
+                "activeT": 0,
+                "activeDuration": 0,
+                "dx": 0,
+                "dz": -1,
+                "speed": 0,
+                "activation": 0,
+                "pressed": false
+              }
+            }
+          ],
+          "core": {
+            "x": 0,
+            "z": 6.8
+          },
+          "players": [
+            {
+              "connected": true,
+              "ready": true,
+              "foreground": true
+            },
+            {
+              "connected": true,
+              "ready": true,
+              "foreground": true
+            }
+          ],
+          "inputActive": false,
+          "focused": true
+        },
+        {
+          "seat": 1,
+          "connected": true,
+          "phase": "playing",
+          "roomPhase": "playing",
+          "pauseReason": null,
+          "localTest": true,
+          "tick": 0,
+          "operation": "arriving",
+          "heroes": [
+            {
+              "x": -0.55,
+              "z": 6.7,
+              "ability": {
+                "id": "phase_brake",
+                "charges": 1,
+                "maxCharges": 1,
+                "cooldown": 0,
+                "cooldownDuration": 7,
+                "activeT": 0,
+                "activeDuration": 0,
+                "dx": 0,
+                "dz": -1,
+                "speed": 0,
+                "activation": 0,
+                "pressed": false
+              }
+            },
+            {
+              "x": 0.55,
+              "z": 6.7,
+              "ability": {
+                "id": "boost",
+                "charges": 1,
+                "maxCharges": 1,
+                "cooldown": 0,
+                "cooldownDuration": 4,
+                "activeT": 0,
+                "activeDuration": 0,
+                "dx": 0,
+                "dz": -1,
+                "speed": 0,
+                "activation": 0,
+                "pressed": false
+              }
+            }
+          ],
+          "core": {
+            "x": 0,
+            "z": 6.8
+          },
+          "players": [
+            {
+              "connected": true,
+              "ready": true,
+              "foreground": true
+            },
+            {
+              "connected": true,
+              "ready": true,
+              "foreground": true
+            }
+          ],
+          "inputActive": false,
+          "focused": true
+        }
+      ]
+    },
+    {
+      "name": "Arrival reaches setup after any explicit startup recovery",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "Real collector arrival completes and unloads both players",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "Host keyboard moves only Atlas and replicates to guest",
+      "passed": true,
+      "details": {
+        "atlasDx": -2.088662280701754,
+        "vectorDistance": 0.0
+      }
+    },
+    {
+      "name": "Guest arrow keys move only Vector and replicate to host",
+      "passed": true,
+      "details": {
+        "vectorDx": 2.088662280701754,
+        "atlasDistance": 0.0
+      }
+    },
+    {
+      "name": "A UI pause freezes the same authoritative tick for both clients",
+      "passed": true,
+      "details": {
+        "beforeTick": 268,
+        "afterTick": 268
+      }
+    },
+    {
+      "name": "UI resume continues both clients from the preserved setup",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "Host reaches the real operation panel through keyboard movement",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "The UI starts the same live operation in both clients",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "Host Space uses Atlas ability once and replicates to the guest",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "Guest Space uses own Vector ability with the arrow-key direction",
+      "passed": true,
+      "details": {
+        "before": {
+          "seat": 1,
+          "connected": true,
+          "phase": "playing",
+          "roomPhase": "playing",
+          "pauseReason": null,
+          "localTest": true,
+          "tick": 378,
+          "operation": "working",
+          "heroes": [
+            {
+              "x": -2.071885835708843,
+              "z": 3.5381141642911573,
+              "ability": {
+                "id": "phase_brake",
+                "charges": 0,
+                "maxCharges": 1,
+                "cooldown": 6.983333333333333,
+                "cooldownDuration": 7,
+                "activeT": 0,
+                "activeDuration": 1.05,
+                "dx": 6.123233995736766e-17,
+                "dz": -1,
+                "speed": 0,
+                "activation": 1,
+                "pressed": false
+              }
+            },
+            {
+              "x": 3.838662280701754,
+              "z": 4.55,
+              "ability": {
+                "id": "boost",
+                "charges": 1,
+                "maxCharges": 1,
+                "cooldown": 0,
+                "cooldownDuration": 4,
+                "activeT": 0,
+                "activeDuration": 0,
+                "dx": 0,
+                "dz": -1,
+                "speed": 0,
+                "activation": 0,
+                "pressed": false
+              }
+            }
+          ],
+          "core": {
+            "x": 0,
+            "z": 4.2
+          },
+          "players": [
+            {
+              "connected": true,
+              "ready": true,
+              "foreground": true
+            },
+            {
+              "connected": true,
+              "ready": true,
+              "foreground": true
+            }
+          ],
+          "inputActive": true,
+          "focused": true
+        },
+        "after": {
+          "seat": 1,
+          "connected": true,
+          "phase": "playing",
+          "roomPhase": "playing",
+          "pauseReason": null,
+          "localTest": true,
+          "tick": 405,
+          "operation": "working",
+          "heroes": [
+            {
+              "x": -2.071885835708843,
+              "z": 3.5381141642911573,
+              "ability": {
+                "id": "phase_brake",
+                "charges": 0,
+                "maxCharges": 1,
+                "cooldown": 6.533333333333335,
+                "cooldownDuration": 7,
+                "activeT": 0,
+                "activeDuration": 1.05,
+                "dx": 6.123233995736766e-17,
+                "dz": -1,
+                "speed": 0,
+                "activation": 1,
+                "pressed": false
+              }
+            },
+            {
+              "x": 1.2590860945043088,
+              "z": 4.596361207266664,
+              "ability": {
+                "id": "boost",
+                "charges": 0,
+                "maxCharges": 1,
+                "cooldown": 3.6500000000000012,
+                "cooldownDuration": 4,
+                "activeT": 0,
+                "activeDuration": 0.24,
+                "dx": -1,
+                "dz": 0,
+                "speed": 10.5,
+                "activation": 1,
+                "pressed": false
+              }
+            }
+          ],
+          "core": {
+            "x": 0,
+            "z": 4.2
+          },
+          "players": [
+            {
+              "connected": true,
+              "ready": true,
+              "foreground": true
+            },
+            {
+              "connected": true,
+              "ready": true,
+              "foreground": true
+            }
+          ],
+          "inputActive": true,
+          "focused": true
+        }
+      }
+    },
+    {
+      "name": "Network pause preserves both authoritative ability cooldowns",
+      "passed": true,
+      "details": {
+        "before": {
+          "seat": 0,
+          "connected": true,
+          "phase": "paused",
+          "roomPhase": "paused",
+          "pauseReason": "manual",
+          "localTest": true,
+          "tick": 432,
+          "operation": "working",
+          "heroes": [
+            {
+              "x": -2.071885835708843,
+              "z": 3.5381141642911573,
+              "ability": {
+                "id": "phase_brake",
+                "charges": 0,
+                "maxCharges": 1,
+                "cooldown": 6.083333333333337,
+                "cooldownDuration": 7,
+                "activeT": 0,
+                "activeDuration": 1.05,
+                "dx": 6.123233995736766e-17,
+                "dz": -1,
+                "speed": 0,
+                "activation": 1,
+                "pressed": false
+              }
+            },
+            {
+              "x": 1.2218673252175487,
+              "z": 4.699748460721049,
+              "ability": {
+                "id": "boost",
+                "charges": 0,
+                "maxCharges": 1,
+                "cooldown": 3.200000000000003,
+                "cooldownDuration": 4,
+                "activeT": 0,
+                "activeDuration": 0.24,
+                "dx": -1,
+                "dz": 0,
+                "speed": 10.5,
+                "activation": 1,
+                "pressed": false
+              }
+            }
+          ],
+          "core": {
+            "x": 0,
+            "z": 4.2
+          },
+          "players": [
+            {
+              "connected": true,
+              "ready": true,
+              "foreground": true
+            },
+            {
+              "connected": true,
+              "ready": true,
+              "foreground": true
+            }
+          ],
+          "inputActive": false,
+          "focused": true
+        },
+        "after": {
+          "seat": 0,
+          "connected": true,
+          "phase": "paused",
+          "roomPhase": "paused",
+          "pauseReason": "manual",
+          "localTest": true,
+          "tick": 432,
+          "operation": "working",
+          "heroes": [
+            {
+              "x": -2.071885835708843,
+              "z": 3.5381141642911573,
+              "ability": {
+                "id": "phase_brake",
+                "charges": 0,
+                "maxCharges": 1,
+                "cooldown": 6.083333333333337,
+                "cooldownDuration": 7,
+                "activeT": 0,
+                "activeDuration": 1.05,
+                "dx": 6.123233995736766e-17,
+                "dz": -1,
+                "speed": 0,
+                "activation": 1,
+                "pressed": false
+              }
+            },
+            {
+              "x": 1.2218673252175487,
+              "z": 4.699748460721049,
+              "ability": {
+                "id": "boost",
+                "charges": 0,
+                "maxCharges": 1,
+                "cooldown": 3.200000000000003,
+                "cooldownDuration": 4,
+                "activeT": 0,
+                "activeDuration": 0.24,
+                "dx": -1,
+                "dz": 0,
+                "speed": 10.5,
+                "activation": 1,
+                "pressed": false
+              }
+            }
+          ],
+          "core": {
+            "x": 0,
+            "z": 4.2
+          },
+          "players": [
+            {
+              "connected": true,
+              "ready": true,
+              "foreground": true
+            },
+            {
+              "connected": true,
+              "ready": true,
+              "foreground": true
+            }
+          ],
+          "inputActive": false,
+          "focused": true
+        }
+      }
+    },
+    {
+      "name": "Both browsers run the rebuilt WebGL presentation without console errors",
+      "passed": true,
+      "details": []
+    }
+  ],
+  "states": {
+    "lobby": [
+      {
+        "seat": 0,
+        "connected": true,
+        "phase": "menu",
+        "roomPhase": "waiting",
+        "pauseReason": "waiting",
+        "localTest": true,
+        "tick": 0,
+        "operation": "arriving",
+        "heroes": [
+          {
+            "x": -0.55,
+            "z": 6.7,
+            "ability": {
+              "id": "phase_brake",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 7,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          },
+          {
+            "x": 0.55,
+            "z": 6.7,
+            "ability": {
+              "id": "boost",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 4,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          }
+        ],
+        "core": {
+          "x": 0,
+          "z": 6.8
+        },
+        "players": [
+          {
+            "connected": true,
+            "ready": false,
+            "foreground": true
+          },
+          {
+            "connected": true,
+            "ready": false,
+            "foreground": true
+          }
+        ],
+        "inputActive": false,
+        "focused": true
+      },
+      {
+        "seat": 1,
+        "connected": true,
+        "phase": "menu",
+        "roomPhase": "waiting",
+        "pauseReason": "waiting",
+        "localTest": true,
+        "tick": 0,
+        "operation": "arriving",
+        "heroes": [
+          {
+            "x": -0.55,
+            "z": 6.7,
+            "ability": {
+              "id": "phase_brake",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 7,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          },
+          {
+            "x": 0.55,
+            "z": 6.7,
+            "ability": {
+              "id": "boost",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 4,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          }
+        ],
+        "core": {
+          "x": 0,
+          "z": 6.8
+        },
+        "players": [
+          {
+            "connected": true,
+            "ready": false,
+            "foreground": true
+          },
+          {
+            "connected": true,
+            "ready": false,
+            "foreground": true
+          }
+        ],
+        "inputActive": false,
+        "focused": true
+      }
+    ],
+    "afterReady": [
+      {
+        "seat": 0,
+        "connected": true,
+        "phase": "playing",
+        "roomPhase": "playing",
+        "pauseReason": null,
+        "localTest": true,
+        "tick": 0,
+        "operation": "arriving",
+        "heroes": [
+          {
+            "x": -0.55,
+            "z": 6.7,
+            "ability": {
+              "id": "phase_brake",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 7,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          },
+          {
+            "x": 0.55,
+            "z": 6.7,
+            "ability": {
+              "id": "boost",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 4,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          }
+        ],
+        "core": {
+          "x": 0,
+          "z": 6.8
+        },
+        "players": [
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          },
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          }
+        ],
+        "inputActive": false,
+        "focused": true
+      },
+      {
+        "seat": 1,
+        "connected": true,
+        "phase": "playing",
+        "roomPhase": "playing",
+        "pauseReason": null,
+        "localTest": true,
+        "tick": 0,
+        "operation": "arriving",
+        "heroes": [
+          {
+            "x": -0.55,
+            "z": 6.7,
+            "ability": {
+              "id": "phase_brake",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 7,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          },
+          {
+            "x": 0.55,
+            "z": 6.7,
+            "ability": {
+              "id": "boost",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 4,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          }
+        ],
+        "core": {
+          "x": 0,
+          "z": 6.8
+        },
+        "players": [
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          },
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          }
+        ],
+        "inputActive": false,
+        "focused": true
+      }
+    ],
+    "setup": [
+      {
+        "seat": 0,
+        "connected": true,
+        "phase": "playing",
+        "roomPhase": "playing",
+        "pauseReason": null,
+        "localTest": true,
+        "tick": 177,
+        "operation": "setup",
+        "heroes": [
+          {
+            "x": -1.75,
+            "z": 4.55,
+            "ability": {
+              "id": "phase_brake",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 7,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          },
+          {
+            "x": 1.75,
+            "z": 4.55,
+            "ability": {
+              "id": "boost",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 4,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          }
+        ],
+        "core": {
+          "x": 0,
+          "z": 4.2
+        },
+        "players": [
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          },
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          }
+        ],
+        "inputActive": true,
+        "focused": true
+      },
+      {
+        "seat": 1,
+        "connected": true,
+        "phase": "playing",
+        "roomPhase": "playing",
+        "pauseReason": null,
+        "localTest": true,
+        "tick": 177,
+        "operation": "setup",
+        "heroes": [
+          {
+            "x": -1.75,
+            "z": 4.55,
+            "ability": {
+              "id": "phase_brake",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 7,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          },
+          {
+            "x": 1.75,
+            "z": 4.55,
+            "ability": {
+              "id": "boost",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 4,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          }
+        ],
+        "core": {
+          "x": 0,
+          "z": 4.2
+        },
+        "players": [
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          },
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          }
+        ],
+        "inputActive": true,
+        "focused": true
+      }
+    ],
+    "hostMovement": {
+      "before": {
+        "seat": 0,
+        "connected": true,
+        "phase": "playing",
+        "roomPhase": "playing",
+        "pauseReason": null,
+        "localTest": true,
+        "tick": 177,
+        "operation": "setup",
+        "heroes": [
+          {
+            "x": -1.75,
+            "z": 4.55,
+            "ability": {
+              "id": "phase_brake",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 7,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          },
+          {
+            "x": 1.75,
+            "z": 4.55,
+            "ability": {
+              "id": "boost",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 4,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          }
+        ],
+        "core": {
+          "x": 0,
+          "z": 4.2
+        },
+        "players": [
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          },
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          }
+        ],
+        "inputActive": true,
+        "focused": true
+      },
+      "after": {
+        "seat": 0,
+        "connected": true,
+        "phase": "playing",
+        "roomPhase": "playing",
+        "pauseReason": null,
+        "localTest": true,
+        "tick": 216,
+        "operation": "setup",
+        "heroes": [
+          {
+            "x": -3.838662280701754,
+            "z": 4.55,
+            "ability": {
+              "id": "phase_brake",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 7,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          },
+          {
+            "x": 1.75,
+            "z": 4.55,
+            "ability": {
+              "id": "boost",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 4,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          }
+        ],
+        "core": {
+          "x": 0,
+          "z": 4.2
+        },
+        "players": [
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          },
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          }
+        ],
+        "inputActive": true,
+        "focused": true
+      },
+      "replica": {
+        "seat": 1,
+        "connected": true,
+        "phase": "playing",
+        "roomPhase": "playing",
+        "pauseReason": null,
+        "localTest": true,
+        "tick": 216,
+        "operation": "setup",
+        "heroes": [
+          {
+            "x": -3.838662280701754,
+            "z": 4.55,
+            "ability": {
+              "id": "phase_brake",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 7,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          },
+          {
+            "x": 1.75,
+            "z": 4.55,
+            "ability": {
+              "id": "boost",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 4,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          }
+        ],
+        "core": {
+          "x": 0,
+          "z": 4.2
+        },
+        "players": [
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          },
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          }
+        ],
+        "inputActive": true,
+        "focused": true
+      }
+    },
+    "guestMovement": {
+      "before": {
+        "seat": 1,
+        "connected": true,
+        "phase": "playing",
+        "roomPhase": "playing",
+        "pauseReason": null,
+        "localTest": true,
+        "tick": 216,
+        "operation": "setup",
+        "heroes": [
+          {
+            "x": -3.838662280701754,
+            "z": 4.55,
+            "ability": {
+              "id": "phase_brake",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 7,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          },
+          {
+            "x": 1.75,
+            "z": 4.55,
+            "ability": {
+              "id": "boost",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 4,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          }
+        ],
+        "core": {
+          "x": 0,
+          "z": 4.2
+        },
+        "players": [
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          },
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          }
+        ],
+        "inputActive": true,
+        "focused": true
+      },
+      "after": {
+        "seat": 1,
+        "connected": true,
+        "phase": "playing",
+        "roomPhase": "playing",
+        "pauseReason": null,
+        "localTest": true,
+        "tick": 258,
+        "operation": "setup",
+        "heroes": [
+          {
+            "x": -3.838662280701754,
+            "z": 4.55,
+            "ability": {
+              "id": "phase_brake",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 7,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          },
+          {
+            "x": 3.838662280701754,
+            "z": 4.55,
+            "ability": {
+              "id": "boost",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 4,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          }
+        ],
+        "core": {
+          "x": 0,
+          "z": 4.2
+        },
+        "players": [
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          },
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          }
+        ],
+        "inputActive": true,
+        "focused": true
+      },
+      "replica": {
+        "seat": 0,
+        "connected": true,
+        "phase": "playing",
+        "roomPhase": "playing",
+        "pauseReason": null,
+        "localTest": true,
+        "tick": 258,
+        "operation": "setup",
+        "heroes": [
+          {
+            "x": -3.838662280701754,
+            "z": 4.55,
+            "ability": {
+              "id": "phase_brake",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 7,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          },
+          {
+            "x": 3.838662280701754,
+            "z": 4.55,
+            "ability": {
+              "id": "boost",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 4,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          }
+        ],
+        "core": {
+          "x": 0,
+          "z": 4.2
+        },
+        "players": [
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          },
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          }
+        ],
+        "inputActive": true,
+        "focused": true
+      }
+    },
+    "paused": [
+      {
+        "seat": 0,
+        "connected": true,
+        "phase": "paused",
+        "roomPhase": "paused",
+        "pauseReason": "manual",
+        "localTest": true,
+        "tick": 268,
+        "operation": "setup",
+        "heroes": [
+          {
+            "x": -3.838662280701754,
+            "z": 4.55,
+            "ability": {
+              "id": "phase_brake",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 7,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          },
+          {
+            "x": 3.838662280701754,
+            "z": 4.55,
+            "ability": {
+              "id": "boost",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 4,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          }
+        ],
+        "core": {
+          "x": 0,
+          "z": 4.2
+        },
+        "players": [
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          },
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          }
+        ],
+        "inputActive": false,
+        "focused": true
+      },
+      {
+        "seat": 1,
+        "connected": true,
+        "phase": "paused",
+        "roomPhase": "paused",
+        "pauseReason": "manual",
+        "localTest": true,
+        "tick": 268,
+        "operation": "setup",
+        "heroes": [
+          {
+            "x": -3.838662280701754,
+            "z": 4.55,
+            "ability": {
+              "id": "phase_brake",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 7,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          },
+          {
+            "x": 3.838662280701754,
+            "z": 4.55,
+            "ability": {
+              "id": "boost",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 4,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          }
+        ],
+        "core": {
+          "x": 0,
+          "z": 4.2
+        },
+        "players": [
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          },
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          }
+        ],
+        "inputActive": false,
+        "focused": true
+      }
+    ],
+    "resumed": [
+      {
+        "seat": 0,
+        "connected": true,
+        "phase": "playing",
+        "roomPhase": "playing",
+        "pauseReason": null,
+        "localTest": true,
+        "tick": 291,
+        "operation": "setup",
+        "heroes": [
+          {
+            "x": -3.838662280701754,
+            "z": 4.55,
+            "ability": {
+              "id": "phase_brake",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 7,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          },
+          {
+            "x": 3.838662280701754,
+            "z": 4.55,
+            "ability": {
+              "id": "boost",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 4,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          }
+        ],
+        "core": {
+          "x": 0,
+          "z": 4.2
+        },
+        "players": [
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          },
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          }
+        ],
+        "inputActive": true,
+        "focused": true
+      },
+      {
+        "seat": 1,
+        "connected": true,
+        "phase": "playing",
+        "roomPhase": "playing",
+        "pauseReason": null,
+        "localTest": true,
+        "tick": 291,
+        "operation": "setup",
+        "heroes": [
+          {
+            "x": -3.838662280701754,
+            "z": 4.55,
+            "ability": {
+              "id": "phase_brake",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 7,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          },
+          {
+            "x": 3.838662280701754,
+            "z": 4.55,
+            "ability": {
+              "id": "boost",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 4,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          }
+        ],
+        "core": {
+          "x": 0,
+          "z": 4.2
+        },
+        "players": [
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          },
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          }
+        ],
+        "inputActive": true,
+        "focused": true
+      }
+    ],
+    "abilities": [
+      {
+        "seat": 0,
+        "connected": true,
+        "phase": "playing",
+        "roomPhase": "playing",
+        "pauseReason": null,
+        "localTest": true,
+        "tick": 408,
+        "operation": "working",
+        "heroes": [
+          {
+            "x": -2.071885835708843,
+            "z": 3.5381141642911573,
+            "ability": {
+              "id": "phase_brake",
+              "charges": 0,
+              "maxCharges": 1,
+              "cooldown": 6.483333333333335,
+              "cooldownDuration": 7,
+              "activeT": 0,
+              "activeDuration": 1.05,
+              "dx": 6.123233995736766e-17,
+              "dz": -1,
+              "speed": 0,
+              "activation": 1,
+              "pressed": false
+            }
+          },
+          {
+            "x": 1.2426461559770965,
+            "z": 4.645230873856863,
+            "ability": {
+              "id": "boost",
+              "charges": 0,
+              "maxCharges": 1,
+              "cooldown": 3.6000000000000014,
+              "cooldownDuration": 4,
+              "activeT": 0,
+              "activeDuration": 0.24,
+              "dx": -1,
+              "dz": 0,
+              "speed": 10.5,
+              "activation": 1,
+              "pressed": false
+            }
+          }
+        ],
+        "core": {
+          "x": 0,
+          "z": 4.2
+        },
+        "players": [
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          },
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          }
+        ],
+        "inputActive": true,
+        "focused": true
+      },
+      {
+        "seat": 1,
+        "connected": true,
+        "phase": "playing",
+        "roomPhase": "playing",
+        "pauseReason": null,
+        "localTest": true,
+        "tick": 405,
+        "operation": "working",
+        "heroes": [
+          {
+            "x": -2.071885835708843,
+            "z": 3.5381141642911573,
+            "ability": {
+              "id": "phase_brake",
+              "charges": 0,
+              "maxCharges": 1,
+              "cooldown": 6.533333333333335,
+              "cooldownDuration": 7,
+              "activeT": 0,
+              "activeDuration": 1.05,
+              "dx": 6.123233995736766e-17,
+              "dz": -1,
+              "speed": 0,
+              "activation": 1,
+              "pressed": false
+            }
+          },
+          {
+            "x": 1.2590860945043088,
+            "z": 4.596361207266664,
+            "ability": {
+              "id": "boost",
+              "charges": 0,
+              "maxCharges": 1,
+              "cooldown": 3.6500000000000012,
+              "cooldownDuration": 4,
+              "activeT": 0,
+              "activeDuration": 0.24,
+              "dx": -1,
+              "dz": 0,
+              "speed": 10.5,
+              "activation": 1,
+              "pressed": false
+            }
+          }
+        ],
+        "core": {
+          "x": 0,
+          "z": 4.2
+        },
+        "players": [
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          },
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          }
+        ],
+        "inputActive": true,
+        "focused": true
+      }
+    ],
+    "pausedAbilities": {
+      "before": {
+        "seat": 0,
+        "connected": true,
+        "phase": "paused",
+        "roomPhase": "paused",
+        "pauseReason": "manual",
+        "localTest": true,
+        "tick": 432,
+        "operation": "working",
+        "heroes": [
+          {
+            "x": -2.071885835708843,
+            "z": 3.5381141642911573,
+            "ability": {
+              "id": "phase_brake",
+              "charges": 0,
+              "maxCharges": 1,
+              "cooldown": 6.083333333333337,
+              "cooldownDuration": 7,
+              "activeT": 0,
+              "activeDuration": 1.05,
+              "dx": 6.123233995736766e-17,
+              "dz": -1,
+              "speed": 0,
+              "activation": 1,
+              "pressed": false
+            }
+          },
+          {
+            "x": 1.2218673252175487,
+            "z": 4.699748460721049,
+            "ability": {
+              "id": "boost",
+              "charges": 0,
+              "maxCharges": 1,
+              "cooldown": 3.200000000000003,
+              "cooldownDuration": 4,
+              "activeT": 0,
+              "activeDuration": 0.24,
+              "dx": -1,
+              "dz": 0,
+              "speed": 10.5,
+              "activation": 1,
+              "pressed": false
+            }
+          }
+        ],
+        "core": {
+          "x": 0,
+          "z": 4.2
+        },
+        "players": [
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          },
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          }
+        ],
+        "inputActive": false,
+        "focused": true
+      },
+      "after": {
+        "seat": 0,
+        "connected": true,
+        "phase": "paused",
+        "roomPhase": "paused",
+        "pauseReason": "manual",
+        "localTest": true,
+        "tick": 432,
+        "operation": "working",
+        "heroes": [
+          {
+            "x": -2.071885835708843,
+            "z": 3.5381141642911573,
+            "ability": {
+              "id": "phase_brake",
+              "charges": 0,
+              "maxCharges": 1,
+              "cooldown": 6.083333333333337,
+              "cooldownDuration": 7,
+              "activeT": 0,
+              "activeDuration": 1.05,
+              "dx": 6.123233995736766e-17,
+              "dz": -1,
+              "speed": 0,
+              "activation": 1,
+              "pressed": false
+            }
+          },
+          {
+            "x": 1.2218673252175487,
+            "z": 4.699748460721049,
+            "ability": {
+              "id": "boost",
+              "charges": 0,
+              "maxCharges": 1,
+              "cooldown": 3.200000000000003,
+              "cooldownDuration": 4,
+              "activeT": 0,
+              "activeDuration": 0.24,
+              "dx": -1,
+              "dz": 0,
+              "speed": 10.5,
+              "activation": 1,
+              "pressed": false
+            }
+          }
+        ],
+        "core": {
+          "x": 0,
+          "z": 4.2
+        },
+        "players": [
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          },
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          }
+        ],
+        "inputActive": false,
+        "focused": true
+      }
+    }
+  },
+  "health": {
+    "ok": true,
+    "protocol": 6,
+    "gameplayRevision": "salvage-2.5.0",
+    "rooms": 0
+  },
+  "room": {
+    "codeLength": 16,
+    "inviteOrigin": "http://127.0.0.1:4177",
+    "sameRoom": true
+  },
+  "startupRecoveries": [
+    [
+      {
+        "seat": 0,
+        "connected": true,
+        "phase": "playing",
+        "roomPhase": "playing",
+        "pauseReason": null,
+        "localTest": true,
+        "tick": 24,
+        "operation": "arriving",
+        "heroes": [
+          {
+            "x": -0.55,
+            "z": 5.714,
+            "ability": {
+              "id": "phase_brake",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 7,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          },
+          {
+            "x": 0.55,
+            "z": 5.714,
+            "ability": {
+              "id": "boost",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 4,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          }
+        ],
+        "core": {
+          "x": 0,
+          "z": 5.814
+        },
+        "players": [
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          },
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          }
+        ],
+        "inputActive": false,
+        "focused": true
+      },
+      {
+        "seat": 1,
+        "connected": true,
+        "phase": "paused",
+        "roomPhase": "paused",
+        "pauseReason": "connection_stalled",
+        "localTest": true,
+        "tick": 114,
+        "operation": "arriving",
+        "heroes": [
+          {
+            "x": -1.75,
+            "z": 4.55,
+            "ability": {
+              "id": "phase_brake",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 7,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          },
+          {
+            "x": 1.75,
+            "z": 4.55,
+            "ability": {
+              "id": "boost",
+              "charges": 1,
+              "maxCharges": 1,
+              "cooldown": 0,
+              "cooldownDuration": 4,
+              "activeT": 0,
+              "activeDuration": 0,
+              "dx": 0,
+              "dz": -1,
+              "speed": 0,
+              "activation": 0,
+              "pressed": false
+            }
+          }
+        ],
+        "core": {
+          "x": 0,
+          "z": 4.2
+        },
+        "players": [
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          },
+          {
+            "connected": true,
+            "ready": true,
+            "foreground": true
+          }
+        ],
+        "inputActive": false,
+        "focused": true
+      }
+    ]
+  ],
+  "success": true
+}

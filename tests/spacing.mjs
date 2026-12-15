@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { Simulation } from '../src/simulation.js';
+import { Simulation } from './support/combat-simulation.mjs';
 import { CFG } from '../src/config.js';
 import { LEVELS } from '../src/levels.js';
 import { coreObstacleRadius, constrainCoreStep, routeTo, tacticalGoal } from '../src/tactics.js';

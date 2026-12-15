@@ -6,7 +6,8 @@ import { TAU, clamp, len, segAABB, segCircle } from './math.js';
 // collisions or the movement space available to heroes and melee attackers.
 export function coreObstacleRadius(sim,e){
   const ranged=CFG.enemy[e.type]?.providesAmmo===true;
-  return sim.core.radius+(ranged?Math.max(0,CFG.ai.coreClearance??0):0);
+  const clearance=sim.operation?sim.getEncounter().objective.rangedClearance:CFG.ai.coreClearance;
+  return sim.core.radius+(ranged?Math.max(0,clearance??0):0);
 }
 export function constrainCoreStep(sim,e,start,dx,dz,dt){
   if(CFG.enemy[e.type]?.providesAmmo!==true)return {x:dx,z:dz};
@@ -39,7 +40,7 @@ export function constrainCoreStep(sim,e,start,dx,dz,dt){
 // Tactical movement: a small visibility graph of expanded obstacle corners.
 // Computed only when a unit chooses a new destination, never per render frame.
 export function routeTo(sim, e, goal) {
-  const def=LEVELS[sim.room], margin=e.radius+.11,core=sim.core;
+  const def=sim.getLevel?.()??LEVELS[sim.room], margin=e.radius+.11,core=sim.core;
   const obstacleRadius=coreObstacleRadius(sim,e),physicalRadius=core.radius+e.radius;
   const routeRadius=obstacleRadius+e.radius+.02;
   const startDistance=len(e.x-core.x,e.z-core.z),recovering=startDistance<routeRadius-1e-6;
@@ -117,7 +118,7 @@ export function routeTo(sim, e, goal) {
   const path=[];for(let i=1;i>0;i=prev[i])path.unshift(nodes[i]);return path;
 }
 export function targetFor(sim,e){
-  const candidates=sim.heroes.map(h=>({x:h.x,z:h.z,kind:'hero',ref:h,key:h.id}));
+  const candidates=sim.heroes.filter(h=>!h.downed).map(h=>({x:h.x,z:h.z,kind:'hero',ref:h,key:h.id}));
   candidates.push({x:sim.core.x,z:sim.core.z,kind:'core',ref:sim.core,key:2});
   const score=t=>{
     const d=len(t.x-e.x,t.z-e.z),visible=sim.losClear(e.x,e.z,t.x,t.z,e.type==='bomber'?CFG.proj.bombR:CFG.proj.orbR);
@@ -144,7 +145,7 @@ export function attackRange(sim,e,dx,dz,max,r){
 }
 export function aimLength(sim,e,dx,dz){return attackRange(sim,e,dx,dz,32,e.type==='bomber'?CFG.proj.bombR:CFG.proj.orbR);}
 export function tacticalGoal(sim,e,target,range,options={}){
-  const def=LEVELS[sim.room],d=len(e.x-target.x,e.z-target.z),a=Math.atan2(e.z-target.z,e.x-target.x);
+  const def=sim.getLevel?.()??LEVELS[sim.room],d=len(e.x-target.x,e.z-target.z),a=Math.atan2(e.z-target.z,e.x-target.x);
   const margin=e.radius+.25, candidates=[],aimRadius=e.type==='rammer'?e.radius:e.type==='bomber'?CFG.proj.bombR:CFG.proj.orbR;
   // Ordinary navigation holds a valid lane. After an attack, relocation asks
   // for a different lane and commits it until reached; there is no sine orbit.

@@ -45,10 +45,17 @@ export class AudioEngine{
   play(n,o={}){
     if(!this.ctx||this.muted)return;
     switch(n){
+      case 'abilityUse':
+        if(o.ability==='phase_brake'){this.tone(330,.22,'sine',.10,-170);this.noise(.16,820,.07,'bandpass');}
+        else{this.noise(.19,1100,.11,'bandpass');this.tone(100,.16,'triangle',.08,80);}
+        break;
+      case 'coreArmorHit':this.noise(.09,1800,.13,'bandpass');this.tone(430,.10,'triangle',.08,-170);break;
       case 'deviceOn':this.tone(155,.11,'triangle',.13,90);this.noise(.06,1700,.07,'bandpass');break;
       case 'portalOverheat':this.tone(240,.24,'triangle',.13,-150);this.noise(.26,1800,.13,'lowpass');break;
       case 'portalReady':this.tone(410,.07,'sine',.055,-20);break;
       case 'teamHit':this.tone(105,.14,'sine',.18,-50);break;
+      case 'heroDown':this.tone(245,.32,'triangle',.17,-188);this.noise(.17,620,.13,'lowpass');break;
+      case 'heroRepaired':this.tone(305,.10,'triangle',.16,80);this.tone(610,.18,'sine',.13,75,.09);break;
       case 'catch':this.tone(110,.15,'sine',.25,85);this.noise(.13,950,.20,'bandpass');this.tone(360,.085,'triangle',.08,-100,.035);break;
       case 'receive':this.tone(460,.09,'sine',.06,110);break;
       case 'release':this.tone(95,.15,'sine',.34,-55);this.noise(.10,1350,.23,'bandpass');this.tone(245,.075,'triangle',.09,-150);break;

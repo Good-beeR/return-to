@@ -1,18 +1,25 @@
 export const CFG={
   dt:1/60,maxCatchup:5,maxFrameDt:.1,
-  hero:{radius:.42,speed:4.6,catchSpeed:.70,turnRate:2.4,acceleration:38,braking:48,turnAcceleration:42,
-    catchRange:1.5,catchHalf:55*Math.PI/180,catchCost:.16,portalDrain:.32,chargeRegen:.50,rechargeDelay:.45,minActivation:.20,overheatTime:2.5,
+  hero:{hp:50,radius:.42,speed:4.6,catchSpeed:.70,turnRate:2.4,acceleration:38,braking:48,turnAcceleration:42,
+    catchRange:1.5,catchHalf:55*Math.PI/180,catchCosts:{orb:.16,bomb:.28,barrel:.40},portalDrain:.32,chargeRegen:.50,rechargeDelay:.45,minActivation:.20,overheatTime:2.5,
     releaseDelay:3,releaseWarning:1,receiveTime:.12,stunTime:.42,stunImmunity:1.15,knockback:2.6,knockbackDrag:11,
     deviceOff:.45,aimPreview:12,
     aimAssistCone:8*Math.PI/180,aimAssistMax:3*Math.PI/180,aimAssistFade:2*Math.PI/180,aimAssistRange:10,aimAssistRangeFade:2,aimAssistStillSpeed:.4},
+  tutorial:{telegraph:1.1,orbSpeed:5.8,exchangePause:.7,swapPause:1.1,energyReserve:.03},
+  // Prototype tuning is data, independent of portal batteries and payloads.
+  abilities:{
+    phase_brake:{cooldown:7,range:4.2,halfAngle:50*Math.PI/180,duration:1.05,speedScale:.35},
+    boost:{cooldown:4,speed:10.5,duration:.24}
+  },
   combo:{per:.25,max:4,speedPer:.06},
   proj:{orbR:.16,orbSpeed:8.2,returnSpeed:10.4,orbDmg:25,orbCoreDmg:8,
     neutralSpeed:5.0,neutralLife:7,neutralDmg:34,neutralCap:1,neutralTeamDmg:6,neutralCoreDmg:6,
     emitterPeriod:7.0,emitterJitter:1.0,emitterInitial:2.6,emitterWindup:1.15,emitterClearance:4.5,emitterMuzzle:.82,
     bombR:.26,bombSpeed:3.7,bombDmg:30,bombAoE:2.3,bombCoreDmg:18,bombFuse:5,
     barrelDmg:40,barrelCoreDmg:14,maxProj:60,selfLock:.45},
-  core:{hp:100,radius:.9,healOnRoom:12},
-  team:{hp:100,healOnRoom:12,orbDamage:8,bombDamage:16,barrelDamage:14,ramDamage:12},
+  core:{hp:100,radius:.9},
+  repair:{radius:1.65,duration:2,hp:20,shieldTime:2},
+  team:{hp:100,orbDamage:8,bombDamage:16,barrelDamage:14,ramDamage:12},
   ai:{decisionInterval:.65,targetCommit:1.6,targetMaxFocus:6,responseHold:1.25,relocateMin:1.4,relocateMaxTime:2.4,coreClearance:1.6},
   barrel:{radius:.5,friction:2.4,catchMin:.8,releaseSpeed:6.2},
   enemy:{
@@ -20,7 +27,7 @@ export const CFG={
     shield:{providesAmmo:true,hp:70,radius:.55,turnRate:.85,halfArc:70*Math.PI/180,openEvery:3.8,openTime:2.8,counterWindow:2.0,fireCd:4.8,telegraph:.78,speed:1.25,holdDist:4.0,acceleration:3.8,braking:7.5},
     bomber:{providesAmmo:true,hp:55,radius:.5,turnRate:2.2,fireCd:4.0,telegraph:1.05,keepDist:6.5,speed:1.6,acceleration:5,braking:9},
     rammer:{providesAmmo:false,hp:65,radius:.5,turnRate:3,chargeSpeed:10.5,telegraph:.9,chargeTime:.85,recover:1.8,strafe:2.2,cd:2.5,coreDmg:10,acceleration:7,braking:12}},
-  attackSpacing:.48,spawnTelegraph:1,intermission:3,restartHold:.7
+  attackSpacing:.48,spawnTelegraph:1,restartHold:.7
 };
 export const PAL={
   sky:0x344a54,fog:0x344a54,

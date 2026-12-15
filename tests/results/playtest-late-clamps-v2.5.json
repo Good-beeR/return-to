@@ -1,0 +1,277 @@
+{
+  "version": "2.5.0-salvage.1",
+  "date": "2026-12-14",
+  "command": "node tests/playtest.mjs --scenario=late-clamps",
+  "status": "completed",
+  "scenarios": 3,
+  "victories": 3,
+  "defeats": 0,
+  "timeouts": 0,
+  "invalidStates": 0,
+  "maxIdleSeconds": 7.12,
+  "summary": "3/3 bot victories; no timeouts or invalid states",
+  "limitations": "Deterministic accelerated simulation with precise bot aiming. Ordinary portal/return/operation commands and selected run equipment are exercised; the standard bot does not activate personal hero abilities. This is not a human playtest or a browser/network performance measurement.",
+  "results": [
+    {
+      "scenario": "late-clamps",
+      "seed": 7,
+      "branch": 0,
+      "route": [],
+      "parts": [
+        "power"
+      ],
+      "phase": "route",
+      "room": 4,
+      "wave": 3,
+      "time": 80,
+      "maxIdleSeconds": 7.12,
+      "kills": 5,
+      "catches": 13,
+      "manualReleases": 13,
+      "overloadReleases": 0,
+      "clashes": 0,
+      "neutralCatches": 5,
+      "emitterShots": 6,
+      "shieldUses": 2,
+      "departuresWithEnemies": 0,
+      "objectiveHits": [
+        {
+          "node": "power_foundry",
+          "clamp": "clamp_a",
+          "hero": 1,
+          "time": 71
+        },
+        {
+          "node": "power_foundry",
+          "clamp": "clamp_b",
+          "hero": 0,
+          "time": 79
+        }
+      ],
+      "operations": [
+        {
+          "node": "power_foundry",
+          "phase": "setup",
+          "time": 0
+        },
+        {
+          "node": "power_foundry",
+          "phase": "working",
+          "time": 0
+        },
+        {
+          "node": "power_foundry",
+          "phase": "boarding",
+          "time": 79
+        },
+        {
+          "node": "power_foundry",
+          "phase": "departing",
+          "time": 80
+        },
+        {
+          "node": "power_foundry",
+          "phase": "complete",
+          "time": 80
+        }
+      ],
+      "core": 100,
+      "team": 100,
+      "damage": {
+        "team": {
+          "enemy": 0,
+          "returned": 0,
+          "environment": 0
+        },
+        "core": {
+          "enemy": 0,
+          "returned": 0,
+          "environment": 0
+        }
+      },
+      "roomStarts": [
+        {
+          "room": 4,
+          "time": 0,
+          "core": 100,
+          "team": 100
+        }
+      ],
+      "remaining": []
+    },
+    {
+      "scenario": "late-clamps",
+      "seed": 17,
+      "branch": 0,
+      "route": [],
+      "parts": [
+        "power"
+      ],
+      "phase": "route",
+      "room": 4,
+      "wave": 3,
+      "time": 70,
+      "maxIdleSeconds": 7.12,
+      "kills": 5,
+      "catches": 13,
+      "manualReleases": 13,
+      "overloadReleases": 0,
+      "clashes": 0,
+      "neutralCatches": 6,
+      "emitterShots": 6,
+      "shieldUses": 2,
+      "departuresWithEnemies": 0,
+      "objectiveHits": [
+        {
+          "node": "power_foundry",
+          "clamp": "clamp_b",
+          "hero": 1,
+          "time": 62
+        },
+        {
+          "node": "power_foundry",
+          "clamp": "clamp_a",
+          "hero": 1,
+          "time": 69
+        }
+      ],
+      "operations": [
+        {
+          "node": "power_foundry",
+          "phase": "setup",
+          "time": 0
+        },
+        {
+          "node": "power_foundry",
+          "phase": "working",
+          "time": 0
+        },
+        {
+          "node": "power_foundry",
+          "phase": "boarding",
+          "time": 69
+        },
+        {
+          "node": "power_foundry",
+          "phase": "departing",
+          "time": 70
+        },
+        {
+          "node": "power_foundry",
+          "phase": "complete",
+          "time": 70
+        }
+      ],
+      "core": 100,
+      "team": 100,
+      "damage": {
+        "team": {
+          "enemy": 0,
+          "returned": 0,
+          "environment": 0
+        },
+        "core": {
+          "enemy": 0,
+          "returned": 0,
+          "environment": 0
+        }
+      },
+      "roomStarts": [
+        {
+          "room": 4,
+          "time": 0,
+          "core": 100,
+          "team": 100
+        }
+      ],
+      "remaining": []
+    },
+    {
+      "scenario": "late-clamps",
+      "seed": 42,
+      "branch": 0,
+      "route": [],
+      "parts": [
+        "power"
+      ],
+      "phase": "route",
+      "room": 4,
+      "wave": 3,
+      "time": 77,
+      "maxIdleSeconds": 7.1,
+      "kills": 5,
+      "catches": 13,
+      "manualReleases": 13,
+      "overloadReleases": 0,
+      "clashes": 0,
+      "neutralCatches": 5,
+      "emitterShots": 6,
+      "shieldUses": 2,
+      "departuresWithEnemies": 0,
+      "objectiveHits": [
+        {
+          "node": "power_foundry",
+          "clamp": "clamp_a",
+          "hero": 1,
+          "time": 68
+        },
+        {
+          "node": "power_foundry",
+          "clamp": "clamp_b",
+          "hero": 1,
+          "time": 75
+        }
+      ],
+      "operations": [
+        {
+          "node": "power_foundry",
+          "phase": "setup",
+          "time": 0
+        },
+        {
+          "node": "power_foundry",
+          "phase": "working",
+          "time": 0
+        },
+        {
+          "node": "power_foundry",
+          "phase": "boarding",
+          "time": 75
+        },
+        {
+          "node": "power_foundry",
+          "phase": "departing",
+          "time": 77
+        },
+        {
+          "node": "power_foundry",
+          "phase": "complete",
+          "time": 77
+        }
+      ],
+      "core": 100,
+      "team": 100,
+      "damage": {
+        "team": {
+          "enemy": 0,
+          "returned": 0,
+          "environment": 0
+        },
+        "core": {
+          "enemy": 0,
+          "returned": 0,
+          "environment": 0
+        }
+      },
+      "roomStarts": [
+        {
+          "room": 4,
+          "time": 0,
+          "core": 100,
+          "team": 100
+        }
+      ],
+      "remaining": []
+    }
+  ]
+}

@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
+import * as THREE from '../vendor/three.module.min.js';
+import { CFG } from '../src/config.js';
+import { createDrive, stepDrive } from '../src/locomotion.js';
 import { HOVER_PROFILES, damp, createHoverMotion, resetHoverMotion, sampleHoverVelocity, updateHoverMotion, sampleArtGlide, settleSpring } from '../src/render/motion.js';
+import { ANTENNA_PROFILES, createAntennaMotion, updateAntennaMotion } from '../src/render/motion.js';
+import { buildHeroCharacterArt, resetHeroCharacterMotion, updateHeroCharacterArt, buildEnemyCharacterArt, updateEnemyCharacterArt } from '../src/render/character-art.js';
 const p=HOVER_PROFILES.hero;
 const fresh=(profile=p)=>resetHoverMotion(createHoverMotion(),profile);
 const near=(a,b,e=1e-8)=>assert.ok(Math.abs(a-b)<e,`${a} != ${b}`);
@@ -67,5 +72,88 @@ test('Дифференциальная тяга меняет знак при о�
 test('Подача ускорения из симуляции не меняет фактическую скорость',()=>{
   const v=sampleHoverVelocity({x:1.04,z:2,px:1,pz:2,drive:{ax:38,az:-12}},.02);
   near(v.vx,2);near(v.vz,0);assert.equal(v.ax,38);assert.equal(v.az,-12);
+});
+
+// Keep the drive at 60 Hz. Sample the resulting motion like Renderer.sync at
+// each display rate. Only the tip's excursion relative to its socket is measured.
+function mastStop(profile,fps){
+  const drive=createDrive(),hover=fresh(),mast=createAntennaMotion(),samples=[];
+  for(let i=1;i<=90;i++){
+    const step=stepDrive(drive,i<=60?CFG.hero.speed:0,0,CFG.hero,CFG.dt);
+    if(i%(60/fps))continue;
+    updateHoverMotion(hover,p,{vx:step.x/CFG.dt,ax:drive.ax,az:drive.az},1/fps);
+    updateAntennaMotion(mast,profile,hover,0,0,1/fps);
+    if(i>=60)samples.push(profile.length*(Math.sin(profile.restZ)-Math.sin(profile.restZ+mast.z))*778/24);
+  }
+  return samples;
+}
+test('На торможении у обеих антенн один видимый обратный взмах при 30 и 60 кадрах/с',()=>{
+  const peaks=[];
+  for(const profile of ANTENNA_PROFILES){
+    const slow=mastStop(profile,30),fast=mastStop(profile,60);
+    near(Math.max(...slow),Math.max(...fast),.25);
+    for(const samples of [slow,fast]){
+      const peak=Math.max(...samples),tail=samples.slice(samples.indexOf(peak));
+      assert.ok(samples[0]<-1&&peak>2&&peak<3);
+      assert.ok(Math.min(...tail)<-.2&&Math.min(...tail)>-.8);
+      assert.ok(tail.slice(tail.indexOf(Math.min(...tail))).every(v=>v<.2));
+      assert.ok(samples.slice(Math.floor((samples.length-1)*.8)).every(v=>Math.abs(v)<.2));
+    }
+    peaks.push(fast.indexOf(Math.max(...fast)));
+  }
+  assert.ok(peaks[0]<peaks[1],'Мягкая антенна Вектора догоняет корпус позже');
+});
+test('Инерция антенны следует локальным осям и не накапливается на паузе',()=>{
+  for(const profile of ANTENNA_PROFILES){
+    const side=createAntennaMotion(),ahead=createAntennaMotion(),hover=run(fresh(),p,{vx:p.speed},1);
+    updateAntennaMotion(side,profile,hover,0,0,.1);
+    updateAntennaMotion(ahead,profile,hover,Math.PI/2,0,.1);
+    assert.ok(side.z>0&&ahead.x<0);near(side.x,0);near(ahead.z,0);near(side.z,-ahead.x);
+    const saved={...side};updateAntennaMotion(side,profile,hover,1,1,0);assert.deepEqual(side,saved);
+    for(let i=0;i<240;i++){
+      const sign=Math.sin(i*.35)>0?1:-1;
+      updateAntennaMotion(side,profile,{vx:20*sign,vz:20*sign,sideThrust:sign,forwardThrust:sign},0,0,1/60);
+      assert.ok(Math.abs(side.x)<=.62&&Math.abs(side.z)<=.62);
+    }
+    updateAntennaMotion(side,profile,fresh(),0,0,3);near(side.x,0);near(side.z,0);
+  }
+});
+test('Оба робота принимают заряд без рук, сброс возвращает подвеску и антенну в покой',()=>{
+  for(const id of [0,1]){
+    const root=new THREE.Group(),chassis=new THREE.Group();root.add(chassis);root.rotation.y=Math.PI;
+    const model={...buildHeroCharacterArt({gradient:null},THREE,id,chassis),drive:{motion:fresh()},root};
+    const h=Object.freeze({id,stun:0,slot:{kind:'orb'},chargeReadyT:CFG.hero.receiveTime,charge:1});
+    const aim=root.quaternion.clone();
+    assert.ok(!model.hands?.length,'У героя не должно быть отдельных кистей');
+    const shell=new THREE.Box3().setFromObject(model.hull,true);
+    for(const part of model.suspension.children){
+      if(part===model.head||part===model.hull)continue;
+      const box=new THREE.Box3().setFromObject(part,true);
+      assert.ok(box.min.x>=shell.min.x&&box.max.x<=shell.max.x,'Боковые детали выступают за силуэт корпуса');
+    }
+    updateHeroCharacterArt(null,model,h,1,1/30);
+    assert.ok(model.suspension.position.y<-.025);
+    assert.ok(model.eyeParts.every(e=>e.sclera.geometry===e.full));
+    assert.ok(model.antennaMotion.vx>0);assert.ok(root.quaternion.equals(aim));
+    const shot={...h,slot:null,releaseKick:1};
+    updateHeroCharacterArt(null,model,shot,1,0);assert.equal(model.happyT,0);
+    updateHeroCharacterArt(null,model,shot,1.1,1/60);assert.ok(model.eyeParts[0].happy.visible);
+    resetHeroCharacterMotion(model);
+    assert.deepEqual(model.antennaMotion,createAntennaMotion());near(model.suspension.position.y,0);
+    near(model.happyT,0);
+    assert.equal(model.eyeParts[0].happy.visible,false);assert.ok(root.quaternion.equals(aim));
+  }
+});
+test('Стрелок раскрывает крылья по ходу предупреждения и складывает при попадании',()=>{
+  const root=new THREE.Group(),chassis=new THREE.Group();root.add(chassis);
+  const m=buildEnemyCharacterArt({gradient:null,glowSprite:()=>new THREE.Sprite()},THREE,'shooter',chassis,root);
+  const pose=(duration,t,flash=0)=>{
+    updateEnemyCharacterArt(null,m,{type:'shooter',state:'aim',t,telegraphDuration:duration,flash},0,1/60);
+    return m.wings[1].rotation.z;
+  };
+  const idle=pose(1,0),half=pose(1.1,.55),full=pose(1,1);
+  assert.ok(idle<half&&half<full);near(pose(.72,.36),half);
+  assert.ok(pose(1,1,1)<idle);near(root.rotation.y,0);near(m.artRig.rotation.y,0);
+  resetHeroCharacterMotion(m);near(m.wings[1].rotation.z,idle);near(m.artRig.position.y,0);
 });
 console.log(`\n${count}/${count} motion tests passed`);

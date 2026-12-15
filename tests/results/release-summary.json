@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-14",
+  "version": "2.5.0-salvage.1",
+  "suiteCount": 35,
+  "passedCases": 768,
+  "offlineChecks": 15,
+  "equipmentChecks": 14,
+  "twoBrowserChecks": 17,
+  "realtimeChecks": 26,
+  "botVictories": 12,
+  "botScenarios": 12,
+  "lateClampVictories": 3,
+  "lateClampScenarios": 3,
+  "htmlSha256": "562d677655d050ee7458041b7130d5fac50fe613f92ab4645a10e29cdda7b842",
+  "source24Sha256": "6541d1a4245838255a2715dec6567af42319be3e238bc23ef00f46c286b551fe"
+}

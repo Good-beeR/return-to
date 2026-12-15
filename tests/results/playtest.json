@@ -1,404 +1,193 @@
 {
-  "campaignBudgetSeconds": 420,
-  "isolationBudgetSeconds": 150,
-  "inactivityBudgetSeconds": 60,
-  "campaignWins": 3,
-  "campaignRuns": 5,
-  "isolationWins": 6,
-  "isolationRuns": 6,
+  "version": "2.2.0-salvage.1",
   "runs": [
     {
       "scenario": "campaign",
       "seed": 7,
+      "branch": 0,
+      "route": [
+        "power_yard",
+        "service_depot",
+        "nav_wreck",
+        "launch"
+      ],
+      "parts": [
+        "power",
+        "navigation"
+      ],
       "phase": "victory",
-      "room": 3,
-      "wave": 2,
-      "time": 301,
-      "maxIdleSeconds": 9,
-      "kills": 18,
-      "catches": 74,
-      "neutralCatches": 2,
-      "emitterShots": 5,
-      "core": 32,
-      "team": 30,
-      "damage": {
-        "team": {
-          "enemy": 64,
-          "returned": 16,
-          "environment": 6
-        },
-        "core": {
-          "enemy": 76,
-          "returned": 0,
-          "environment": 0
-        }
-      },
-      "roomStarts": [
+      "room": 6,
+      "wave": 3,
+      "time": 245,
+      "maxIdleSeconds": 6.67,
+      "kills": 20,
+      "catches": 65,
+      "manualReleases": 61,
+      "overloadReleases": 4,
+      "clashes": 1,
+      "neutralCatches": 1,
+      "emitterShots": 2,
+      "shieldUses": 7,
+      "departuresWithEnemies": 4,
+      "objectiveHits": [
         {
-          "room": 1,
-          "time": 0,
-          "core": 100,
-          "team": 100
+          "node": "power_yard",
+          "clamp": "clamp_a",
+          "hero": 1,
+          "time": 42
         },
         {
-          "room": 2,
-          "time": 46,
-          "core": 100,
-          "team": 100
+          "node": "power_yard",
+          "clamp": "clamp_b",
+          "hero": 0,
+          "time": 50
         },
         {
-          "room": 3,
-          "time": 142,
-          "core": 100,
-          "team": 100
+          "node": "nav_wreck",
+          "clamp": "clamp_a",
+          "hero": 1,
+          "time": 134
+        },
+        {
+          "node": "nav_wreck",
+          "clamp": "clamp_b",
+          "hero": 1,
+          "time": 169
         }
       ],
-      "remaining": []
-    },
-    {
-      "scenario": "campaign",
-      "seed": 17,
-      "phase": "defeat",
-      "room": 3,
-      "wave": 2,
-      "time": 179,
-      "maxIdleSeconds": 7.02,
-      "kills": 14,
-      "catches": 47,
-      "neutralCatches": 0,
-      "emitterShots": 0,
-      "core": 74,
-      "team": 0,
-      "damage": {
-        "team": {
-          "enemy": 28,
-          "returned": 88,
-          "environment": 0
-        },
-        "core": {
-          "enemy": 8,
-          "returned": 18,
-          "environment": 0
-        }
-      },
-      "roomStarts": [
+      "operations": [
         {
-          "room": 1,
-          "time": 0,
-          "core": 100,
-          "team": 100
+          "node": "crash",
+          "phase": "setup",
+          "time": 0
         },
         {
-          "room": 2,
-          "time": 41,
-          "core": 100,
-          "team": 100
+          "node": "crash",
+          "phase": "working",
+          "time": 0
         },
         {
-          "room": 3,
-          "time": 123,
-          "core": 100,
-          "team": 100
-        }
-      ],
-      "remaining": [
-        {
-          "type": "rammer",
-          "hp": 65
+          "node": "crash",
+          "phase": "boarding",
+          "time": 29
         },
         {
-          "type": "shooter",
-          "hp": 40
+          "node": "crash",
+          "phase": "departing",
+          "time": 31
         },
         {
-          "type": "shield",
-          "hp": 44
+          "node": "crash",
+          "phase": "complete",
+          "time": 31
         },
         {
-          "type": "bomber",
-          "hp": 30
-        }
-      ]
-    },
-    {
-      "scenario": "campaign",
-      "seed": 42,
-      "phase": "defeat",
-      "room": 3,
-      "wave": 2,
-      "time": 217,
-      "maxIdleSeconds": 9.67,
-      "kills": 16,
-      "catches": 52,
-      "neutralCatches": 0,
-      "emitterShots": 0,
-      "core": 66,
-      "team": 0,
-      "damage": {
-        "team": {
-          "enemy": 76,
-          "returned": 32,
-          "environment": 0
-        },
-        "core": {
-          "enemy": 24,
-          "returned": 18,
-          "environment": 0
-        }
-      },
-      "roomStarts": [
-        {
-          "room": 1,
-          "time": 0,
-          "core": 100,
-          "team": 100
+          "node": "power_yard",
+          "phase": "setup",
+          "time": 31
         },
         {
-          "room": 2,
-          "time": 36,
-          "core": 100,
-          "team": 100
+          "node": "power_yard",
+          "phase": "working",
+          "time": 31
         },
         {
-          "room": 3,
-          "time": 119,
-          "core": 100,
-          "team": 100
-        }
-      ],
-      "remaining": [
-        {
-          "type": "rammer",
-          "hp": 40
+          "node": "power_yard",
+          "phase": "boarding",
+          "time": 81
         },
         {
-          "type": "shield",
-          "hp": 70
-        }
-      ]
-    },
-    {
-      "scenario": "campaign",
-      "seed": 123,
-      "phase": "victory",
-      "room": 3,
-      "wave": 2,
-      "time": 228,
-      "maxIdleSeconds": 7.9,
-      "kills": 18,
-      "catches": 56,
-      "neutralCatches": 0,
-      "emitterShots": 0,
-      "core": 100,
-      "team": 88,
-      "damage": {
-        "team": {
-          "enemy": 12,
-          "returned": 0,
-          "environment": 0
-        },
-        "core": {
-          "enemy": 16,
-          "returned": 0,
-          "environment": 0
-        }
-      },
-      "roomStarts": [
-        {
-          "room": 1,
-          "time": 0,
-          "core": 100,
-          "team": 100
+          "node": "power_yard",
+          "phase": "departing",
+          "time": 82
         },
         {
-          "room": 2,
-          "time": 34,
-          "core": 100,
-          "team": 100
+          "node": "power_yard",
+          "phase": "complete",
+          "time": 82
         },
         {
-          "room": 3,
-          "time": 140,
-          "core": 100,
-          "team": 100
+          "node": "service_depot",
+          "phase": "setup",
+          "time": 82
+        },
+        {
+          "node": "service_depot",
+          "phase": "working",
+          "time": 82
+        },
+        {
+          "node": "service_depot",
+          "phase": "boarding",
+          "time": 124
+        },
+        {
+          "node": "service_depot",
+          "phase": "departing",
+          "time": 126
+        },
+        {
+          "node": "service_depot",
+          "phase": "complete",
+          "time": 126
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "setup",
+          "time": 126
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "working",
+          "time": 126
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "boarding",
+          "time": 181
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "departing",
+          "time": 183
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "complete",
+          "time": 183
+        },
+        {
+          "node": "launch",
+          "phase": "setup",
+          "time": 183
+        },
+        {
+          "node": "launch",
+          "phase": "working",
+          "time": 183
+        },
+        {
+          "node": "launch",
+          "phase": "boarding",
+          "time": 243
+        },
+        {
+          "node": "launch",
+          "phase": "departing",
+          "time": 245
+        },
+        {
+          "node": "launch",
+          "phase": "complete",
+          "time": 245
         }
       ],
-      "remaining": []
-    },
-    {
-      "scenario": "campaign",
-      "seed": 20260,
-      "phase": "victory",
-      "room": 3,
-      "wave": 2,
-      "time": 265,
-      "maxIdleSeconds": 13.23,
-      "kills": 18,
-      "catches": 68,
-      "neutralCatches": 0,
-      "emitterShots": 0,
-      "core": 52,
-      "team": 76,
+      "core": 90,
+      "team": 84,
       "damage": {
         "team": {
-          "enemy": 24,
-          "returned": 0,
-          "environment": 0
-        },
-        "core": {
-          "enemy": 56,
-          "returned": 0,
-          "environment": 0
-        }
-      },
-      "roomStarts": [
-        {
-          "room": 1,
-          "time": 0,
-          "core": 100,
-          "team": 100
-        },
-        {
-          "room": 2,
-          "time": 37,
-          "core": 100,
-          "team": 100
-        },
-        {
-          "room": 3,
-          "time": 135,
-          "core": 100,
-          "team": 100
-        }
-      ],
-      "remaining": []
-    },
-    {
-      "scenario": "last-shield",
-      "seed": 7,
-      "phase": "intermission",
-      "room": 2,
-      "wave": 2,
-      "time": 21,
-      "maxIdleSeconds": 6.65,
-      "kills": 1,
-      "catches": 3,
-      "neutralCatches": 0,
-      "emitterShots": 0,
-      "core": 100,
-      "team": 100,
-      "damage": {
-        "team": {
-          "enemy": 0,
-          "returned": 0,
-          "environment": 0
-        },
-        "core": {
-          "enemy": 0,
-          "returned": 0,
-          "environment": 0
-        }
-      },
-      "roomStarts": [
-        {
-          "room": 2,
-          "time": 0,
-          "core": 100,
-          "team": 100
-        }
-      ],
-      "remaining": []
-    },
-    {
-      "scenario": "last-shield",
-      "seed": 17,
-      "phase": "intermission",
-      "room": 2,
-      "wave": 2,
-      "time": 21,
-      "maxIdleSeconds": 6.65,
-      "kills": 1,
-      "catches": 3,
-      "neutralCatches": 0,
-      "emitterShots": 0,
-      "core": 100,
-      "team": 100,
-      "damage": {
-        "team": {
-          "enemy": 0,
-          "returned": 0,
-          "environment": 0
-        },
-        "core": {
-          "enemy": 0,
-          "returned": 0,
-          "environment": 0
-        }
-      },
-      "roomStarts": [
-        {
-          "room": 2,
-          "time": 0,
-          "core": 100,
-          "team": 100
-        }
-      ],
-      "remaining": []
-    },
-    {
-      "scenario": "last-shield",
-      "seed": 42,
-      "phase": "intermission",
-      "room": 2,
-      "wave": 2,
-      "time": 21,
-      "maxIdleSeconds": 6.65,
-      "kills": 1,
-      "catches": 3,
-      "neutralCatches": 0,
-      "emitterShots": 0,
-      "core": 100,
-      "team": 100,
-      "damage": {
-        "team": {
-          "enemy": 0,
-          "returned": 0,
-          "environment": 0
-        },
-        "core": {
-          "enemy": 0,
-          "returned": 0,
-          "environment": 0
-        }
-      },
-      "roomStarts": [
-        {
-          "room": 2,
-          "time": 0,
-          "core": 100,
-          "team": 100
-        }
-      ],
-      "remaining": []
-    },
-    {
-      "scenario": "last-rammer",
-      "seed": 7,
-      "phase": "victory",
-      "room": 3,
-      "wave": 2,
-      "time": 62,
-      "maxIdleSeconds": 8.28,
-      "kills": 1,
-      "catches": 2,
-      "neutralCatches": 2,
-      "emitterShots": 7,
-      "core": 70,
-      "team": 64,
-      "damage": {
-        "team": {
-          "enemy": 36,
-          "returned": 0,
+          "enemy": 20,
+          "returned": 24,
           "environment": 0
         },
         "core": {
@@ -409,6 +198,1367 @@
       },
       "roomStarts": [
         {
+          "room": 1,
+          "time": 0,
+          "core": 100,
+          "team": 100
+        },
+        {
+          "room": 2,
+          "time": 31,
+          "core": 100,
+          "team": 100
+        },
+        {
+          "room": 5,
+          "time": 82,
+          "core": 100,
+          "team": 92
+        },
+        {
+          "room": 3,
+          "time": 126,
+          "core": 100,
+          "team": 100
+        },
+        {
+          "room": 6,
+          "time": 183,
+          "core": 100,
+          "team": 100
+        }
+      ],
+      "remaining": []
+    },
+    {
+      "scenario": "campaign",
+      "seed": 17,
+      "branch": 0,
+      "route": [
+        "power_yard",
+        "service_depot",
+        "nav_wreck",
+        "launch"
+      ],
+      "parts": [
+        "power",
+        "navigation"
+      ],
+      "phase": "victory",
+      "room": 6,
+      "wave": 3,
+      "time": 246,
+      "maxIdleSeconds": 6.67,
+      "kills": 20,
+      "catches": 69,
+      "manualReleases": 65,
+      "overloadReleases": 4,
+      "clashes": 1,
+      "neutralCatches": 2,
+      "emitterShots": 3,
+      "shieldUses": 8,
+      "departuresWithEnemies": 4,
+      "objectiveHits": [
+        {
+          "node": "power_yard",
+          "clamp": "clamp_a",
+          "hero": 1,
+          "time": 41
+        },
+        {
+          "node": "power_yard",
+          "clamp": "clamp_b",
+          "hero": 0,
+          "time": 60
+        },
+        {
+          "node": "nav_wreck",
+          "clamp": "clamp_a",
+          "hero": 1,
+          "time": 134
+        },
+        {
+          "node": "nav_wreck",
+          "clamp": "clamp_b",
+          "hero": 0,
+          "time": 143
+        }
+      ],
+      "operations": [
+        {
+          "node": "crash",
+          "phase": "setup",
+          "time": 0
+        },
+        {
+          "node": "crash",
+          "phase": "working",
+          "time": 0
+        },
+        {
+          "node": "crash",
+          "phase": "boarding",
+          "time": 29
+        },
+        {
+          "node": "crash",
+          "phase": "departing",
+          "time": 30
+        },
+        {
+          "node": "crash",
+          "phase": "complete",
+          "time": 30
+        },
+        {
+          "node": "power_yard",
+          "phase": "setup",
+          "time": 30
+        },
+        {
+          "node": "power_yard",
+          "phase": "working",
+          "time": 30
+        },
+        {
+          "node": "power_yard",
+          "phase": "boarding",
+          "time": 80
+        },
+        {
+          "node": "power_yard",
+          "phase": "departing",
+          "time": 81
+        },
+        {
+          "node": "power_yard",
+          "phase": "complete",
+          "time": 81
+        },
+        {
+          "node": "service_depot",
+          "phase": "setup",
+          "time": 81
+        },
+        {
+          "node": "service_depot",
+          "phase": "working",
+          "time": 81
+        },
+        {
+          "node": "service_depot",
+          "phase": "boarding",
+          "time": 123
+        },
+        {
+          "node": "service_depot",
+          "phase": "departing",
+          "time": 127
+        },
+        {
+          "node": "service_depot",
+          "phase": "complete",
+          "time": 127
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "setup",
+          "time": 127
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "working",
+          "time": 127
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "boarding",
+          "time": 182
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "departing",
+          "time": 185
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "complete",
+          "time": 185
+        },
+        {
+          "node": "launch",
+          "phase": "setup",
+          "time": 185
+        },
+        {
+          "node": "launch",
+          "phase": "working",
+          "time": 185
+        },
+        {
+          "node": "launch",
+          "phase": "boarding",
+          "time": 245
+        },
+        {
+          "node": "launch",
+          "phase": "departing",
+          "time": 246
+        },
+        {
+          "node": "launch",
+          "phase": "complete",
+          "time": 246
+        }
+      ],
+      "core": 80,
+      "team": 72,
+      "damage": {
+        "team": {
+          "enemy": 44,
+          "returned": 40,
+          "environment": 0
+        },
+        "core": {
+          "enemy": 40,
+          "returned": 18,
+          "environment": 0
+        }
+      },
+      "roomStarts": [
+        {
+          "room": 1,
+          "time": 0,
+          "core": 100,
+          "team": 100
+        },
+        {
+          "room": 2,
+          "time": 30,
+          "core": 100,
+          "team": 100
+        },
+        {
+          "room": 5,
+          "time": 81,
+          "core": 100,
+          "team": 92
+        },
+        {
+          "room": 3,
+          "time": 127,
+          "core": 100,
+          "team": 100
+        },
+        {
+          "room": 6,
+          "time": 185,
+          "core": 100,
+          "team": 88
+        }
+      ],
+      "remaining": []
+    },
+    {
+      "scenario": "campaign",
+      "seed": 42,
+      "branch": 0,
+      "route": [
+        "power_yard",
+        "service_depot",
+        "nav_wreck",
+        "launch"
+      ],
+      "parts": [
+        "power",
+        "navigation"
+      ],
+      "phase": "victory",
+      "room": 6,
+      "wave": 3,
+      "time": 248,
+      "maxIdleSeconds": 6.67,
+      "kills": 20,
+      "catches": 70,
+      "manualReleases": 67,
+      "overloadReleases": 3,
+      "clashes": 1,
+      "neutralCatches": 0,
+      "emitterShots": 2,
+      "shieldUses": 8,
+      "departuresWithEnemies": 4,
+      "objectiveHits": [
+        {
+          "node": "power_yard",
+          "clamp": "clamp_a",
+          "hero": 1,
+          "time": 43
+        },
+        {
+          "node": "power_yard",
+          "clamp": "clamp_b",
+          "hero": 0,
+          "time": 61
+        },
+        {
+          "node": "nav_wreck",
+          "clamp": "clamp_a",
+          "hero": 1,
+          "time": 135
+        },
+        {
+          "node": "nav_wreck",
+          "clamp": "clamp_b",
+          "hero": 0,
+          "time": 144
+        }
+      ],
+      "operations": [
+        {
+          "node": "crash",
+          "phase": "setup",
+          "time": 0
+        },
+        {
+          "node": "crash",
+          "phase": "working",
+          "time": 0
+        },
+        {
+          "node": "crash",
+          "phase": "boarding",
+          "time": 30
+        },
+        {
+          "node": "crash",
+          "phase": "departing",
+          "time": 31
+        },
+        {
+          "node": "crash",
+          "phase": "complete",
+          "time": 31
+        },
+        {
+          "node": "power_yard",
+          "phase": "setup",
+          "time": 31
+        },
+        {
+          "node": "power_yard",
+          "phase": "working",
+          "time": 31
+        },
+        {
+          "node": "power_yard",
+          "phase": "boarding",
+          "time": 81
+        },
+        {
+          "node": "power_yard",
+          "phase": "departing",
+          "time": 83
+        },
+        {
+          "node": "power_yard",
+          "phase": "complete",
+          "time": 83
+        },
+        {
+          "node": "service_depot",
+          "phase": "setup",
+          "time": 83
+        },
+        {
+          "node": "service_depot",
+          "phase": "working",
+          "time": 83
+        },
+        {
+          "node": "service_depot",
+          "phase": "boarding",
+          "time": 125
+        },
+        {
+          "node": "service_depot",
+          "phase": "departing",
+          "time": 128
+        },
+        {
+          "node": "service_depot",
+          "phase": "complete",
+          "time": 128
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "setup",
+          "time": 128
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "working",
+          "time": 128
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "boarding",
+          "time": 183
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "departing",
+          "time": 186
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "complete",
+          "time": 186
+        },
+        {
+          "node": "launch",
+          "phase": "setup",
+          "time": 186
+        },
+        {
+          "node": "launch",
+          "phase": "working",
+          "time": 186
+        },
+        {
+          "node": "launch",
+          "phase": "boarding",
+          "time": 246
+        },
+        {
+          "node": "launch",
+          "phase": "departing",
+          "time": 248
+        },
+        {
+          "node": "launch",
+          "phase": "complete",
+          "time": 248
+        }
+      ],
+      "core": 46,
+      "team": 58,
+      "damage": {
+        "team": {
+          "enemy": 52,
+          "returned": 40,
+          "environment": 6
+        },
+        "core": {
+          "enemy": 54,
+          "returned": 0,
+          "environment": 0
+        }
+      },
+      "roomStarts": [
+        {
+          "room": 1,
+          "time": 0,
+          "core": 100,
+          "team": 100
+        },
+        {
+          "room": 2,
+          "time": 31,
+          "core": 100,
+          "team": 100
+        },
+        {
+          "room": 5,
+          "time": 83,
+          "core": 100,
+          "team": 92
+        },
+        {
+          "room": 3,
+          "time": 128,
+          "core": 100,
+          "team": 100
+        },
+        {
+          "room": 6,
+          "time": 186,
+          "core": 92,
+          "team": 92
+        }
+      ],
+      "remaining": []
+    },
+    {
+      "scenario": "campaign",
+      "seed": 7,
+      "branch": 1,
+      "route": [
+        "power_foundry",
+        "scrap_exchange",
+        "nav_wreck",
+        "launch"
+      ],
+      "parts": [
+        "power",
+        "navigation"
+      ],
+      "phase": "victory",
+      "room": 6,
+      "wave": 3,
+      "time": 252,
+      "maxIdleSeconds": 7.07,
+      "kills": 17,
+      "catches": 64,
+      "manualReleases": 60,
+      "overloadReleases": 3,
+      "clashes": 2,
+      "neutralCatches": 1,
+      "emitterShots": 3,
+      "shieldUses": 8,
+      "departuresWithEnemies": 4,
+      "objectiveHits": [
+        {
+          "node": "power_foundry",
+          "clamp": "clamp_a",
+          "hero": 1,
+          "time": 34
+        },
+        {
+          "node": "power_foundry",
+          "clamp": "clamp_b",
+          "hero": 0,
+          "time": 38
+        },
+        {
+          "node": "nav_wreck",
+          "clamp": "clamp_a",
+          "hero": 1,
+          "time": 141
+        },
+        {
+          "node": "nav_wreck",
+          "clamp": "clamp_b",
+          "hero": 0,
+          "time": 150
+        }
+      ],
+      "operations": [
+        {
+          "node": "crash",
+          "phase": "setup",
+          "time": 0
+        },
+        {
+          "node": "crash",
+          "phase": "working",
+          "time": 0
+        },
+        {
+          "node": "crash",
+          "phase": "boarding",
+          "time": 29
+        },
+        {
+          "node": "crash",
+          "phase": "departing",
+          "time": 31
+        },
+        {
+          "node": "crash",
+          "phase": "complete",
+          "time": 31
+        },
+        {
+          "node": "power_foundry",
+          "phase": "setup",
+          "time": 31
+        },
+        {
+          "node": "power_foundry",
+          "phase": "working",
+          "time": 31
+        },
+        {
+          "node": "power_foundry",
+          "phase": "boarding",
+          "time": 81
+        },
+        {
+          "node": "power_foundry",
+          "phase": "departing",
+          "time": 83
+        },
+        {
+          "node": "power_foundry",
+          "phase": "complete",
+          "time": 83
+        },
+        {
+          "node": "scrap_exchange",
+          "phase": "setup",
+          "time": 83
+        },
+        {
+          "node": "scrap_exchange",
+          "phase": "working",
+          "time": 83
+        },
+        {
+          "node": "scrap_exchange",
+          "phase": "boarding",
+          "time": 131
+        },
+        {
+          "node": "scrap_exchange",
+          "phase": "departing",
+          "time": 134
+        },
+        {
+          "node": "scrap_exchange",
+          "phase": "complete",
+          "time": 134
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "setup",
+          "time": 134
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "working",
+          "time": 134
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "boarding",
+          "time": 189
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "departing",
+          "time": 190
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "complete",
+          "time": 190
+        },
+        {
+          "node": "launch",
+          "phase": "setup",
+          "time": 190
+        },
+        {
+          "node": "launch",
+          "phase": "working",
+          "time": 190
+        },
+        {
+          "node": "launch",
+          "phase": "boarding",
+          "time": 250
+        },
+        {
+          "node": "launch",
+          "phase": "departing",
+          "time": 252
+        },
+        {
+          "node": "launch",
+          "phase": "complete",
+          "time": 252
+        }
+      ],
+      "core": 72,
+      "team": 76,
+      "damage": {
+        "team": {
+          "enemy": 52,
+          "returned": 0,
+          "environment": 0
+        },
+        "core": {
+          "enemy": 48,
+          "returned": 0,
+          "environment": 0
+        }
+      },
+      "roomStarts": [
+        {
+          "room": 1,
+          "time": 0,
+          "core": 100,
+          "team": 100
+        },
+        {
+          "room": 4,
+          "time": 31,
+          "core": 100,
+          "team": 100
+        },
+        {
+          "room": 5,
+          "time": 83,
+          "core": 100,
+          "team": 100
+        },
+        {
+          "room": 3,
+          "time": 134,
+          "core": 90,
+          "team": 100
+        },
+        {
+          "room": 6,
+          "time": 190,
+          "core": 100,
+          "team": 92
+        }
+      ],
+      "remaining": []
+    },
+    {
+      "scenario": "campaign",
+      "seed": 17,
+      "branch": 1,
+      "route": [
+        "power_foundry",
+        "scrap_exchange",
+        "nav_wreck",
+        "launch"
+      ],
+      "parts": [
+        "power",
+        "navigation"
+      ],
+      "phase": "victory",
+      "room": 6,
+      "wave": 3,
+      "time": 251,
+      "maxIdleSeconds": 6.88,
+      "kills": 21,
+      "catches": 63,
+      "manualReleases": 63,
+      "overloadReleases": 0,
+      "clashes": 2,
+      "neutralCatches": 2,
+      "emitterShots": 2,
+      "shieldUses": 6,
+      "departuresWithEnemies": 4,
+      "objectiveHits": [
+        {
+          "node": "power_foundry",
+          "clamp": "clamp_a",
+          "hero": 1,
+          "time": 33
+        },
+        {
+          "node": "power_foundry",
+          "clamp": "clamp_b",
+          "hero": 1,
+          "time": 41
+        },
+        {
+          "node": "nav_wreck",
+          "clamp": "clamp_a",
+          "hero": 1,
+          "time": 140
+        },
+        {
+          "node": "nav_wreck",
+          "clamp": "clamp_b",
+          "hero": 0,
+          "time": 157
+        }
+      ],
+      "operations": [
+        {
+          "node": "crash",
+          "phase": "setup",
+          "time": 0
+        },
+        {
+          "node": "crash",
+          "phase": "working",
+          "time": 0
+        },
+        {
+          "node": "crash",
+          "phase": "boarding",
+          "time": 29
+        },
+        {
+          "node": "crash",
+          "phase": "departing",
+          "time": 30
+        },
+        {
+          "node": "crash",
+          "phase": "complete",
+          "time": 30
+        },
+        {
+          "node": "power_foundry",
+          "phase": "setup",
+          "time": 30
+        },
+        {
+          "node": "power_foundry",
+          "phase": "working",
+          "time": 30
+        },
+        {
+          "node": "power_foundry",
+          "phase": "boarding",
+          "time": 80
+        },
+        {
+          "node": "power_foundry",
+          "phase": "departing",
+          "time": 82
+        },
+        {
+          "node": "power_foundry",
+          "phase": "complete",
+          "time": 82
+        },
+        {
+          "node": "scrap_exchange",
+          "phase": "setup",
+          "time": 82
+        },
+        {
+          "node": "scrap_exchange",
+          "phase": "working",
+          "time": 82
+        },
+        {
+          "node": "scrap_exchange",
+          "phase": "boarding",
+          "time": 130
+        },
+        {
+          "node": "scrap_exchange",
+          "phase": "departing",
+          "time": 133
+        },
+        {
+          "node": "scrap_exchange",
+          "phase": "complete",
+          "time": 133
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "setup",
+          "time": 133
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "working",
+          "time": 133
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "boarding",
+          "time": 188
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "departing",
+          "time": 189
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "complete",
+          "time": 189
+        },
+        {
+          "node": "launch",
+          "phase": "setup",
+          "time": 189
+        },
+        {
+          "node": "launch",
+          "phase": "working",
+          "time": 189
+        },
+        {
+          "node": "launch",
+          "phase": "boarding",
+          "time": 249
+        },
+        {
+          "node": "launch",
+          "phase": "departing",
+          "time": 251
+        },
+        {
+          "node": "launch",
+          "phase": "complete",
+          "time": 251
+        }
+      ],
+      "core": 80,
+      "team": 72,
+      "damage": {
+        "team": {
+          "enemy": 32,
+          "returned": 32,
+          "environment": 0
+        },
+        "core": {
+          "enemy": 58,
+          "returned": 0,
+          "environment": 0
+        }
+      },
+      "roomStarts": [
+        {
+          "room": 1,
+          "time": 0,
+          "core": 100,
+          "team": 100
+        },
+        {
+          "room": 4,
+          "time": 30,
+          "core": 100,
+          "team": 100
+        },
+        {
+          "room": 5,
+          "time": 82,
+          "core": 100,
+          "team": 100
+        },
+        {
+          "room": 3,
+          "time": 133,
+          "core": 100,
+          "team": 100
+        },
+        {
+          "room": 6,
+          "time": 189,
+          "core": 100,
+          "team": 100
+        }
+      ],
+      "remaining": []
+    },
+    {
+      "scenario": "campaign",
+      "seed": 42,
+      "branch": 1,
+      "route": [
+        "power_foundry",
+        "scrap_exchange",
+        "nav_wreck",
+        "launch"
+      ],
+      "parts": [
+        "power",
+        "navigation"
+      ],
+      "phase": "victory",
+      "room": 6,
+      "wave": 3,
+      "time": 252,
+      "maxIdleSeconds": 6.95,
+      "kills": 21,
+      "catches": 67,
+      "manualReleases": 67,
+      "overloadReleases": 0,
+      "clashes": 2,
+      "neutralCatches": 4,
+      "emitterShots": 4,
+      "shieldUses": 8,
+      "departuresWithEnemies": 4,
+      "objectiveHits": [
+        {
+          "node": "power_foundry",
+          "clamp": "clamp_a",
+          "hero": 1,
+          "time": 35
+        },
+        {
+          "node": "power_foundry",
+          "clamp": "clamp_b",
+          "hero": 0,
+          "time": 39
+        },
+        {
+          "node": "nav_wreck",
+          "clamp": "clamp_a",
+          "hero": 1,
+          "time": 142
+        },
+        {
+          "node": "nav_wreck",
+          "clamp": "clamp_b",
+          "hero": 1,
+          "time": 160
+        }
+      ],
+      "operations": [
+        {
+          "node": "crash",
+          "phase": "setup",
+          "time": 0
+        },
+        {
+          "node": "crash",
+          "phase": "working",
+          "time": 0
+        },
+        {
+          "node": "crash",
+          "phase": "boarding",
+          "time": 30
+        },
+        {
+          "node": "crash",
+          "phase": "departing",
+          "time": 31
+        },
+        {
+          "node": "crash",
+          "phase": "complete",
+          "time": 31
+        },
+        {
+          "node": "power_foundry",
+          "phase": "setup",
+          "time": 31
+        },
+        {
+          "node": "power_foundry",
+          "phase": "working",
+          "time": 31
+        },
+        {
+          "node": "power_foundry",
+          "phase": "boarding",
+          "time": 81
+        },
+        {
+          "node": "power_foundry",
+          "phase": "departing",
+          "time": 84
+        },
+        {
+          "node": "power_foundry",
+          "phase": "complete",
+          "time": 84
+        },
+        {
+          "node": "scrap_exchange",
+          "phase": "setup",
+          "time": 84
+        },
+        {
+          "node": "scrap_exchange",
+          "phase": "working",
+          "time": 84
+        },
+        {
+          "node": "scrap_exchange",
+          "phase": "boarding",
+          "time": 132
+        },
+        {
+          "node": "scrap_exchange",
+          "phase": "departing",
+          "time": 135
+        },
+        {
+          "node": "scrap_exchange",
+          "phase": "complete",
+          "time": 135
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "setup",
+          "time": 135
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "working",
+          "time": 135
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "boarding",
+          "time": 190
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "departing",
+          "time": 191
+        },
+        {
+          "node": "nav_wreck",
+          "phase": "complete",
+          "time": 191
+        },
+        {
+          "node": "launch",
+          "phase": "setup",
+          "time": 191
+        },
+        {
+          "node": "launch",
+          "phase": "working",
+          "time": 191
+        },
+        {
+          "node": "launch",
+          "phase": "boarding",
+          "time": 251
+        },
+        {
+          "node": "launch",
+          "phase": "departing",
+          "time": 252
+        },
+        {
+          "node": "launch",
+          "phase": "complete",
+          "time": 252
+        }
+      ],
+      "core": 72,
+      "team": 88,
+      "damage": {
+        "team": {
+          "enemy": 40,
+          "returned": 16,
+          "environment": 0
+        },
+        "core": {
+          "enemy": 48,
+          "returned": 0,
+          "environment": 0
+        }
+      },
+      "roomStarts": [
+        {
+          "room": 1,
+          "time": 0,
+          "core": 100,
+          "team": 100
+        },
+        {
+          "room": 4,
+          "time": 31,
+          "core": 100,
+          "team": 100
+        },
+        {
+          "room": 5,
+          "time": 84,
+          "core": 100,
+          "team": 100
+        },
+        {
+          "room": 3,
+          "time": 135,
+          "core": 90,
+          "team": 100
+        },
+        {
+          "room": 6,
+          "time": 191,
+          "core": 92,
+          "team": 96
+        }
+      ],
+      "remaining": []
+    },
+    {
+      "scenario": "last-shield",
+      "seed": 7,
+      "branch": 0,
+      "route": [],
+      "parts": [
+        "power"
+      ],
+      "phase": "route",
+      "room": 2,
+      "wave": 3,
+      "time": 22,
+      "maxIdleSeconds": 7.45,
+      "kills": 1,
+      "catches": 3,
+      "manualReleases": 3,
+      "overloadReleases": 0,
+      "clashes": 0,
+      "neutralCatches": 0,
+      "emitterShots": 0,
+      "shieldUses": 0,
+      "departuresWithEnemies": 0,
+      "objectiveHits": [],
+      "operations": [],
+      "core": 100,
+      "team": 100,
+      "damage": {
+        "team": {
+          "enemy": 0,
+          "returned": 0,
+          "environment": 0
+        },
+        "core": {
+          "enemy": 0,
+          "returned": 0,
+          "environment": 0
+        }
+      },
+      "roomStarts": [
+        {
+          "room": 2,
+          "time": 0,
+          "core": 100,
+          "team": 100
+        }
+      ],
+      "remaining": []
+    },
+    {
+      "scenario": "last-shield",
+      "seed": 17,
+      "branch": 0,
+      "route": [],
+      "parts": [
+        "power"
+      ],
+      "phase": "route",
+      "room": 2,
+      "wave": 3,
+      "time": 22,
+      "maxIdleSeconds": 7.45,
+      "kills": 1,
+      "catches": 3,
+      "manualReleases": 3,
+      "overloadReleases": 0,
+      "clashes": 0,
+      "neutralCatches": 0,
+      "emitterShots": 0,
+      "shieldUses": 0,
+      "departuresWithEnemies": 0,
+      "objectiveHits": [],
+      "operations": [],
+      "core": 100,
+      "team": 100,
+      "damage": {
+        "team": {
+          "enemy": 0,
+          "returned": 0,
+          "environment": 0
+        },
+        "core": {
+          "enemy": 0,
+          "returned": 0,
+          "environment": 0
+        }
+      },
+      "roomStarts": [
+        {
+          "room": 2,
+          "time": 0,
+          "core": 100,
+          "team": 100
+        }
+      ],
+      "remaining": []
+    },
+    {
+      "scenario": "last-shield",
+      "seed": 42,
+      "branch": 0,
+      "route": [],
+      "parts": [
+        "power"
+      ],
+      "phase": "route",
+      "room": 2,
+      "wave": 3,
+      "time": 22,
+      "maxIdleSeconds": 7.45,
+      "kills": 1,
+      "catches": 3,
+      "manualReleases": 3,
+      "overloadReleases": 0,
+      "clashes": 0,
+      "neutralCatches": 0,
+      "emitterShots": 0,
+      "shieldUses": 0,
+      "departuresWithEnemies": 0,
+      "objectiveHits": [],
+      "operations": [],
+      "core": 100,
+      "team": 100,
+      "damage": {
+        "team": {
+          "enemy": 0,
+          "returned": 0,
+          "environment": 0
+        },
+        "core": {
+          "enemy": 0,
+          "returned": 0,
+          "environment": 0
+        }
+      },
+      "roomStarts": [
+        {
+          "room": 2,
+          "time": 0,
+          "core": 100,
+          "team": 100
+        }
+      ],
+      "remaining": []
+    },
+    {
+      "scenario": "last-rammer",
+      "seed": 7,
+      "branch": 0,
+      "route": [],
+      "parts": [
+        "navigation"
+      ],
+      "phase": "route",
+      "room": 3,
+      "wave": 2,
+      "time": 61,
+      "maxIdleSeconds": 8.28,
+      "kills": 1,
+      "catches": 2,
+      "manualReleases": 2,
+      "overloadReleases": 0,
+      "clashes": 0,
+      "neutralCatches": 2,
+      "emitterShots": 7,
+      "shieldUses": 0,
+      "departuresWithEnemies": 0,
+      "objectiveHits": [],
+      "operations": [],
+      "core": 80,
+      "team": 40,
+      "damage": {
+        "team": {
+          "enemy": 60,
+          "returned": 0,
+          "environment": 0
+        },
+        "core": {
+          "enemy": 20,
+          "returned": 0,
+          "environment": 0
+        }
+      },
+      "roomStarts": [
+        {
           "room": 3,
           "time": 0,
           "core": 100,
@@ -420,15 +1570,27 @@
     {
       "scenario": "last-rammer",
       "seed": 17,
-      "phase": "victory",
+      "branch": 0,
+      "route": [],
+      "parts": [
+        "navigation"
+      ],
+      "phase": "route",
       "room": 3,
       "wave": 2,
       "time": 20,
       "maxIdleSeconds": 7.82,
       "kills": 1,
       "catches": 2,
+      "manualReleases": 2,
+      "overloadReleases": 0,
+      "clashes": 0,
       "neutralCatches": 2,
       "emitterShots": 3,
+      "shieldUses": 0,
+      "departuresWithEnemies": 0,
+      "objectiveHits": [],
+      "operations": [],
       "core": 80,
       "team": 100,
       "damage": {
@@ -456,20 +1618,32 @@
     {
       "scenario": "last-rammer",
       "seed": 42,
-      "phase": "victory",
+      "branch": 0,
+      "route": [],
+      "parts": [
+        "navigation"
+      ],
+      "phase": "route",
       "room": 3,
       "wave": 2,
-      "time": 20,
+      "time": 29,
       "maxIdleSeconds": 7.07,
       "kills": 1,
       "catches": 2,
+      "manualReleases": 2,
+      "overloadReleases": 0,
+      "clashes": 0,
       "neutralCatches": 2,
-      "emitterShots": 3,
+      "emitterShots": 4,
+      "shieldUses": 0,
+      "departuresWithEnemies": 0,
+      "objectiveHits": [],
+      "operations": [],
       "core": 90,
-      "team": 88,
+      "team": 76,
       "damage": {
         "team": {
-          "enemy": 12,
+          "enemy": 24,
           "returned": 0,
           "environment": 0
         },
@@ -489,5 +1663,92 @@
       ],
       "remaining": []
     }
-  ]
+  ],
+  "lateClamps": {
+    "scenario": "late-clamps",
+    "seed": 7,
+    "branch": 0,
+    "route": [],
+    "parts": [
+      "power"
+    ],
+    "phase": "route",
+    "room": 4,
+    "wave": 3,
+    "time": 80,
+    "maxIdleSeconds": 7.12,
+    "kills": 5,
+    "catches": 13,
+    "manualReleases": 13,
+    "overloadReleases": 0,
+    "clashes": 0,
+    "neutralCatches": 5,
+    "emitterShots": 6,
+    "shieldUses": 2,
+    "departuresWithEnemies": 0,
+    "objectiveHits": [
+      {
+        "node": "power_foundry",
+        "clamp": "clamp_a",
+        "hero": 1,
+        "time": 71
+      },
+      {
+        "node": "power_foundry",
+        "clamp": "clamp_b",
+        "hero": 0,
+        "time": 79
+      }
+    ],
+    "operations": [
+      {
+        "node": "power_foundry",
+        "phase": "setup",
+        "time": 0
+      },
+      {
+        "node": "power_foundry",
+        "phase": "working",
+        "time": 0
+      },
+      {
+        "node": "power_foundry",
+        "phase": "boarding",
+        "time": 79
+      },
+      {
+        "node": "power_foundry",
+        "phase": "departing",
+        "time": 80
+      },
+      {
+        "node": "power_foundry",
+        "phase": "complete",
+        "time": 80
+      }
+    ],
+    "core": 100,
+    "team": 100,
+    "damage": {
+      "team": {
+        "enemy": 0,
+        "returned": 0,
+        "environment": 0
+      },
+      "core": {
+        "enemy": 0,
+        "returned": 0,
+        "environment": 0
+      }
+    },
+    "roomStarts": [
+      {
+        "room": 4,
+        "time": 0,
+        "core": 100,
+        "team": 100
+      }
+    ],
+    "remaining": []
+  }
 }

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { Input } from '../src/input.js';
+import { Simulation } from '../src/simulation.js';
+import { CFG } from '../src/config.js';
 
 // Use the real constructor and registered handlers. The render and fixed-step
 // clocks are driven separately so fast taps cannot disappear between them.
@@ -290,6 +292,146 @@ inputTest('A replacement gamepad with a new index can use the vacated slot witho
   assert.equal(input.padAssignments.get(1), 1);
   assert.equal(input.padAssignments.get(2), 0);
   assert.equal(commands[0].mx, 1); assert.equal(commands[1].mx, -1);
+}));
+
+inputTest('Interaction and support taps survive render frames, preserve seats and fire once',()=>withInput(({input,down,up})=>{
+  for(const key of ['Digit1','Digit2','KeyG','Enter']){down(key);up(key);}
+  for(let i=0;i<5;i++)input.endFrame();
+  const first=input.commands();assert(first.every(c=>c.interactPressed&&c.supportPressed&&!c.catchPressed));
+  assert(input.commands().every(c=>!c.interactPressed&&!c.supportPressed));
+  down('Digit2');down('KeyG');const [a,b]=input.commands();
+  assert.equal(a.interactPressed,false);assert.equal(a.supportPressed,true);assert.equal(b.interactPressed,true);assert.equal(b.supportPressed,false);
+  down('Digit2',true);down('KeyG',true);assert(input.commands().every(c=>!c.interactPressed&&!c.supportPressed));
+}));
+
+inputTest('A live boarding boundary clears only world-action edges and preserves portal and movement',()=>withInput(({input,down})=>{
+  for(const key of ['KeyW','KeyE','KeyF','Digit1','KeyG'])down(key);
+  input.clearWorldActions();
+  const command=input.commands()[0];
+  assert.equal(command.mz,-1);assert.equal(command.turn,1);assert.equal(command.catch,true);assert.equal(command.catchPressed,true);
+  assert.equal(command.interactPressed,false);assert.equal(command.supportPressed,false);
+  assert.equal(input.consume('Digit1'),false);assert.equal(input.consume('KeyG'),false);assert.equal(input.consume('KeyF'),true);
+}));
+
+inputTest('Gamepad X and B have independent release barriers and do not steal portal input',()=>withInput(({input,setPads})=>{
+  const pad=inputPad(0);inputButton(pad,2,true);inputButton(pad,1,true);setPads([pad]);input.pollGamepads();
+  assert(input.commands().every(c=>!c.interactPressed&&!c.supportPressed));
+  inputButton(pad,2,false);inputButton(pad,1,false);input.pollGamepads();
+  inputButton(pad,2,true);inputButton(pad,1,true);inputButton(pad,7,true);input.pollGamepads();
+  let command=input.commands()[0];assert(command.interactPressed&&command.supportPressed&&command.catchPressed&&command.catch);
+  input.clearWorldActions();input.pollGamepads();command=input.commands()[0];
+  assert.equal(command.catch,true);assert.equal(command.interactPressed,false);assert.equal(command.supportPressed,false);
+  inputButton(pad,2,false);input.pollGamepads();inputButton(pad,2,true);input.pollGamepads();
+  command=input.commands()[0];assert.equal(command.interactPressed,true);assert.equal(command.supportPressed,false);assert.equal(command.catchPressed,false);
+}));
+
+inputTest('Two fast interaction taps retain a neutral separator without interrupting movement',()=>withInput(({input,down,up})=>{
+  down('KeyW');down('Digit1');up('Digit1');down('Digit1');up('Digit1');input.endFrame();
+  const first=input.commands(),neutral=input.commands(),second=input.commands(),empty=input.commands();
+  assert.equal(first[0].interactPressed,true);assert.equal(neutral[0].interactPressed,false);assert.equal(second[0].interactPressed,true);assert.equal(empty[0].interactPressed,false);
+  for(const command of [first,neutral,second,empty])assert.equal(command[0].mz,-1);
+}));
+
+inputTest('A gamepad support tap keeps its original aim across later render-only polls',()=>withInput(({input,setPads})=>{
+  const pad=inputPad(0,[0,0,1,0]);setPads([pad]);input.pollGamepads();
+  inputButton(pad,1,true);input.pollGamepads();inputButton(pad,1,false);pad.axes=[0,0,0,-1];input.pollGamepads();
+  assert.deepEqual(input.commands()[0].aim,{x:1,z:0});assert.deepEqual(input.commands()[0].aim,{x:0,z:-1});
+}));
+
+inputTest('Enter and Space activate focused controls without accidentally using player two support',()=>withInput(({input,window})=>{
+  const button={closest(){return this;}};
+  for(const code of ['Enter','Space']){
+    const event=window.emit('keydown',{code,target:button});assert.equal(event.prevented,undefined);
+    assert(input.commands().every(c=>!c.supportPressed&&!c.interactPressed));
+  }
+  const move=window.emit('keydown',{code:'KeyW',target:button});assert.equal(move.prevented,true);assert.equal(input.commands()[0].mz,-1);
+  window.emit('keydown',{code:'Enter',target:{closest(){return null;}}});assert.equal(input.commands()[1].supportPressed,true);
+}));
+
+inputTest('Blur and inactive controls cannot retain or inject operation actions',()=>withInput(({input,window,down})=>{
+  down('Digit1');down('Enter');window.emit('blur');assert(input.commands().every(c=>!c.interactPressed&&!c.supportPressed));
+  input.active=false;down('Digit2');down('KeyG');
+  assert.equal(input.queueWorldAction(0,'interact'),false);assert(input.commands().every(c=>!c.interactPressed&&!c.supportPressed));
+  input.active=true;assert.equal(input.queueWorldAction(2,'support'),false);assert.equal(input.queueWorldAction(0,'unknown'),false);
+  assert.equal(input.queueWorldAction(1,'support'),true);assert.equal(input.commands()[1].supportPressed,true);
+}));
+
+inputTest('Personal abilities keep independent keyboard edges through render-only frames',()=>withInput(({input,down,up})=>{
+  down('KeyW');down('KeyF');down('Space');up('Space');down('ControlRight');up('ControlRight');
+  for(let i=0;i<5;i++)input.endFrame();
+  const [a,b]=input.commands();
+  assert.equal(a.abilityPressed,true);assert.equal(b.abilityPressed,true);
+  assert.equal(a.mz,-1);assert.equal(a.catch,true);assert.equal(b.catch,false);
+  assert(input.commands().every(c=>!c.abilityPressed));
+  down('Space',true);assert(input.commands().every(c=>!c.abilityPressed));
+}));
+
+inputTest('Two ability taps keep a neutral separator; live boarding does not drop a pending ability',()=>withInput(({input,down,up})=>{
+  down('Space');up('Space');down('Space');up('Space');down('Digit1');
+  input.clearWorldActions();
+  const first=input.commands(),neutral=input.commands(),second=input.commands();
+  assert.equal(first[0].abilityPressed,true);assert.equal(first[0].interactPressed,false);
+  assert.equal(neutral[0].abilityPressed,false);assert.equal(second[0].abilityPressed,true);
+}));
+
+inputTest('Gamepad Y requires a fresh press and preserves the boost direction observed at that press',()=>withInput(({input,setPads})=>{
+  const pad=inputPad(4,[1,0,0,-1]);inputButton(pad,3,true);setPads([pad]);input.pollGamepads();
+  assert.equal(input.commands()[0].abilityPressed,false);
+  inputButton(pad,3,false);input.pollGamepads();inputButton(pad,3,true);input.pollGamepads();
+  inputButton(pad,3,false);pad.axes=[-1,0,0,1];input.pollGamepads();
+  const action=input.commands()[0];assert.equal(action.abilityPressed,true);assert.equal(action.mx,1);assert.deepEqual(action.aim,{x:0,z:-1});
+  assert.equal(input.commands()[0].mx,-1);assert.equal(input.commands()[0].abilityPressed,false);
+}));
+
+inputTest('Focus, pause and blur never synthesize or retain ability presses',()=>withInput(({input,window,down})=>{
+  window.emit('keydown',{code:'Space',target:{closest(){return this;}}});
+  assert.equal(input.commands()[0].abilityPressed,false);
+  down('ControlRight');window.emit('blur');assert(input.commands().every(c=>!c.abilityPressed));
+  input.active=false;down('Space');assert.equal(input.queueAbilityAction(0),false);
+  input.clear();input.active=true;assert(input.commands().every(c=>!c.abilityPressed));
+}));
+
+inputTest('A quick keyboard maneuver retains its press-time direction after both keys are released',()=>withInput(({input,down,up})=>{
+  for(const [seat,move,ability] of [[0,'KeyD','Space'],[1,'ArrowRight','ControlRight']]){
+    input.clear();input.active=true;down(move);down(ability);up(ability);up(move);input.endFrame();
+    const action=input.commands()[seat];assert.equal(action.abilityPressed,true);assert.equal(action.mx,1);assert.equal(action.mz,0);
+    assert.equal(input.commands()[seat].mx,0);
+  }
+}));
+inputTest('A zero keyboard direction at the ability press cannot borrow a later movement key',()=>withInput(({input,down,up})=>{
+  down('ControlRight');up('ControlRight');down('ArrowRight');
+  const action=input.commands()[1];assert.equal(action.abilityPressed,true);assert.equal(action.mx,0);assert.equal(action.mz,0);
+  assert.equal(input.commands()[1].mx,1);
+}));
+inputTest('Queued keyboard maneuvers each retain their own direction across one neutral step',()=>withInput(({input,down,up})=>{
+  down('ArrowRight');down('ControlRight');up('ControlRight');up('ArrowRight');
+  down('ArrowLeft');down('ControlRight');up('ControlRight');up('ArrowLeft');
+  const first=input.commands()[1],neutral=input.commands()[1],second=input.commands()[1];
+  assert.equal(first.mx,1);assert.equal(neutral.abilityPressed,false);assert.equal(second.mx,-1);
+}));
+inputTest('A HUD ability action captures current keyboard movement before the next step',()=>withInput(({input,down,up})=>{
+  down('ArrowUp');assert.equal(input.queueAbilityAction(1),true);up('ArrowUp');down('ArrowDown');
+  const action=input.commands()[1];assert.equal(action.abilityPressed,true);assert.equal(action.mz,-1);
+  assert.equal(input.commands()[1].mz,1);
+}));
+inputTest('Gamepad zero movement is a captured direction, not permission to use a later axis',()=>withInput(({input,setPads})=>{
+  const pad=inputPad(4);setPads([pad]);input.pollGamepads();inputButton(pad,3,true);input.pollGamepads();
+  inputButton(pad,3,false);pad.axes=[1,0,0,0];input.pollGamepads();
+  const action=input.commands()[0];assert.equal(action.abilityPressed,true);assert.equal(action.mx,0);assert.equal(action.mz,0);
+  assert.equal(input.commands()[0].mx,1);
+}));
+inputTest('A queued keyboard snapshot drives the actual Vector boost, including its facing fallback',()=>withInput(({input,down,up})=>{
+  for(const movingAtPress of [true,false]){
+    input.clear();input.active=true;
+    const sim=new Simulation(2505,{operations:false});sim.walls=[];sim.enemies=[];sim.spawnQueue=[];sim.barrel=null;sim.emitter=null;sim.waveT=999;
+    sim.core.x=9;sim.core.z=7;Object.assign(sim.heroes[0],{x:-6,z:5});
+    const hero=sim.heroes[1];Object.assign(hero,{x:-2,z:0,dx:0,dz:-1});
+    if(movingAtPress)down('ArrowRight');down('ControlRight');up('ControlRight');up('ArrowRight');
+    if(!movingAtPress)down('ArrowRight');
+    sim.step(CFG.dt,input.commands([]));
+    assert.equal(hero.ability.activation,1);assert.equal(hero.ability.dx,movingAtPress?1:0);assert.equal(hero.ability.dz,movingAtPress?0:-1);
+    assert.equal(hero.portalSuppressed,true);
+  }
 }));
 
 let inputFailures = 0;

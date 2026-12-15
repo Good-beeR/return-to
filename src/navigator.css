@@ -1,0 +1,402 @@
+/* A route atlas with two independent layers: navigable locations, then the
+   inspection sheet. The same map scales down inside a waiting room. */
+#hud.in-expedition{visibility:hidden}
+.expedition-overlay[hidden],.expedition-overlay [hidden],#expeditionCargo[hidden]{display:none!important}
+.expedition-overlay{
+  --edge:clamp(16px,2.7vw,52px);
+  position:fixed;inset:0;z-index:28;display:grid;place-items:center;overflow:auto;overscroll-behavior:contain;
+  background:radial-gradient(ellipse at 32% 38%,#403049 0,#271f32 53%,#161121 96%);color:var(--cream);
+}
+.expedition-overlay::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(#d09ca4 1px,transparent 1.6px) 0 0/7px 7px;opacity:.14;mask-image:linear-gradient(115deg,#000,transparent 31%,transparent 71%,#000)}
+.navigator-shell{
+  --sheet:clamp(300px,25vw,400px);--gap:clamp(12px,1.3vw,26px);
+  position:relative;width:min(1920px,100%);height:min(1120px,100dvh);min-height:370px;
+  padding:clamp(12px,2.5vh,32px) var(--edge) clamp(18px,3.2vh,36px);
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:100%;gap:var(--gap)
+}
+.expedition-heading,.map-heading,.navigator-manifest,#expeditionManifest,#expeditionManifest>span,.navigator-stock,.flight-brief,.navigator-intro-actions,.navigator-travel{display:flex;align-items:center}
+.expedition-heading{gap:clamp(14px,2.4vw,36px)}
+.map-heading{gap:clamp(10px,1.1vw,18px);margin-right:auto;white-space:nowrap}
+.map-heading svg{width:clamp(40px,4.2vw,68px);filter:drop-shadow(0 3px 0 #120e1c);transform:rotate(-5deg)}
+.map-heading h2{color:#fff1cf;font:clamp(24px,2.85vw,51px)/1 var(--disp);text-transform:uppercase;letter-spacing:-.025em;transform:skew(-8deg) rotate(-1deg);text-shadow:0 4px #150f1e,2px 3px #140f1f;outline:none}
+.expedition-progress{padding:4px 10px 4px 12px;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%);background:#16102199;color:#e3c9b9;font:clamp(14px,1.2vw,19px)/1.2 var(--disp)}
+.navigator-manifest,#expeditionManifest{gap:clamp(12px,1.7vw,32px)}
+#expeditionManifest>span{gap:5px;font-weight:500;color:#c2b5c8;font-size:clamp(11px,.98vw,16px)}
+#expeditionManifest svg{width:25px;height:25px;stroke-width:2}
+#expeditionManifest .found{color:var(--acid)}
+.navigator-stock{gap:7px;color:var(--gold);font:clamp(14px,1.22vw,20px)/1.1 var(--disp);white-space:nowrap}
+.navigator-stock strong{font-weight:400}.navigator-stock svg{width:28px}
+.navigator-back{display:flex;gap:7px;align-items:center;background:transparent;border:0;border-left:1px solid #69566c;color:#eddfdc;padding:8px 0 8px clamp(14px,1.8vw,32px);font:500 14px/1.2 var(--body)}
+.navigator-back:hover{color:var(--gold)}
+.navigator-main{--paper:#f0d7a8;--type:#2a1c2a;display:grid;grid-template-columns:minmax(0,1fr) var(--sheet,296px);gap:var(--gap,16px);min-height:0}
+.navigator-chart{display:flex;flex-direction:column;min-width:0;min-height:0;gap:12px}
+.navigator-map{
+  position:relative;isolation:isolate;flex:1;min-height:0;container-type:size;
+  border:3px solid #130f1d;border-radius:10px;overflow:hidden;
+  box-shadow:0 4px 0 #150f20,0 6px 24px #120e1c55;background:#654654;
+}
+.navigator-map-stage,.navigator-ground,.navigator-routes,.navigator-nodes,.navigator-convoy,.navigator-terrain{position:absolute;inset:0;width:100%;height:100%}
+.navigator-map-stage{background:#5e4456}
+.navigator-ground::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse farthest-side at 48% 45%,transparent 50%,#190e231c 85%,#190e2345 119%),linear-gradient(90deg,transparent 49.8%,#2b1d3130 50%,#f0ad6921 50.2%,transparent 50.6%),radial-gradient(circle,#291c3333 1px,transparent 1.25px) 0 0/5px 5px}
+.navigator-map::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:6px;box-shadow:inset 0 0 0 2px #ffc7852e,inset 0 0 40px #1a112b61}
+.navigator-routes,.navigator-convoy{overflow:visible;pointer-events:none}
+.navigator-route{fill:none;stroke-linecap:round;--road:#765461;--paint:#d8aa8a}
+.navigator-route .bed{stroke:#352236;stroke-width:19}
+.navigator-route .road{stroke:var(--road);stroke-width:14}
+.navigator-route .paint{stroke:var(--paint);stroke-width:3.6;stroke-dasharray:6 11}
+.navigator-route[data-state=visited]{--road:#387581;--paint:#94e5e3}
+.navigator-route[data-state=available]{--road:#8f5142;--paint:#ffce71}
+.navigator-route[data-state=selected]{--road:#f69d32;--paint:#fff5be}
+.navigator-route:is([data-state=available],[data-state=selected]) .paint{animation:map-path 2.2s linear infinite;stroke-width:5}
+@keyframes map-path{to{stroke-dashoffset:-34}}
+.navigator-node{
+  position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate;
+  border:0;background:none;color:var(--cream);padding:0;outline-offset:3px;
+  width:18.8cqw;height:min(16cqw,35cqh);transform:translate(-50%,-55%);-webkit-tap-highlight-color:transparent;
+}
+.navigator-node-icon{width:min(17.6cqw,36cqh);position:absolute;top:55%;transform:translateY(-73%);display:block;transition:filter .15s,translate .18s ease-out;pointer-events:none}
+.navigator-node-icon>svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 3px 1px #21132870)}
+.navigator-node[data-state=future]:not(.is-inspected,.navigator-node:hover) .navigator-node-icon{filter:saturate(.6) brightness(.84)}
+.navigator-node[data-state=bypassed]:not(.is-inspected){filter:grayscale(.95);opacity:.63}
+.navigator-node-caption{position:absolute;top:72%;width:max-content;max-width:100%;display:flex;flex-direction:column;align-items:center}
+.navigator-node-title.short{display:none}
+.navigator-node-title{
+  position:relative;width:max-content;max-width:100%;padding:.28em .67em .31em;
+  font:clamp(11px,1.44cqw,21px)/1.14 var(--disp);color:#fff0d6;background:#221928;
+  border:2px solid #17101e;border-radius:4px;box-shadow:0 3px 0 #2115289e;letter-spacing:-.015em
+}
+.navigator-node-state{display:none;font:500 clamp(10px,1.24cqw,16px)/1.15 var(--body);gap:4px;align-items:center;background:#201827;color:#fff4db;padding:3px 8px;border-radius:0 0 5px 5px}
+.navigator-node[data-state=start] .navigator-node-state,.navigator-node[data-state=current] .navigator-node-state,.navigator-node[data-state=selected] .navigator-node-state{display:flex}
+.navigator-node:is([data-state=current],[data-state=visited]) .navigator-node-title{background:#7bd7d1;color:#172131}
+.navigator-node[data-state=visited] .navigator-node-title::before{content:'✓ '}
+.navigator-node[data-state=available] .navigator-node-title{box-shadow:0 0 0 2px #ffc361,0 4px 0 #21152899}
+.navigator-node:is([data-state=start],[data-state=selected],.is-inspected) .navigator-node-title{background:#ffbf48;color:#251525;box-shadow:0 3px #321e2d}
+.navigator-node.is-inspected .navigator-node-icon::before,.navigator-node[data-state=available] .navigator-node-icon::before{
+  content:"";position:absolute;z-index:-1;width:90%;height:47%;top:51%;left:5%;border:2px dashed #ffcd72;border-radius:50%;background:#ffab3d2c
+}
+.navigator-node.is-inspected .navigator-node-icon::before{border:3px solid #ffd262;background:#ffb64461;box-shadow:0 0 0 3px #45273b,0 0 0 6px #ffbc4544,0 0 24px #ffb32dbc}
+.navigator-node.is-inspected .navigator-node-icon::after{
+  content:"";position:absolute;top:-7%;left:42%;width:16%;aspect-ratio:1.35;
+  background:#ffd26e;clip-path:polygon(0 0,100% 0,85% 50%,50% 100%,15% 50%);animation:map-tip 1.8s ease-in-out infinite
+}
+.navigator-node:hover:not(:disabled) .navigator-node-icon,.navigator-node:focus-visible .navigator-node-icon{translate:0 -4px;filter:brightness(1.11)}
+.navigator-node:hover .navigator-node-title,.navigator-node:focus-visible .navigator-node-title{color:#20142a;background:#fff2cf}
+.navigator-node .landmark-smoke{animation:map-exhaust 3s ease-in-out infinite alternate}
+.navigator-node .landmark-pulse{animation:map-light 2s infinite}
+.navigator-node .landmark-sway{transform-box:fill-box;transform-origin:50% 0;animation:map-crane 4s ease-in-out infinite alternate}
+.navigator-vehicle{filter:drop-shadow(0 3px 4px #0e0a1c)}
+@keyframes map-tip{50%{transform:translateY(-5px)}}
+@keyframes map-light{0%,30%,100%{opacity:1}55%,81%{opacity:.42}}
+@keyframes map-exhaust{to{opacity:.7;transform:translate(1px,-3px)}}
+@keyframes map-crane{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+
+/* A replaceable field sheet. The graph stays visible when choosing gear. */
+.navigator-detail{min-width:0;min-height:0;display:flex;flex-direction:column;position:relative;gap:7px;isolation:isolate;filter:drop-shadow(0 5px 0 #120e1c)}
+.navigator-tabs{display:grid;grid-template-columns:1fr 1.15fr;gap:5px}
+.navigator-tabs button{border:2px solid #161120;color:#d9c6db;background:#423349;border-radius:6px;padding:8px;font:14px/1.1 var(--disp)}
+.navigator-tabs button:hover{background:#5e4d66}
+.navigator-tabs button[aria-pressed=true]{background:var(--paper);color:#281b2b}
+#expeditionKitTab:not([data-pending="0"])::after{content:attr(data-pending);display:inline-grid;place-items:center;min-width:18px;height:18px;background:var(--amber);color:#1f162a;border-radius:100%;margin-left:6px;font-size:12px}
+.navigator-sheet,.online-map-intro .navigator-detail{
+  flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(9px,1.4vh,18px);position:relative;isolation:isolate;
+  border:3px solid #140f1d;border-radius:7px 11px 6px 6px;color:var(--type);padding:clamp(14px,1.48vw,25px);overflow:auto;
+  background:linear-gradient(95deg,#dea56d36,transparent 11%,transparent 93%,#dea56d45),linear-gradient(175deg,#ffeac0,#ead0a4 90%);
+  box-shadow:inset 0 2px #fff3cc;scrollbar-color:#916855 #edcea200;scrollbar-width:thin
+}
+.navigator-sheet::before,.online-map-intro .navigator-detail::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(#92563c66 1px,transparent 1.5px) 0 0/5px 5px;mask-image:linear-gradient(45deg,black,transparent 22%,transparent 80%,#000)}
+.navigator-detail-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font:600 clamp(10px,.88vw,14px)/1.2 var(--body);color:#735145}
+.navigator-detail-top>span:last-child{padding:4px 8px;white-space:nowrap;transform:rotate(-2deg);border:1.5px solid currentColor;border-radius:3px;text-transform:uppercase;letter-spacing:.03em}
+.navigator-detail-top [data-state=start],.navigator-detail-top [data-state=available],.navigator-detail-top [data-state=selected]{color:#963d27}
+.navigator-detail-top [data-state=current],.navigator-detail-top [data-state=visited]{color:#26685e}
+.navigator-detail h3{margin:0;color:#251928;font:clamp(21px,1.88vw,34px)/1.01 var(--disp);letter-spacing:-.02em;transform:skew(-5deg);text-transform:uppercase}
+.navigator-plan{min-height:0;flex:none;display:grid;place-items:center;background:#291e32;position:relative;border-radius:5px;border:2px solid #201728;overflow:hidden}
+.navigator-plan svg{display:block;width:100%;max-height:min(20vh,210px);height:auto}
+.expedition-risk{display:flex;align-items:center;gap:8px;color:#543637;font:500 clamp(12px,.99vw,16px)/1.25 var(--body)}
+.expedition-risk::before{content:"";transform:skew(-15deg);background:repeating-linear-gradient(90deg,#ac4725 0 7px,transparent 7px 10px);width:10px;height:12px}
+.expedition-risk[data-level="2"]::before{width:20px}.expedition-risk[data-level="3"]::before{width:30px}.expedition-risk[data-level="4"]::before{width:40px}
+.navigator-description{font-size:clamp(14px,1.08vw,18px);line-height:1.4;color:#493439}
+.navigator-reward{margin-top:auto;border-top:2px dashed #98654a77;padding-top:clamp(9px,1.4vh,18px);display:grid;gap:4px}
+.navigator-reward span{font:bold clamp(10px,.85vw,13px)/1.2 var(--body);letter-spacing:.12em;text-transform:uppercase;color:#835236}
+.navigator-detail:not([data-page=equipment]) .navigator-reward strong{white-space:pre-line;line-height:1.55}
+.navigator-reward strong{font:clamp(14px,1.13vw,20px)/1.3 var(--disp);color:#382331}
+.navigator-detail-state{font-size:clamp(12px,.95vw,15px);color:#674636}
+.navigator-detail-state:empty{display:none}
+.navigator-detail:is([data-state=selected],[data-state=current],[data-state=visited],[data-state=bypassed]) .navigator-detail-state{display:none}
+.navigator-diagram{display:none;flex:none;background:radial-gradient(#655468 1px,transparent 1.3px) 0 0/10px 10px,#291e32;border:2px solid #1d1424;border-radius:4px}
+.navigator-diagram svg{display:block;width:100%;max-height:clamp(54px,11vh,116px)}
+.module-flare{animation:map-light 2s infinite}
+.navigator-detail[data-page=equipment] .navigator-diagram{display:block}
+.navigator-detail[data-page=equipment][data-offering=true] .navigator-description{display:none}
+.navigator-detail[data-page=equipment] .navigator-plan,.navigator-detail[data-page=map] .equipment-offers,.navigator-detail[data-offering=false] .equipment-offers{display:none}
+.navigator-detail[data-page=equipment][data-offering=true] :is(.navigator-detail-top,.expedition-risk){display:none}
+.navigator-detail[data-page=equipment] .expedition-risk::before{display:none}
+.navigator-detail[data-page=equipment] .navigator-detail-state{display:block}
+.navigator-detail[data-page=equipment] .navigator-description{font-size:clamp(13px,1.02vw,17px)}
+.navigator-detail[data-page=equipment][data-offering=true] h3{display:none}
+.navigator-detail[data-page=equipment][data-offering=false] h3{margin-top:12px}
+.navigator-detail[data-page=equipment][data-offering=false] .navigator-reward{margin-top:auto}
+.navigator-detail[data-page=equipment][data-offering=false] .navigator-reward span{display:none}
+.navigator-sheet .navigator-select,#expeditionStart{
+  flex:none;display:flex;align-items:center;justify-content:center;gap:14px;border:2px solid #1a1120;background:#ffb62f;color:#281827;
+  font:clamp(15px,1.2vw,20px)/1.2 var(--disp);min-height:46px;padding:10px;border-radius:6px;box-shadow:0 3px #241725,inset 0 2px #ffda7d;transition:background .12s,transform .12s
+}
+.navigator-sheet .navigator-select:hover:not(:disabled),#expeditionStart:hover{background:#ffd163;transform:translateY(-2px)}
+.navigator-sheet .navigator-select:disabled{opacity:1;color:#62443a;background:#b783522b;box-shadow:none;border:1.5px solid #9c684972}
+.navigator-sheet .navigator-select[data-state=selected]{color:#184e49;border-color:#42746a;background:#52997d26}
+.navigator-sheet button:focus-visible{outline-color:#97512c;outline-offset:2px}
+.navigator-intro-actions{justify-content:space-between;gap:18px;min-height:clamp(62px,8vh,92px)}
+.flight-brief{gap:18px}
+.flight-crew{display:flex;align-items:center;isolation:isolate}
+.flight-crew svg{width:clamp(52px,4.55vw,82px);filter:drop-shadow(0 3px 0 #140e1b)}
+.flight-crew svg+svg{transform:rotate(6deg);z-index:-1;margin-left:-7px}
+.flight-crew .lens{transform-origin:center;transform-box:fill-box;animation:flight-blink 5s infinite}
+.flight-crew svg+svg .lens{animation-delay:-2.2s}
+@keyframes flight-blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+.flight-brief strong{font:clamp(16px,1.35vw,23px)/1.3 var(--disp)}
+.flight-brief p{color:#d2bfd2;font-size:clamp(13px,1.08vw,17px);margin-top:3px}
+#expeditionStart{width:var(--sheet);min-height:clamp(50px,7.7vh,74px);justify-content:space-between;padding:10px 24px;font-size:clamp(20px,1.66vw,28px);box-shadow:0 4px #a45431,0 7px #130e1d,inset 0 2px #ffdd73}
+#expeditionStart svg{width:1.32em;stroke-width:2}
+#expeditionStart svg path{stroke-width:2.6px}
+.navigator-travel{justify-content:space-between;min-height:64px;color:var(--gold)}
+.navigator-travel h3{margin:0;font:clamp(19px,1.6vw,28px) var(--disp)}
+.expedition-kicker,.expedition-travel-time span{font-size:12px;color:#ceb7ca}
+.expedition-travel-time strong{margin-left:14px;font:24px/1 var(--disp)}
+#expeditionTravelDescription{display:none}
+.expedition-overlay[data-mode=travel] .navigator-equipment{display:none}
+.expedition-overlay:not([data-mode=route]) .expedition-choice-hint{display:none}
+
+/* Equipment, haul and crew actions use the space beneath the map. */
+.navigator-equipment,.equipment-loadout,.equipment-slot,.equipment-card,.equipment-card-icon,.equipment-offer-heading,.equipment-offer-tabs,.expedition-service,.expedition-repairs,.expedition-ready-actions,.expedition-departure,.expedition-ready-action{display:flex;align-items:center}
+.navigator-equipment{gap:12px;min-height:54px}
+.expedition-result{flex:1;min-width:0}
+.expedition-result>span{display:block;color:#cebbc7;font:11px/1.3 var(--disp);margin-bottom:3px}
+.expedition-result>strong{display:block;color:#bbdf91;font-size:clamp(12px,.96vw,16px);line-height:1.26}
+.equipment-loadout{gap:6px;max-width:67%;margin-left:auto}
+.equipment-slot,.equipment-card,.equipment-offer-tabs button,.expedition-ready,.expedition-repair{border:2px solid #150e20;border-radius:6px;box-shadow:0 2px #100e19}
+.equipment-slot{background:#392c43;gap:7px;min-height:48px;min-width:0;text-align:left;color:#ddcddd;padding:5px 9px;justify-content:center}
+.equipment-slot small,.equipment-slot strong{display:block;font:500 11px/1.25 var(--body)}
+.equipment-slot strong{font:12px/1.18 var(--disp);margin-top:1px}
+.equipment-slot-icon svg{display:block;width:24px;height:24px}
+.equipment-slot[data-state=locked]{opacity:.64;color:#c0adc7}
+.equipment-slot[data-state=locked] .equipment-slot-icon{display:none}
+.equipment-slot[data-state=installed]{color:#ccf2e3;background:#23333d}
+.equipment-slot[data-state=pending]{background:#533748;color:#ffcb5b;border-color:#b57834}
+.equipment-slot.is-inspected,.equipment-slot:hover:not(:disabled){border-color:var(--gold)}
+.equipment-offer-heading{justify-content:space-between;font:clamp(15px,1.3vw,20px)/1.2 var(--disp);color:#32202a}
+.equipment-offer-tabs{gap:5px;flex:1}
+.equipment-offer-tabs button{font:14px/1.2 var(--disp);color:#372a35;background:#b58d7157;padding:6px;flex:1;border:1px solid #a87a60;box-shadow:none}
+.equipment-offer-tabs button[aria-pressed=true]{background:#312237;color:#f3be54}
+.equipment-offer-tabs button[data-owner="1"][aria-pressed=true]{color:#71e1e9}
+.equipment-offers[data-count="1"] .equipment-offer-tabs,.equipment-offers[data-count="2"] .equipment-offer-heading strong{display:none}
+.equipment-offer-cards{display:grid;gap:8px;margin-top:12px}
+.equipment-card{width:100%;text-align:left;background:#e1c49b;padding:9px 8px;gap:9px;color:#422c37;box-shadow:0 2px #25182b;border-color:#593f42}
+.equipment-card-icon{flex:none;width:36px;height:36px;border-radius:50%;background:#c59f78;justify-content:center}
+.equipment-card-icon svg{width:29px;height:29px;stroke-width:2}
+.equipment-card>span:nth-child(2){flex:1;display:grid;gap:3px}
+.equipment-card strong{font:clamp(14px,1.16vw,19px)/1.1 var(--disp)}
+.equipment-card>span span{font-size:clamp(11px,.94vw,15px);line-height:1.2}
+.equipment-card.is-inspected{background:#302238;color:#ffe8bc;border-color:#201526}
+.equipment-card.is-inspected .equipment-card-icon{background:var(--amber);color:#211528}
+.equipment-card.is-inspected[data-owner="1"] .equipment-card-icon{background:#6cdfdf}
+.equipment-card:hover{border-color:#b26c34}
+.equipment-card-cue{font-size:13px;font-weight:400}
+.expedition-choice-hint{position:absolute;bottom:calc(clamp(18px,3.2vh,36px) + 60px);right:var(--edge);text-align:right;color:#f9ddad;font:clamp(12px,1.05vw,17px)/1.3 var(--disp);max-width:40%;pointer-events:none}
+.navigator-decision{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:end;min-height:85px;border-top:1px solid #62495f;padding-top:12px}
+.expedition-service,.expedition-repairs,.expedition-ready-actions,.expedition-departure{gap:clamp(7px,.8vw,16px)}
+.expedition-service-heading{display:grid;gap:3px;padding-right:6px}
+.expedition-service-heading strong{font:15px/1.1 var(--disp)}
+.expedition-service-heading span{color:var(--gold);font:500 13px var(--body);white-space:nowrap}
+.expedition-repairs,.expedition-ready-actions{flex:1}
+.expedition-repair,.expedition-ready{position:relative;flex:1;min-height:55px;padding:7px 12px;color:#ddd2da;background:#382d42;text-align:left}
+.expedition-repair{--color:#ffe7ae;padding-bottom:12px;min-width:0}
+#expeditionRepairAtlas{--color:#ffc86b}#expeditionRepairVector{--color:#70e1ef}
+.expedition-repair::before,.expedition-repair::after{content:"";position:absolute;bottom:5px;left:9px;height:4px;right:9px;transform:skew(-10deg);background:#21182c}
+.expedition-repair::after{transform-origin:0 50%;background:var(--color);transform:skew(-10deg) scaleX(var(--condition))}
+.expedition-repair-title,.expedition-repair-detail{display:block}
+.expedition-repair-title{color:var(--color);font:clamp(12px,1vw,17px)/1.25 var(--disp)}
+.expedition-repair-detail{font:500 12px/1.4 var(--body)}
+.expedition-repair:not(:disabled){background:#4b3544;border-color:#df9d44}
+.expedition-repair:hover:not(:disabled){background:#654753}
+.expedition-repair:disabled{background:#281f33;color:#d0c0d0}
+.expedition-departure{justify-content:flex-end}
+.expedition-crew,.expedition-ready-note{display:none}
+.online-route .expedition-crew{display:grid;gap:4px;font-size:12px}
+.expedition-crew-member{color:var(--crew-color)}
+.expedition-crew-member b{font-weight:400;color:#d5c9d6}
+.expedition-crew-member.ready b{color:var(--acid)}
+.expedition-ready{color:#21172a;background:var(--crew-color);display:flex;align-items:center;justify-content:space-between;gap:7px;box-shadow:inset 0 2px #fff4,0 3px #110c1a}
+.expedition-ready:hover:not(:disabled){filter:brightness(1.13)}
+.expedition-ready.is-ready{background:#293932;color:#c3ed9e;border-color:#99d777}
+.expedition-ready.is-ready .expedition-ready-name::before{content:'✓ '}
+.expedition-ready:disabled{background:#352941;color:#c3aec9;box-shadow:none;opacity:.73}
+.expedition-ready-name{font:clamp(14px,1.11vw,19px) var(--disp)}
+.expedition-ready-action{gap:7px;font:500 12px var(--body)}
+.expedition-ready-action kbd{font-size:12px;padding:3px 6px}
+.online-map-intro .navigator-map{min-height:clamp(295px,39vh,460px)}
+.online-map-intro .navigator-detail{gap:7px}
+.online-map-intro .navigator-plan svg{max-height:105px}
+.online-map-intro .navigator-description,.online-map-intro .navigator-reward strong{font-size:13px}
+.online-map-intro .navigator-detail h3{font-size:19px}
+.online-map-intro .navigator-reward{padding-top:7px}
+
+/* Map labels use the drawing surface, not the width of the browser. */
+@container (max-width:785px){
+  .navigator-node-title:not(.short){display:none}
+  .navigator-node-title.short{display:block}
+  .navigator-node-title{font-size:clamp(10px,1.8cqw,13px);padding:.26em .44em}
+  .navigator-node-state{font-size:10px;padding:2px 6px}
+}
+@container (max-height:300px){
+  .navigator-node-icon{width:min(17cqw,33cqh)}
+  .navigator-node-state{display:none!important}
+  .navigator-node-title{font-size:clamp(10px,1.48cqw,12px);padding:2px 5px}
+}
+@container (max-width:475px){
+  .navigator-node{width:21cqw}
+  .navigator-node-icon{width:20cqw}
+  .navigator-node-title.short{font:500 clamp(8px,2.38cqw,11px)/1.2 var(--body);padding:3px 4px;border-width:1px}
+  .navigator-node[data-state=visited] .navigator-node-title::before{content:none}
+}
+@media(min-width:1500px) and (min-height:840px){
+  .navigator-equipment{min-height:65px}.equipment-slot{min-height:58px;padding:7px 14px}
+  .equipment-slot small,.equipment-slot strong,.expedition-repair-detail,.expedition-ready-action{font-size:14px}
+  .expedition-ready,.expedition-repair{min-height:66px;padding-left:18px;padding-right:18px}
+  .expedition-choice-hint{bottom:calc(clamp(18px,3.2vh,36px) + 71px)}
+  .navigator-decision{min-height:102px}
+  .equipment-card{padding:14px}.equipment-offer-cards{gap:12px}.equipment-card-icon{height:45px;width:45px}
+  .navigator-tabs button{font-size:17px;padding:11px 9px}
+}
+@media(max-height:780px),(max-width:1150px){
+  .navigator-detail[data-page=equipment] .navigator-sheet{padding:14px;gap:8px}
+  .equipment-card{padding:8px}.equipment-offer-cards{margin-top:8px}
+  .navigator-detail[data-page=equipment] .navigator-reward{padding-top:8px}
+  .navigator-detail[data-page=equipment][data-offering=false] h3{margin-top:0}
+  .navigator-detail[data-page=equipment] .navigator-diagram svg{max-height:10vh}
+  .navigator-sheet .navigator-select{min-height:41px;padding:8px}
+  .navigator-detail[data-page=map] .navigator-plan svg{max-height:17vh}
+  .navigator-detail[data-page=map] .navigator-reward strong{line-height:1.28}
+  .navigator-detail[data-page=map] .navigator-reward{padding-top:7px;gap:2px}
+  .navigator-detail[data-page=map] .navigator-description{line-height:1.32}
+}
+@media(max-width:1150px),(max-height:660px){
+  .expedition-overlay{--edge:1.8vw}
+  .navigator-shell{--sheet:clamp(239px,27vw,300px);--gap:12px;padding-block:12px 18px}
+  .expedition-heading{gap:17px}.map-heading{gap:9px}.map-heading svg{width:40px}
+  .map-heading h2{font-size:26px}.navigator-back{padding:7px 0 7px 12px;font-size:12px}
+  .navigator-manifest,#expeditionManifest{gap:10px}
+  .navigator-sheet{padding:13px;gap:7px}
+  .navigator-detail h3{font-size:19px}
+  .navigator-description{font-size:13px}.navigator-reward strong{font-size:13px}
+  .navigator-sheet .navigator-select{font-size:14px}
+  .navigator-tabs button{font-size:13px;padding:6px 4px}
+  #expeditionStart{font-size:18px;padding:10px 18px}
+  .navigator-decision{grid-template-columns:1.4fr 1fr;min-height:78px;gap:12px}
+  .expedition-repair,.expedition-ready{min-height:50px;padding-inline:8px}
+  .expedition-ready{gap:4px}.expedition-ready-name,.expedition-service-heading strong{font-size:13px}
+  .expedition-choice-hint{bottom:73px}
+  .equipment-slot{gap:4px;padding:5px 7px;min-height:44px}
+  .equipment-slot small,.equipment-slot strong{font-size:10px}.equipment-slot-icon svg{width:19px;height:19px}
+  .navigator-equipment{min-height:45px;gap:7px}.equipment-loadout{gap:4px}
+  .equipment-slot[data-state=locked]{display:none}
+  .expedition-result>strong{font-size:11px}
+}
+@media(max-height:660px),(max-width:900px){
+  .navigator-sheet,.navigator-detail[data-page=equipment] .navigator-sheet{padding:11px;gap:6px}
+  .navigator-shell{padding-block:10px 13px;--gap:10px}
+  .navigator-detail h3{font-size:17px}
+  .navigator-detail .navigator-description,.navigator-detail[data-page=equipment] .navigator-description{font-size:12px;line-height:1.28}
+  .navigator-reward strong{font-size:12px}
+  .navigator-detail-top{font-size:10px}.navigator-detail-top>span:last-child{padding:2px 6px}
+  .navigator-detail-state{font-size:11px}
+  .navigator-sheet .navigator-select{min-height:35px;font-size:13px;padding:6px}
+  .navigator-tabs button{font-size:12px;padding:5px 4px}
+  .equipment-card{padding:6px;gap:6px}.equipment-card strong{font-size:13px}.equipment-card>span span{font-size:11px}
+  .equipment-card-icon{width:28px;height:28px}.equipment-card-icon svg{width:23px;height:23px}
+  .equipment-offer-heading{font-size:14px}.equipment-offer-tabs button{font-size:12px}
+  .navigator-equipment{min-height:40px}.equipment-slot{min-height:39px}
+  .navigator-decision{min-height:75px}
+  .expedition-choice-hint{bottom:68px}
+  .expedition-ready-action{font-size:11px}
+  .expedition-ready-name{font-size:12px}
+  .expedition-repair-title{font-size:11px}.expedition-repair-detail{font-size:11px}
+  .online-route .expedition-crew{font-size:10px}
+  .expedition-service-heading{padding-right:0}
+  .expedition-service-heading strong,.expedition-service-heading span{font-size:11px}
+}
+@media(max-width:920px){
+  #expeditionManifest>span span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #expeditionManifest svg{width:20px;height:20px}
+  .expedition-ready-action{font-size:10px;gap:3px}
+  .expedition-ready-action kbd{padding:1px 5px}
+  .expedition-ready{padding:5px 7px}
+  .expedition-repair-title{font-size:10px}
+  .expedition-ready.is-ready .expedition-ready-label{display:none}
+  .equipment-slot-icon{display:none}
+}
+@media(min-width:701px) and (max-height:540px){
+  .navigator-shell{--sheet:clamp(217px,30vw,320px);--gap:7px;padding-block:5px 10px}
+  .navigator-intro-actions{min-height:42px}
+  .map-heading svg,.navigator-stock svg{width:28px}.map-heading h2{font-size:21px}
+  .flight-crew svg{width:38px}.flight-brief strong{font-size:13px}.flight-brief p{font-size:11px}
+  #expeditionStart{min-height:38px;font-size:16px;padding:6px 12px}
+  .navigator-detail-top,.navigator-detail[data-page=map] .navigator-detail-state,.navigator-detail[data-page=equipment] .navigator-detail-state,.equipment-card-cue,.expedition-result>span,.expedition-ready-label,.navigator-sheet .navigator-reward span{display:none}
+  .navigator-detail h3{font-size:15px}
+  .navigator-sheet,.navigator-detail[data-page=equipment] .navigator-sheet{padding:7px 10px;gap:4px}
+  .navigator-detail .navigator-description,.navigator-detail[data-page=equipment] .navigator-description{font-size:11px}
+  .navigator-detail .expedition-risk{font-size:10px}
+  .navigator-detail .navigator-reward{padding-top:4px;border-width:1px}
+  .navigator-detail .navigator-reward strong{font-size:11px;line-height:1.2}
+  .navigator-detail .navigator-plan svg{max-height:18vh}
+  .navigator-chart,.navigator-detail{gap:6px}
+  .navigator-sheet .navigator-select{font-size:12px;min-height:28px;padding:5px}
+  .equipment-offer-cards{gap:4px;margin-top:6px}.equipment-card{padding:4px}
+  .equipment-card strong{font-size:12px}.equipment-card>span span{font-size:10px}
+  .equipment-offer-tabs button{padding:3px}.navigator-tabs button{padding:3px 5px}
+  .navigator-decision{min-height:63px;padding-top:5px}
+  .expedition-choice-hint{bottom:54px;font-size:10px}
+  .expedition-repair,.expedition-ready{min-height:41px}
+  .expedition-repair{padding-block:2px 9px}.expedition-repair::before,.expedition-repair::after{bottom:3px}
+  .equipment-slot,.navigator-equipment{min-height:32px}.equipment-slot{padding-block:4px}.equipment-slot small{display:none}
+  .navigator-travel{min-height:40px}.navigator-travel h3{font-size:15px}
+}
+@media(max-width:700px){
+  .expedition-overlay{display:block;--edge:10px}
+  .navigator-shell{width:100%;height:auto;min-height:100dvh;padding:12px var(--edge) 18px;grid-template-rows:auto auto auto;align-content:center;--gap:12px}
+  .expedition-heading{flex-wrap:wrap;gap:5px 12px}
+  .map-heading h2{font-size:21px}.map-heading svg{width:30px}
+  .navigator-manifest{order:3;justify-content:space-between;width:100%}
+  #expeditionManifest>span span{position:static;clip-path:none;width:auto;height:auto}
+  #expeditionManifest>span{font-size:10px;gap:3px}#expeditionManifest svg{width:16px}
+  .navigator-stock{font-size:12px;gap:4px}.navigator-stock svg{width:20px}
+  .navigator-back{border-left:0;padding:5px}.expedition-progress{font-size:12px}
+  .navigator-main,.has-map .online-map-intro .navigator-main{grid-template-columns:1fr;gap:12px}
+  .navigator-map,.online-map-intro .navigator-map{min-height:0;flex:none;width:100%;height:clamp(190px,56vw,350px)}
+  .navigator-chart{gap:9px}
+  .navigator-detail,.online-map-intro .navigator-detail{filter:drop-shadow(0 3px 0 #120e1c);gap:8px}
+  .navigator-sheet,.navigator-detail[data-page=equipment] .navigator-sheet,.online-map-intro .navigator-detail{padding:13px;gap:7px;overflow:visible}
+  .navigator-detail[data-page=map] .navigator-sheet,.online-map-intro .navigator-detail{display:grid;grid-template-columns:1fr .95fr;align-content:start;align-items:start}
+  .navigator-detail-top,.navigator-sheet button,.navigator-sheet h3,.online-map-intro h3{grid-column:1/-1}
+  .navigator-plan{grid-column:1;grid-row:3/6}.navigator-description,.expedition-risk,.navigator-detail-state,.navigator-reward{grid-column:2}
+  .navigator-detail .navigator-reward{padding-top:5px;align-self:start;border-width:1px}
+  .navigator-detail .navigator-reward span{display:none}
+  .navigator-detail .navigator-plan svg{max-height:none}
+  .navigator-detail[data-page=equipment] .navigator-reward span{display:block}
+  .navigator-detail[data-page=equipment][data-offering=true] .equipment-card{min-height:52px}
+  .equipment-offer-cards{grid-template-columns:1fr 1fr}
+  .equipment-card-icon{display:none}.equipment-card-cue{display:none}
+  .navigator-intro-actions{display:grid;grid-template-columns:1fr;gap:12px}
+  #expeditionStart{width:100%}.flight-crew svg{width:40px}
+  .flight-brief{gap:10px}.flight-brief p{font-size:12px}.flight-brief strong{font-size:14px}
+  .navigator-decision{grid-template-columns:1fr;min-height:0;gap:9px;padding-top:7px}
+  .expedition-choice-hint{position:static;max-width:none;text-align:left}
+  .expedition-service-heading strong,.expedition-service-heading span,.expedition-result>strong{font-size:10px}
+  .expedition-repair,.expedition-ready{min-height:44px;padding-inline:5px}.expedition-repair-detail{font-size:10px}
+  .expedition-ready{padding-inline:13px}.expedition-ready-action{font-size:12px}
+  .expedition-ready.is-ready .expedition-ready-label{display:inline}
+  .equipment-loadout{max-width:58%}.equipment-slot small{display:none}
+  .expedition-result>span{display:none}
+  .online-map-intro .navigator-description,.online-map-intro .navigator-reward strong{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .navigator-node-icon,.navigator-node .landmark-smoke,.navigator-node .landmark-pulse,.navigator-node .landmark-sway,.flight-crew .lens,.navigator-route .paint,.module-flare,.navigator-node.is-inspected .navigator-node-icon::after{animation:none!important;transition:none}
+}

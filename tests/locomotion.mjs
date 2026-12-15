@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createDrive, resetDrive, stepDrive, clipDrive, sweepBodyStep } from '../src/locomotion.js';
-import { Simulation } from '../src/simulation.js';
+import { Simulation } from './support/combat-simulation.mjs';
 import { CFG } from '../src/config.js';
 const dt=CFG.dt,near=(a,b,tol=1e-8)=>assert(Math.abs(a-b)<tol,`${a} != ${b}`);
 let count=0;

@@ -1,0 +1,87 @@
+{
+  "method": "Real file:// offline bundle. DOM/keyboard start and portal energy; authored arena and operation presentation fixtures are identified separately.",
+  "checks": {
+    "Bundled fonts loaded": true,
+    "Initial map opens without starting simulation": true,
+    "Inspection cannot skip the first encounter": true,
+    "Real arrival unloads nearby": true,
+    "Panel starts automatic lesson without F-ready": true,
+    "Fresh portal press opens immediately after operation start": true,
+    "Held portal exhausts its own tutorial battery": true,
+    "Closed field recovers and stays closed": true,
+    "Fresh press reopens recovered portal": true,
+    "Real Space activates only Atlas ability in the offline bundle": true,
+    "Real right Ctrl activates Vector and moves it in the chosen direction": true,
+    "Ability cooldowns freeze with the paused simulation": true,
+    "All six authored arenas render in the offline bundle": true,
+    "Offline file makes no HTTP or WebSocket requests": true,
+    "No browser JavaScript errors": true
+  },
+  "errors": [],
+  "networkRequests": [],
+  "functionalRenderPixelRatio": 0.5,
+  "visualFixturePixelRatio": 1,
+  "exhausted": {
+    "charge": 0.013333333333333308,
+    "cooldown": 2.466666666666667,
+    "active": false,
+    "partnerCharge": 1,
+    "waitReason": "cooldown"
+  },
+  "vectorInput": {
+    "before": 1.75,
+    "x": 4.269999999999999,
+    "ability": {
+      "id": "boost",
+      "charges": 0,
+      "maxCharges": 1,
+      "cooldown": 3.7666666666666675,
+      "cooldownDuration": 4,
+      "activeT": 0,
+      "activeDuration": 0.24,
+      "dx": 1,
+      "dz": 0,
+      "speed": 10.5,
+      "activation": 1,
+      "pressed": false
+    },
+    "immunity": 0
+  },
+  "arenaFixtures": [
+    {
+      "id": "crash_site",
+      "renderCalls": 490,
+      "triangles": 263422
+    },
+    {
+      "id": "battery_yard",
+      "renderCalls": 542,
+      "triangles": 291326
+    },
+    {
+      "id": "navigation_wreck",
+      "renderCalls": 577,
+      "triangles": 322036
+    },
+    {
+      "id": "cold_foundry",
+      "renderCalls": 521,
+      "triangles": 266056
+    },
+    {
+      "id": "salvage_court",
+      "renderCalls": 533,
+      "triangles": 281552
+    },
+    {
+      "id": "launch_pad",
+      "renderCalls": 548,
+      "triangles": 303430
+    }
+  ],
+  "presentationFixtures": [
+    "equipped-art.png: all four enemy roles, radiator, armor plate and both personal modules",
+    "abilities-art.png: arranged braked projectile, phase pulse and boost state; not a combat victory or balance test"
+  ],
+  "passed": true
+}

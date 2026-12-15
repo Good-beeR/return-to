@@ -3,9 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RETURN TO SENDER — Sector 07 · 1.9</title>
+<title>RETURN TO SENDER — Последняя смена</title>
 
 <link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./src/navigator.css">
+<link rel="stylesheet" href="./src/shell.css">
+<link rel="stylesheet" href="./src/journey.css">
 </head>
 <body>
 <div id="stage"></div>
@@ -18,26 +21,39 @@
   <div id="chargeLabels" aria-live="off"></div>
   <div id="onlineBadge" hidden aria-live="off"></div>
   <div class="hud-top">
-    <section class="room-plate" aria-label="Сектор и волна">
-      <div class="rnum" id="roomNum">СЕКТОР 01 / 03</div>
-      <div class="rname" id="roomName">ПЕРИМЕТР</div>
-      <div class="sector-progress"><div class="wave-pips" id="wavePips" aria-hidden="true"></div><span id="waveMeta">Волна 1 / 2</span></div>
+    <div class="mission">
+      <div id="roomName" hidden></div>
+      <section id="operationStatus" class="operation-status" hidden aria-label="Текущая операция">
+        <div id="operationKicker" class="operation-kicker">ПРИБЫТИЕ</div>
+        <div class="operation-copy">
+          <h2 id="operationTitle">Сборщик занимает позицию</h2>
+          <p id="operationHint">Роботы высадятся после стыковки.</p>
+        </div>
+        <div id="operationMeters" class="operation-meters" hidden><span id="operationTask" class="operation-task" hidden></span><div id="operationClamps" class="operation-clamps" hidden aria-label="Состояние креплений"><span id="operationClampA" data-state="intact" title="Крепление A держит деталь">A</span><span id="operationClampB" data-state="intact" title="Крепление B держит деталь">B</span></div><div id="operationProgress" class="operation-progress" role="progressbar" aria-label="Работа сборщика" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span><i id="operationProgressFill"></i></span><b id="operationProgressValue">0%</b></div></div>
+      </section>
       <div id="hazardStatus" hidden></div>
-    </section>
-    <section class="core-wrap" aria-label="Общая прочность">
-      <div class="vital" id="coreWrap">
-        <div class="core-label"><span>РЕАКТОР</span><span class="hp-num" id="coreNum">100</span></div>
+      <div id="expeditionCargo" class="expedition-cargo" hidden><span>ДЕТАЛИ <b id="expeditionParts">0 / 2</b></span><span>ЛОМ <b id="expeditionScrap">0</b></span></div>
+    </div>
+    <section class="core-wrap" aria-label="Сборщик">
+      <div id="coreWrap" title="Прочность сборщика">
+        <svg class="rig-icon" viewBox="0 0 42 36" aria-hidden="true" stroke="#181322" stroke-width="2.8" stroke-linejoin="round">
+          <path fill="#585064" d="M2 14h38v17H2z"/><path fill="#f3d996" d="M7 10h28v18H7z"/><rect x="11" y="5" width="20" height="13" rx="3" fill="#fff2c7"/>
+          <path fill="#47374e" d="M15 10h12v4H15zM12 23h18v7H12z"/><path stroke="#f5b956" d="M16 26h10"/><path stroke="#fff9dc" d="M3 19h4m28 0h4"/>
+          <g id="rigSentry" display="none" stroke-width="2.4">
+            <path fill="#ffb437" d="M26 13V6h5l5-5 5 5-6 7v4H24v-4Z"/>
+            <circle id="rigSentryCell" cx="30" cy="11" r="5.8" fill="#58445c"/>
+          </g>
+        </svg>
         <div class="core-bar"><div class="core-fill" id="coreFill"></div><div class="ticks"></div></div>
-        <div class="vital-detail" id="coreDetail">Целостность узла</div>
+        <span class="hp-num" id="coreNum">100</span><span id="coreDetail" class="sr-only"></span>
       </div>
-      <div class="vital" id="teamWrap">
-        <div class="core-label"><span>КОМАНДА</span><span class="hp-num" id="teamNum">100</span></div>
-        <div class="core-bar"><div class="core-fill" id="teamFill"></div><div class="ticks"></div></div>
-        <div class="vital-detail" id="teamDetail">Общий запас прочности</div>
+      <div class="shield-control" aria-label="Общий щит">
+        <button type="button" id="operationSupport0"><kbd id="operationSupportKey0">G</kbd><span id="operationSupportLabel0">Общий щит</span></button>
+        <p id="operationShield" class="operation-shield" hidden></p>
+        <button type="button" id="operationSupport1"><kbd id="operationSupportKey1">Enter</kbd><span id="operationSupportLabel1">Общий щит</span></button>
       </div>
     </section>
     <div class="hud-right">
-      <div class="threat-status"><strong id="threatCount">00</strong><span>КОНТАКТЫ</span></div>
       <div class="hud-btns">
         <button class="icon-btn" id="btnHints" title="Управление и правила (/)" aria-label="Управление и правила" aria-expanded="false" aria-controls="controlsHelp">?</button>
         <button class="icon-btn" id="btnSound" title="Звук (M)" aria-label="Переключить звук (M)">
@@ -50,91 +66,350 @@
   </div>
   <div id="combo"><small>ЦЕПЬ ПЕРЕДАЧ</small><span id="comboVal">×1.25</span></div>
   <section class="pcard p1" id="card1" style="--pc:var(--p1)" aria-label="АТЛАС: фазовый модуль">
-    <div class="operator-heading"><div class="operator-identity"><span class="operator-id">01</span><div class="pname">АТЛАС</div></div><div class="battery-readout" aria-label="Энергия поля"><span id="batteryLabel1">Поле</span><strong id="battery1">100%</strong></div></div>
-    <div class="battery-meter" aria-hidden="true"><i></i><b></b></div>
+    <svg aria-hidden="true" class="portrait" viewBox="0 0 62 62" stroke="#151022" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M28 19l-5-12" fill="none"/><circle cx="22" cy="6" r="4.3" fill="#ffce55"/>
+          <path d="M8 41v-5a23 23 0 0 1 46 0v5c0 12-10 18-23 18S8 53 8 41Z" fill="#be672d"/>
+          <path d="M9 34a22 22 0 0 1 44-1l-6 10-33 1Z" fill="#ffb430" stroke="none"/>
+          <path d="M16 26q4-8 12-8" stroke="#fff2af" stroke-width="3.5" fill="none"/>
+          <rect x="3" y="32" width="9" height="14" rx="4" fill="#a5897b"/><rect x="50" y="32" width="9" height="14" rx="4" fill="#a5897b"/>
+          <rect x="13" y="30" width="37" height="21" rx="10" fill="#231c2f"/>
+          <g class="lens" stroke="none" fill="#fff7d9"><ellipse cx="23" cy="40" rx="4.8" ry="6.3"/><ellipse cx="39" cy="40" rx="4.8" ry="6.3"/><path d="M24 39v3m14-3v3" stroke="#21182c"/></g>
+          <path class="offline" d="m20 37 6 6m-6 0 6-6m10 0 6 6m-6 0 6-6" stroke="#ff877d"/>
+        </svg>
+    <div class="condition">
+      <div class="operator-heading"><span class="pname">АТЛАС</span><strong id="health1">50</strong></div>
+      <div class="hull-meter" role="meter" id="hull1" aria-label="Прочность Атласа" aria-valuemin="0" aria-valuemax="50" aria-valuenow="50"><i></i><div class="ticks"></div></div>
+      <div class="battery-readout"><svg viewBox="0 0 12 16" aria-hidden="true"><path fill="currentColor" d="M5 0h6L7 6h5L2 16l2-7H0Z"/></svg><span class="sr-only" id="batteryLabel1">Энергия</span><div class="battery-meter" aria-hidden="true"><i></i><b></b></div><strong id="battery1">100%</strong></div>
+    </div>
     <div class="operator-state">
-      <div class="charge-ring" id="ring1"><div class="slot-ico" id="slot1"></div></div>
+      <div class="charge-ring" id="ring1"><kbd id="fireKey1" hidden></kbd><div class="slot-ico" id="slot1"></div></div>
       <div class="operator-readout"><div class="operator-meta"><div class="payload-name" id="payloadLabel1">ПОЛЕ ПЕРЕХВАТА</div><div class="aim-readout"><span>ПРИЦЕЛ</span><strong id="aimState1">Ручной</strong></div></div><div class="pstatus ready" id="status1">Готов к перехвату</div></div>
       <div class="release-time" id="releaseTime1" hidden></div>
     </div>
     <div class="release-track" id="releaseBar1" aria-hidden="true"><i id="releaseFill1"></i></div>
     <div class="pkeys"><span><kbd>W A S D</kbd> ход</span><span><kbd>Q E</kbd> поворот</span><span><kbd>F</kbd> портал</span></div>
+    <div id="operationActions0" class="operation-actions" hidden><div class="operation-buttons"><button type="button" id="operationInteract0" aria-pressed="false"><kbd id="operationInteractKey0">1</kbd><span id="operationInteractLabel0">Начать работу</span></button><button type="button" class="hero-ability" id="ability1" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12h8m-4-4 4 4-4 4M14 5a10 10 0 0 1 0 14m4-17a15 15 0 0 1 0 20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="hero-ability-copy"><b>Тормоз</b><span id="abilityState1">После запуска</span></span><kbd id="abilityKey1">Space</kbd><i class="hero-ability-progress" aria-hidden="true"></i></button></div><p id="operationCrewNote0"></p></div>
   </section>
   <section class="pcard p2" id="card2" style="--pc:var(--p2)" aria-label="ВЕКТОР: фазовый модуль">
-    <div class="operator-heading"><div class="operator-identity"><span class="operator-id">02</span><div class="pname">ВЕКТОР</div></div><div class="battery-readout" aria-label="Энергия поля"><span id="batteryLabel2">Поле</span><strong id="battery2">100%</strong></div></div>
-    <div class="battery-meter" aria-hidden="true"><i></i><b></b></div>
+    <svg aria-hidden="true" class="portrait" viewBox="0 0 62 62" stroke="#151022" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M43 18l4-11" fill="none"/><circle cx="47" cy="6" r="4.3" fill="#87edf0"/>
+          <rect x="4" y="15" width="54" height="43" rx="10" fill="#247990"/>
+          <rect x="6" y="17" width="50" height="34" rx="8" fill="#41cdd6" stroke="none"/>
+          <path d="M13 25q0-4 5-4h10" stroke="#c0ffff" stroke-width="3.5" fill="none"/>
+          <rect x="10" y="29" width="42" height="22" rx="6" fill="#231c2f"/><path stroke="#236682" d="M38 23h8"/>
+          <g class="lens" stroke="none" fill="#fff7d9"><ellipse cx="23" cy="40" rx="4.8" ry="6.3"/><ellipse cx="39" cy="40" rx="4.8" ry="6.3"/><path d="M24 39v3m14-3v3" stroke="#21182c"/></g>
+          <path class="offline" d="m20 37 6 6m-6 0 6-6m10 0 6 6m-6 0 6-6" stroke="#ff877d"/>
+        </svg>
+    <div class="condition">
+      <div class="operator-heading"><span class="pname">ВЕКТОР</span><strong id="health2">50</strong></div>
+      <div class="hull-meter" role="meter" id="hull2" aria-label="Прочность Вектора" aria-valuemin="0" aria-valuemax="50" aria-valuenow="50"><i></i><div class="ticks"></div></div>
+      <div class="battery-readout"><svg viewBox="0 0 12 16" aria-hidden="true"><path fill="currentColor" d="M5 0h6L7 6h5L2 16l2-7H0Z"/></svg><span class="sr-only" id="batteryLabel2">Энергия</span><div class="battery-meter" aria-hidden="true"><i></i><b></b></div><strong id="battery2">100%</strong></div>
+    </div>
     <div class="operator-state">
-      <div class="charge-ring" id="ring2"><div class="slot-ico" id="slot2"></div></div>
+      <div class="charge-ring" id="ring2"><kbd id="fireKey2" hidden></kbd><div class="slot-ico" id="slot2"></div></div>
       <div class="operator-readout"><div class="operator-meta"><div class="payload-name" id="payloadLabel2">ПОЛЕ ПЕРЕХВАТА</div><div class="aim-readout"><span>ПРИЦЕЛ</span><strong id="aimState2">Ручной</strong></div></div><div class="pstatus ready" id="status2">Готов к перехвату</div></div>
       <div class="release-time" id="releaseTime2" hidden></div>
     </div>
     <div class="release-track" id="releaseBar2" aria-hidden="true"><i id="releaseFill2"></i></div>
     <div class="pkeys"><span><kbd>↑ ← ↓ →</kbd> ход</span><span><kbd>, .</kbd> поворот</span><span><kbd>R Shift</kbd> портал</span></div>
+    <div id="operationActions1" class="operation-actions" hidden><div class="operation-buttons"><button type="button" id="operationInteract1" aria-pressed="false"><kbd id="operationInteractKey1">2</kbd><span id="operationInteractLabel1">Начать работу</span></button><button type="button" class="hero-ability" id="ability2" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 5 7 7-7 7m9-14 7 7-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="hero-ability-copy"><b>Форсаж</b><span id="abilityState2">После запуска</span></span><kbd id="abilityKey2">R Ctrl</kbd><i class="hero-ability-progress" aria-hidden="true"></i></button></div><p id="operationCrewNote1"></p></div>
   </section>
-  <aside id="contextGuide" aria-live="polite"><div class="guide-kicker" id="guideKicker">ПЕРЕХВАТ / 01</div><div id="guideTitle">Займите позиции у реактора</div><div id="guideText"></div></aside>
+  <aside id="contextGuide" aria-live="polite"><div class="guide-kicker" id="guideKicker">ПЕРЕХВАТ / 01</div><div id="guideTitle">Займите позиции у сборщика</div><div id="guideText"></div></aside>
   <aside id="toast" role="status" aria-live="polite"><div class="notice-kicker" id="toastTitle">СИСТЕМА</div><div id="toastText"></div></aside>
   <section id="controlsHelp" hidden role="dialog" aria-modal="true" aria-label="Управление и правила">
-    <div class="help-heading"><div><span>УПРАВЛЕНИЕ</span><small>Игра приостановлена</small></div><button id="btnHintsClose" aria-label="Закрыть справку">×</button></div>
-    <div class="help-controls"><div><strong class="k1">01 / АТЛАС</strong><span><kbd>W A S D</kbd> движение</span><span><kbd>Q / E</kbd> ручной поворот</span><span><kbd>F</kbd> портал / выпуск</span></div><div><strong class="k2">02 / ВЕКТОР</strong><span><kbd>↑ ← ↓ →</kbd> движение</span><span><kbd>, / .</kbd> ручной поворот</span><span><kbd>R Shift</kbd> портал / выпуск</span></div></div>
-    <p><b>Без снаряда — удерживайте кнопку:</b> поле ловит встречный огонь и передаёт заряд напарнику. <b>С зарядом — нажмите эту же кнопку заново:</b> портал выпустит его. Если кнопка уже зажата, сначала отпустите её.</p>
-    <p><b>Движение задаёт направление.</b> Для точного поворота на месте удерживайте <kbd>Q / E</kbd> или <kbd>, / .</kbd>. Поворот одинаково работает с зарядом и без него, в том числе с открытым полем. Линия показывает путь выпуска; при почти точном наведении есть лёгкая доводка снаряда.</p>
-    <p>Над персонажем видно, у кого заряд и сколько осталось до <b>автовыпуска через 3 с</b>. При оглушении таймер останавливается.</p>
-    <p><b>Снаряды уничтожают друг друга при столкновении.</b> Выпускайте заряд навстречу угрозе для защиты. Ответный огонь опасен для команды и реактора — проверяйте линию перед выпуском.</p>
-    <p><b>В учебном секторе</b> поле не расходует заряд, ответный огонь не повреждает команду и реактор.</p>
-    <div class="help-footer"><kbd>Esc</kbd> продолжить <span>Геймпад: стики — ход / прицел · крестовина ← / → — поворот · RT — портал / выпуск</span></div>
+    <div class="help-heading"><h2>Управление</h2><button id="btnHintsClose" aria-label="Закрыть справку">×</button></div>
+    <div class="help-layout">
+      <div class="help-keyboard">
+        <div class="help-controls"><div><strong class="k1">Атлас</strong><span><kbd>W A S D</kbd> движение</span><span><kbd>Q / E</kbd> ручной поворот</span><span><kbd>F</kbd> портал / выпуск</span><span><kbd>1</kbd> пульт / посадка</span><span><kbd>G</kbd> аварийный щит</span><span><kbd>Space</kbd> фазовый тормоз</span></div><div><strong class="k2">Вектор</strong><span><kbd>↑ ← ↓ →</kbd> движение</span><span><kbd>, / .</kbd> ручной поворот</span><span><kbd>R Shift</kbd> портал / выпуск</span><span><kbd>2</kbd> пульт / посадка</span><span><kbd>Enter</kbd> аварийный щит</span><span><kbd>R Ctrl</kbd> форсаж</span></div></div>
+        <p class="help-gamepad"><b>Геймпад</b>Левый стик — ход, на гусеницах отклоняйте вбок для разворота. Правый стик или ← → на крестовине — прицел.<br><kbd>RT</kbd> портал &nbsp; <kbd>X</kbd> пульт, турель, посадка &nbsp; <kbd>B</kbd> щит &nbsp; <kbd>Y</kbd> способность</p>
+      </div>
+      <div class="help-book">
+        <details name="rules" open>
+          <summary>Как вернуть снаряд</summary>
+          <svg class="help-art" viewBox="0 0 310 64" aria-hidden="true">
+            <g stroke-linecap="round" fill="none">
+              <path d="M7 32h39" stroke="#fd8e70" stroke-width="3"/><path d="M16 26h13m-4 12h10" stroke="#fd8e70"/>
+              <circle cx="47" cy="32" r="6" fill="#ffecc7" stroke-width="3" stroke="#f96b55"/>
+              <path d="M76 8q-28 24 0 48" stroke="#fff1ba" stroke-width="5"/><path d="M70 10q-24 22 0 44" stroke="#ffaf2b" stroke-width="4"/>
+              <path d="M122 32h68" stroke-dasharray="3 5" stroke="#ebcc98" stroke-width="2"/>
+              <path d="m155 13-12 21h10l-2 15 13-22h-10z" fill="#ffb628" stroke="#fff3ba" stroke-linejoin="round" stroke-width="1.5"/>
+              <path d="M244 13q17 19 0 38" stroke="#71e7ee" stroke-width="4"/>
+              <path d="M257 32h40m-7-7 8 7-8 7" stroke="#96edf5" stroke-width="2.5"/><circle cx="278" cy="32" r="5" stroke="#73dfec" fill="#fff9cd" stroke-width="3"/>
+            </g>
+            <use href="#faceAtlas" transform="translate(72 6) scale(0.806)"/><use href="#faceVector" transform="translate(191 6) scale(0.806)"/>
+          </svg>
+          <p>Повернитесь к снаряду и <b>держите портал</b>. Заряд перейдёт к напарнику. Закройте поле, чтобы вернуть энергию. При перегреве отпустите кнопку и дождитесь перезарядки.</p>
+          <p>Получили заряд? Поверните прицел и <b>снова нажмите портал</b>. Автовыпуск через 3 с, с накопителем через 4,5 с. Оглушение останавливает отсчёт.</p>
+          <p>Снаряды гасят друг друга. После первого урока ответным огнём можно задеть своих и сборщик.</p>
+        </details>
+        <details name="rules">
+          <summary>Ремонт напарника</summary>
+          <svg class="help-art" viewBox="0 0 310 64" aria-hidden="true">
+            <ellipse cx="149" cy="42" rx="76" ry="17" stroke="#80dbdb" stroke-width="2" fill="#43a3b730" stroke-dasharray="8 3"/>
+            <use href="#faceAtlas" transform="translate(104 7) scale(0.726)"/>
+            <g transform="rotate(13 184 35)"><use href="#faceVector" transform="translate(164 11) scale(0.677)" opacity=".55"/>
+              <path stroke="#ffa28b" stroke-width="2.5" stroke-linecap="round" d="m176 35 6 6m-6 0 6-6m6 0 6 6m-6 0 6-6"/>
+            </g>
+            <path d="M43 32h43m-7-7 8 7-8 7M232 32h33m-7-7 8 7-8 7" fill="none" stroke="#f5cc8a" stroke-width="2.5"/>
+            <path d="M57 16v14m-7-7h14m205-6v10m-5-5h10M154 8v14m-7-7h14" fill="none" stroke="#bfed8b" stroke-width="4"/>
+          </svg>
+          <p>У каждого робота <b>50 прочности</b>. Если напарник отключился, останьтесь в круге рядом с ним на <b>2 секунды</b>. Он вернётся с 20 прочности и защитой на 2 секунды.</p>
+          <p>Пока вы одни, портал поглощает выстрелы. Если отключатся оба робота или погибнет сборщик, вылазка закончится.</p>
+        </details>
+        <details name="rules">
+          <summary>Щит и способности</summary>
+          <p><b>Общий щит</b> прикрывает сборщик 8 секунд. Дуга начинает вращение со стороны вашего прицела. Восстановление занимает 24 секунды. Таран и взрывы проходят сквозь щит.</p>
+          <p><b>Атлас</b> замедляет встречные снаряды. <b>Вектор</b> делает рывок по ходу движения или вперёд. Во время рывка поле закрыто, прицел и выпуск работают.</p>
+        </details>
+        <details name="rules">
+          <summary>Сбор деталей и выезд</summary>
+          <p>Включите пульт. Чтобы извлечь модуль, сбейте крепления <b>A и B</b> ответными выстрелами. После загрузки подтвердите посадку каждый на своей метке. Если отойти, готовность сбросится.</p>
+          <p><b>На карте</b> выберите дорогу, покупку или ремонт и подтвердите вдвоём. Клавиши <b>1</b> и <b>2</b>, в сети у каждого <b>1</b>. Свои модули каждый выбирает сам. Листайте варианты стрелками или левым стиком. Гараж открывается клавишей G или кнопкой Y. В гараже RB меняет доступное шасси.</p>
+          <p>На гусеницах поворачивайте шасси влево и вправо. Гравиподвес позволяет скользить боком, сохраняя прицел. Шасси можно сменить в мастерской.</p>
+          <p>Для зарядки турели подойдите с обычным зарядом к сборщику и нажмите клавишу пульта. Голубая ячейка на значке сборщика означает, что турель ждёт свободную линию огня.</p>
+          <p>Подтвердите готовность вдвоём. На общей клавиатуре нажмите <b>1</b> и <b>2</b>, по сети каждый нажимает <b>1</b>.</p>
+        </details>
+      </div>
+    </div>
   </section>
-  <div id="restartHold"><span><kbd>R</kbd> Перезапуск операции</span><div class="rh-ring" id="rhRing"></div></div>
+  <div id="restartHold"><span><kbd>R</kbd> Перезапуск экспедиции</span><div class="rh-ring" id="rhRing"></div></div>
 </div>
+<section id="journey" aria-label="Последняя смена" hidden></section>
+<section id="expeditionPanel" class="expedition-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="expeditionTitle">
+  <div id="expeditionRoute" class="expedition-panel navigator-shell" hidden>
+    <header class="expedition-heading">
+      <div class="map-heading">
+        <svg viewBox="0 0 64 58" aria-hidden="true" fill="none" stroke="#181323" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M5 12 23 5l19 8 17-6-4 39-17 6-20-8-16 7Z" fill="#ffb835"/>
+          <path d="m23 6-5 38 20 7 4-38Z" fill="#e08432"/><path d="M8 40q9-22 18-11t18-5" stroke-dasharray="3 5"/>
+          <path d="M39 18c0-14 21-14 21 0q0 7-11 17-10-10-10-17Z" fill="#86e4e6"/><circle cx="49.5" cy="17" r="3.8" fill="#20172a"/>
+        </svg>
+        <h2 id="expeditionTitle" tabindex="-1">Путь домой</h2>
+        <span class="expedition-progress" id="expeditionProgress" title="Пройдено стоянок">0 / 5</span>
+      </div>
+      <div class="navigator-manifest">
+        <div id="expeditionManifest" aria-label="Детали для корабля"></div>
+        <span class="navigator-stock" title="Запас лома"><svg viewBox="0 0 36 34" aria-hidden="true"><path fill="#d98735" stroke="#140e1b" stroke-width="2.5" d="M4 10 16 4l16 5 1 14-10 9-16-3-4-10Z"/><path fill="#ffca65" stroke="#21152a" stroke-width="2.5" d="M3 9 15 2l16 4 2 12-10 9-16-3Z"/><circle cx="18" cy="14" r="6" fill="#3c2734" stroke="#171120" stroke-width="2.5"/></svg><strong id="expeditionBalance">0 лома</strong></span>
+      </div>
+      <button type="button" class="navigator-back" id="expeditionBack">← В меню</button>
+      <button type="button" class="navigator-back" id="expeditionPause" hidden>Пауза <kbd>Esc</kbd></button>
+    </header>
+    <div class="navigator-main">
+      <div class="navigator-chart">
+        <div id="expeditionMap"></div>
+        <section id="expeditionEquipment" class="navigator-equipment" hidden aria-label="Оснащение экспедиции">
+          <div class="expedition-result" id="expeditionResult" role="status" aria-live="polite" hidden>
+            <span id="expeditionResultName"></span><strong id="expeditionReward"></strong>
+          </div>
+          <div id="expeditionLoadout" class="equipment-loadout" role="group" aria-label="Оснащение команды"></div>
+        </section>
+      </div>
+      <aside class="navigator-detail" id="expeditionDetail" aria-labelledby="expeditionDetailTitle">
+        <div class="navigator-tabs" id="expeditionTabs" role="group" aria-label="Подготовка" hidden>
+          <button type="button" id="expeditionMapTab" aria-pressed="true">Маршрут</button>
+          <button type="button" id="expeditionKitTab" aria-pressed="false">Оснащение</button>
+        </div>
+        <div class="navigator-sheet">
+          <div id="expeditionOffers" class="equipment-offers" hidden>
+            <div class="equipment-offer-heading"><strong id="expeditionOfferTitle">Найдено оснащение</strong><div id="expeditionOfferTabs" class="equipment-offer-tabs" role="group" aria-label="Чьё улучшение осмотреть"></div></div>
+            <div id="expeditionOfferCards" class="equipment-offer-cards" role="group" aria-label="Модули на выбор"></div>
+          </div>
+          <div class="navigator-detail-top"><span id="expeditionDetailKicker"></span><span id="expeditionDetailBadge"></span></div>
+          <h3 id="expeditionDetailTitle"></h3>
+          <div id="expeditionPlan" class="navigator-plan"></div>
+          <div id="expeditionDiagram" class="navigator-diagram"></div>
+          <span class="expedition-risk" id="expeditionDetailRisk"></span>
+          <p class="navigator-description" id="expeditionDetailDescription"></p>
+          <div class="navigator-reward"><span id="expeditionDetailRewardLabel">ДОБЫЧА</span><strong id="expeditionDetailReward"></strong></div>
+          <p class="navigator-detail-state" id="expeditionDetailState"></p>
+          <button type="button" class="btn navigator-select" id="expeditionSelect" disabled>Выбрать стоянку</button>
+          <button type="button" class="btn navigator-select equipment-install" id="expeditionInstall" hidden disabled>Установить модуль</button>
+        </div>
+      </aside>
+    </div>
+    <p class="expedition-choice-hint" id="expeditionChoiceHint" role="status" aria-live="polite">Первый выход — место крушения.</p>
+    <div class="navigator-decision" id="expeditionDecision" hidden>
+      <div class="expedition-service">
+        <div class="expedition-service-heading"><strong>Ремонт</strong><span id="expeditionRepairCost" title="За одну починку"></span></div>
+        <div class="expedition-repairs" role="group" aria-label="Прочность и ремонт">
+          <button type="button" class="expedition-repair" id="expeditionRepairCore"><span class="expedition-repair-title">Сборщик</span><span class="expedition-repair-detail"></span></button>
+          <button type="button" class="expedition-repair" id="expeditionRepairAtlas"><span class="expedition-repair-title">Атлас</span><span class="expedition-repair-detail"></span></button>
+          <button type="button" class="expedition-repair" id="expeditionRepairVector"><span class="expedition-repair-title">Вектор</span><span class="expedition-repair-detail"></span></button>
+        </div>
+      </div>
+      <footer class="expedition-departure">
+        <div class="expedition-crew" aria-label="Готовность команды" aria-live="polite">
+          <span id="expeditionCrew0" class="expedition-crew-member" style="--crew-color:var(--p1)"><i aria-hidden="true"></i>Атлас <b id="expeditionCrewState0">ожидает</b></span>
+          <span id="expeditionCrew1" class="expedition-crew-member" style="--crew-color:var(--p2)"><i aria-hidden="true"></i>Вектор <b id="expeditionCrewState1">ожидает</b></span>
+        </div>
+        <div class="expedition-ready-actions">
+          <button type="button" class="expedition-ready" id="expeditionReady0" aria-pressed="false" style="--crew-color:var(--p1)"><span class="expedition-ready-name">Атлас</span><span class="expedition-ready-action"><b class="expedition-ready-label">Готов к пути</b><kbd>1</kbd></span></button>
+          <button type="button" class="expedition-ready" id="expeditionReady1" aria-pressed="false" style="--crew-color:var(--p2)"><span class="expedition-ready-name">Вектор</span><span class="expedition-ready-action"><b class="expedition-ready-label">Готов к пути</b><kbd>2</kbd></span></button>
+        </div>
+      </footer>
+      <p class="expedition-ready-note" id="expeditionReadyNote">Оба робота подтверждают отправление.</p>
+    </div>
+    <footer class="navigator-intro-actions" id="expeditionIntroActions" hidden>
+      <div class="flight-brief"><div class="flight-crew" aria-hidden="true"><svg aria-hidden="true" class="portrait" viewBox="0 0 62 62">
+          <g id="faceAtlas" stroke="#151022" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M28 19l-5-12" fill="none"/><circle cx="22" cy="6" r="4.3" fill="#ffce55"/>
+            <path d="M8 41v-5a23 23 0 0 1 46 0v5c0 12-10 18-23 18S8 53 8 41Z" fill="#be672d"/>
+            <path d="M9 34a22 22 0 0 1 44-1l-6 10-33 1Z" fill="#ffb430" stroke="none"/>
+            <path d="M16 26q4-8 12-8" stroke="#fff2af" stroke-width="3.5" fill="none"/>
+            <rect x="3" y="32" width="9" height="14" rx="4" fill="#a5897b"/><rect x="50" y="32" width="9" height="14" rx="4" fill="#a5897b"/>
+            <rect x="13" y="30" width="37" height="21" rx="10" fill="#231c2f"/>
+            <g class="lens" stroke="none" fill="#fff7d9"><ellipse cx="23" cy="40" rx="4.8" ry="6.3"/><ellipse cx="39" cy="40" rx="4.8" ry="6.3"/><path d="M24 39v3m14-3v3" stroke="#21182c"/></g>
+          </g>
+        </svg><svg aria-hidden="true" class="portrait" viewBox="0 0 62 62">
+          <g id="faceVector" stroke="#151022" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M43 18l4-11" fill="none"/><circle cx="47" cy="6" r="4.3" fill="#87edf0"/>
+            <rect x="4" y="15" width="54" height="43" rx="10" fill="#247990"/>
+            <rect x="6" y="17" width="50" height="34" rx="8" fill="#41cdd6" stroke="none"/>
+            <path d="M13 25q0-4 5-4h10" stroke="#c0ffff" stroke-width="3.5" fill="none"/>
+            <rect x="10" y="29" width="42" height="22" rx="6" fill="#231c2f"/><path stroke="#236682" d="M38 23h8"/>
+            <g class="lens" stroke="none" fill="#fff7d9"><ellipse cx="23" cy="40" rx="4.8" ry="6.3"/><ellipse cx="39" cy="40" rx="4.8" ry="6.3"/><path d="M24 39v3m14-3v3" stroke="#21182c"/></g>
+          </g>
+        </svg></div>
+        <div><strong>Верните корабль в строй</strong><p>Найдите силовой модуль и навигационный блок.</p></div>
+      </div>
+      <button type="button" class="btn primary" id="expeditionStart"><span id="expeditionStartText">В путь</span> <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M5 19 19 5M6 5h13v13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </footer>
+    <div id="expeditionTravel" class="navigator-travel" hidden>
+      <div><p class="expedition-kicker">СБОРЩИК В ПУТИ</p><h3 id="expeditionTravelTitle" role="status" aria-live="polite">Следующая стоянка</h3><p id="expeditionTravelDescription">Груз закреплён. Двигаемся дальше.</p></div>
+      <div class="expedition-travel-time"><span>До стоянки</span><strong id="expeditionTravelTime" aria-live="off">2 с</strong></div>
+    </div>
+  </div>
+</section>
 <div id="banner"><div class="b-inner"><div class="b-kicker" id="bannerKicker"></div><div class="b-title" id="bannerTitle"></div><div class="b-sub" id="bannerSub"></div></div></div>
 <div id="fps"></div>
 <div id="portraitHint">Поверните экран горизонтально — игра рассчитана на клавиатуру и широкий экран</div>
 
 <!-- ================= MENU ================= -->
 <div class="overlay show" id="menu">
-  <div class="menu-shell">
-    <main class="menu-content">
-      <div class="menu-eyebrow"><span class="menu-mark">07</span><span>СЕКТОР-7 / КООПЕРАТИВ НА ДВОИХ</span></div>
-      <div class="menu-rule"></div>
-      <h1 class="brand">RETURN<br><span>TO SENDER</span></h1>
-      <div class="menu-subtitle">ПРОТОКОЛ ВОССТАНОВЛЕНИЯ КОНТРОЛЯ</div>
-      <p class="menu-story">Сектор 07 вышел из-под контроля. Защитите энергетический узел вдвоём: <b>один ловит выстрел, второй направляет и выпускает его.</b></p>
-      <div class="menu-actions"><button class="btn primary" id="btnStart">На одном компьютере <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M5 19 19 5M6 5h13v13" stroke="currentColor" stroke-width="1.7"/></svg></button><button class="btn ghost primary" id="btnOnline">Играть по сети <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M5 19 19 5M6 5h13v13" stroke="currentColor" stroke-width="1.7"/></svg></button></div>
-      <details class="menu-instructions">
-        <summary>Управление и правила</summary>
-        <div class="menu-loop">
-          <div class="loop-step"><div class="n">01</div><div><strong>Перехват</strong><p>Удерживайте кнопку портала навстречу снаряду.</p></div></div>
-          <div class="loop-step"><div class="n">02</div><div><strong>Передача</strong><p>Снаряд мгновенно перемещается к напарнику.</p></div></div>
-          <div class="loop-step"><div class="n">03</div><div><strong>Ответный огонь</strong><p>Напарник вручную направляет линию и заново нажимает свою кнопку портала. Через 3 с заряд вылетит сам.</p></div></div>
-        </div>
-        <div class="menu-controls">
-          <div class="menu-control"><div class="name">01 / Атлас</div><div class="ctrl-row"><kbd>W A S D</kbd> движение</div><div class="ctrl-row"><kbd>F</kbd> портал / выпуск</div><div class="ctrl-row"><kbd>Q / E</kbd> ручной поворот</div></div>
-          <div class="menu-control"><div class="name">02 / Вектор</div><div class="ctrl-row"><kbd>↑ ← ↓ →</kbd> движение</div><div class="ctrl-row"><kbd>R Shift</kbd> портал / выпуск</div><div class="ctrl-row"><kbd>, / .</kbd> ручной поворот</div></div>
-        </div>
-        <p class="menu-mechanics">Первый учебный стрелок стоит на месте: попробуйте обе роли. Затем придёт подвижное подкрепление. Второй стрелок появится через 10 секунд после первого или раньше, если первого уничтожить. Движение задаёт направление; отдельные клавиши позволяют точно повернуться на месте. Управление одинаково с зарядом и без него. Встречные снаряды уничтожают друг друга. За пределами учебного сектора ответный огонь опасен для напарника и реактора; закрывайте поле между перехватами, чтобы избежать перегрева. Геймпад: левый стик — движение, правый — прицел, RT — портал / выпуск.</p>
-      </details>
-      <div class="menu-secondary"><button class="text-btn" id="btnArt">Обзор арен</button><button class="text-btn" id="btnTests">Диагностика</button></div>
-      <div class="menu-foot">Вдвоём за одним компьютером или по сети<br>Версия 1.9 / Архитектура, снаряды и повороты</div>
-    </main>
-    <div class="menu-scene-caption"><div class="scene-n">SECTOR 07</div><div class="scene-t">INTERCEPT PROTOCOL / ATLAS + VECTOR</div><div class="scene-line"></div></div>
-  </div>
+  <main class="landing">
+    <h1 class="sender-logo" aria-label="Return to Sender">
+      <svg viewBox="0 0 572 252" aria-hidden="true" focusable="false" fill-rule="evenodd" stroke-linejoin="round">
+        <defs>
+          <linearGradient id="sender-paper" x2="0" y2="1">
+            <stop stop-color="#fffdf3"/><stop offset=".76" stop-color="#fff0cf"/>
+            <stop offset=".765" stop-color="#f8dcae"/><stop offset="1" stop-color="#f4cb99"/>
+          </linearGradient>
+          <linearGradient id="sender-gold" x2="0" y2="1">
+            <stop stop-color="#ffdc66"/><stop offset=".68" stop-color="#ffb628"/>
+            <stop offset=".685" stop-color="#ff9b27"/><stop offset="1" stop-color="#f68228"/>
+          </linearGradient>
+          <path id="sender-R" d="M0 0 49 1 59 12 59 40 48 50 62 80 37 80 26 54 22 54 22 80 0 80ZM22 18V36H34L37 33V21L34 18Z"/>
+          <path id="sender-E" d="M0 1 54 0 53 20H22V31H49L47 48H22V60H54L53 79 0 80Z"/>
+          <path id="sender-N" d="M0 80V0H21L41 40 39 1 60 0 60 79 40 80 19 40 21 80Z"/>
+          <g id="sender-return">
+            <use href="#sender-R"/><use href="#sender-E" x="66"/>
+            <path d="M124 0 184 1 183 22 166 22 166 80 142 80 142 22 124 22Z"/>
+            <path d="M189 1 212 0V57L215 60H222L225 57V1H248V68L236 80H200L189 69Z"/>
+            <use href="#sender-R" x="255"/><use href="#sender-N" x="322"/>
+          </g>
+          <g id="sender-destination">
+            <path d="M58 0 57 20 24 20 22 22 22 28 49 35 58 45 58 68 47 80 0 80 1 60 34 60 36 58 36 52 9 44 0 34 0 12 10 1Z"/>
+            <use href="#sender-E" x="65"/><use href="#sender-N" x="125"/>
+            <path d="M193 0H239L252 13 252 67 240 80 193 80ZM216 20V60H226L229 57V23L226 20Z"/>
+            <use href="#sender-E" x="259"/><use href="#sender-R" x="319"/>
+          </g>
+          <g id="sender-words">
+            <use href="#sender-return" transform="translate(66 0) scale(1.11 1.08)"/>
+            <use href="#sender-destination" transform="translate(84 94) scale(1.12 1.07)"/>
+          </g>
+        </defs>
+        <g transform="translate(32 58) rotate(-5) skewX(-11)">
+          <g stroke="#160e1c" stroke-width="5">
+            <path fill="#ffb437" d="M-10 42 79 31 71 50 20 49Z"/>
+            <path fill="#fae8c6" d="M4 64 77 57 70 73 32 72Z"/>
+            <path fill="#44d7e4" d="M-13 85 81 80 71 92 20 92Z"/>
+            <path class="sender-spark" fill="#ffcc5a" d="M500 34 518 -4 531 6ZM507 46 542 22 546 38ZM508 58 538 57 535 67Z"/>
+          </g>
+          <use href="#sender-words" x="-4" y="10" fill="#271728" stroke="#120d1a" stroke-width="13"/>
+          <use href="#sender-words" x="-1" y="5" fill="#ad5538" stroke="#160e1c" stroke-width="9"/>
+          <g stroke="#180f1e" stroke-width="8" paint-order="stroke fill">
+            <use href="#sender-return" fill="url(#sender-paper)" transform="translate(66 0) scale(1.11 1.08)"/>
+            <use href="#sender-destination" fill="url(#sender-gold)" transform="translate(84 94) scale(1.12 1.07)"/>
+          </g>
+          <g fill="#160e1c">
+            <path d="M63 27 79 30 63 33ZM181 2 186 9 190 -3ZM304 86 311 79 309 89ZM491 21 480 25 493 26ZM151 179 158 171 157 181ZM417 93 421 104 424 91ZM511 121 499 123 512 125Z"/>
+            <path d="M4 113 77 109 76 172 0 175Z" stroke="#160e1c" stroke-width="8"/>
+          </g>
+          <path fill="#52dce7" stroke="#170e1d" stroke-width="6" d="M4 109 77 106 75 164 5 168Z"/>
+          <path fill="#1e1527" d="M10 120 37 119 37 129 29 129 29 156 18 156 18 130 10 130ZM46 118 63 118 69 124 69 149 64 155 46 155 40 150 40 124ZM51 128V146H58V128Z"/>
+          <path fill="#fff9cd" d="M97 97H146L140 101H94ZM161 98H210L194 101H161ZM378 98H431L410 101H378ZM445 98H495L490 101H445Z"/>
+        </g>
+      </svg>
+    </h1>
+    <div class="landing-actions">
+      <button class="sender-button" id="btnStart">
+        <svg aria-hidden="true" viewBox="0 0 28 24"><rect x="1.5" y="4" width="25" height="16" rx="3"/><path d="M6 8h1m4 0h1m4 0h1m4 0h1M6 12h1m4 0h1m4 0h1m4 0h1M10 16h8"/></svg>
+        На одном компьютере
+      </button>
+      <button class="sender-button sender-secondary" id="btnOnline">
+        <svg aria-hidden="true" viewBox="0 0 28 24"><circle cx="14" cy="12" r="10"/><ellipse cx="14" cy="12" rx="4.3" ry="10"/><path d="M4 12h20M6 6.5Q14 9 22 6.5M6 17.5Q14 15 22 17.5"/></svg>
+        Играть по сети
+      </button>
+    </div>
+    <details class="landing-help">
+      <summary>Управление и правила</summary>
+      <p>Один держит портал навстречу снаряду. Второй получает заряд, наводится и нажимает свою кнопку портала заново. Через 3 секунды снаряд вылетит сам.</p>
+      <table>
+        <thead><tr><th scope="col">Действие</th><th scope="col">Атлас</th><th scope="col">Вектор</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Ход</th><td><kbd>W A S D</kbd></td><td><kbd>↑ ← ↓ →</kbd></td></tr>
+          <tr><th scope="row">Поворот</th><td><kbd>Q / E</kbd></td><td><kbd>, / .</kbd></td></tr>
+          <tr><th scope="row">Портал</th><td><kbd>F</kbd></td><td><kbd>R Shift</kbd></td></tr>
+          <tr><th scope="row">Способность</th><td><kbd>Space</kbd> тормоз</td><td><kbd>R Ctrl</kbd> рывок</td></tr>
+          <tr><th scope="row">Пульт и посадка</th><td><kbd>1</kbd></td><td><kbd>2</kbd></td></tr>
+          <tr><th scope="row">Общий щит</th><td><kbd>G</kbd></td><td><kbd>Enter</kbd></td></tr>
+        </tbody>
+      </table>
+      <p>По сети оба используют клавиши Атласа.</p>
+      <p>Если напарник отключился, останьтесь рядом на 2 секунды. Вылазка закончится, если отключатся оба или погибнет сборщик. После первого урока берегитесь ответного огня.</p>
+    </details>
+    <div class="landing-tools">
+      <button id="btnArt">Обзор арен</button>
+      <button id="btnTests">Диагностика</button>
+    </div>
+  </main>
 </div>
 <div class="overlay" id="onlineLobby" role="dialog" aria-modal="true" aria-labelledby="onlineTitle" aria-hidden="true">
   <div class="panel online-panel">
     <div class="rail-top"></div>
     <div class="panel-inner">
-      <div class="brand-kicker" id="onlineRole">Два игрока · одна операция</div>
-      <h2 id="onlineTitle">Игра по сети</h2>
-      <p class="online-status" id="onlineStatus" role="status" aria-live="polite">Создайте комнату или откройте приглашение напарника.</p>
-      <p class="online-note" id="onlineServerNote" hidden>Для игры по сети откройте игру через сервер. Автономный файл работает на одном компьютере.</p>
+      <svg class="online-pair" aria-hidden="true" viewBox="0 0 170 64">
+        <use href="#faceAtlas" width="62" height="62" transform="rotate(-6 31 32)"/>
+        <path d="M66 31h38M73 23l24 16m-24 0 24-16" fill="none" stroke="#f8d59b" stroke-width="2.5" stroke-dasharray="3 4"/>
+        <path d="m88 12-13 22h9l-3 15 15-23h-9z" fill="#ffb02f" stroke="#161120" stroke-width="2"/>
+        <use href="#faceVector" x="108" width="62" height="62" transform="rotate(6 139 32)"/>
+      </svg>
+      <div class="brand-kicker" id="onlineRole"></div>
+      <h2 id="onlineTitle" tabindex="-1">Игра по сети</h2>
+      <p class="online-status" id="onlineStatus" role="status" aria-live="polite"></p>
+      <p class="online-note" id="onlineServerNote" hidden>Для игры по сети откройте адрес сервера. Здесь можно сыграть вдвоём за одной клавиатурой.</p>
       <div id="onlineEntry">
-        <p class="online-note">Создатель комнаты играет за Атласа, напарник — за Вектора.</p>
-        <label class="online-check" id="onlineLocalTestOption" hidden><input type="checkbox" id="onlineLocalTest"><span><strong>Проверка двух окон на этом ПК</strong><small>Можно переключать окна без общей паузы.</small></span></label>
-        <button class="btn" id="onlineCreate">Создать комнату</button>
-        <div class="online-divider"><span>или подключиться</span></div>
-        <label class="online-input-label" for="onlineRoomInput">Ссылка приглашения или код комнаты</label>
-        <div class="online-input-row"><input id="onlineRoomInput" type="text" spellcheck="false" autocomplete="off" placeholder="Вставьте приглашение напарника" maxlength="512"><button class="btn ghost" id="onlineJoin">Войти</button></div>
+        <button class="btn" id="onlineCreate">Создать комнату <span>за Атласа</span></button>
+        <div class="online-divider"><span>или</span></div>
+        <label class="online-input-label" for="onlineRoomInput">Присоединиться за Вектора</label>
+        <div class="online-input-row"><input id="onlineRoomInput" type="text" spellcheck="false" autocomplete="off" placeholder="Ссылка или код комнаты" maxlength="512"><button class="btn ghost" id="onlineJoin">Войти</button></div>
+        <label class="online-check" id="onlineLocalTestOption" hidden><input type="checkbox" id="onlineLocalTest"><span><strong>Два окна на этом ПК</strong><small>При переключении окон бой продолжается.</small></span></label>
       </div>
       <div id="onlineInRoom" hidden>
+        <section id="onlineMapIntro" class="online-map-intro" hidden aria-label="Карта предстоящей экспедиции">
+          <div class="navigator-main">
+            <div class="navigator-chart">
+              <div id="onlineExpeditionMap"></div>
+                  </div>
+            <aside class="navigator-detail" aria-labelledby="onlineMapDetailTitle">
+              <div class="navigator-detail-top"><span id="onlineMapDetailKicker"></span><span id="onlineMapDetailBadge"></span></div>
+              <h3 id="onlineMapDetailTitle"></h3><div id="onlineMapPlan" class="navigator-plan"></div><span class="expedition-risk" id="onlineMapDetailRisk"></span>
+              <p class="navigator-description" id="onlineMapDetailDescription"></p>
+              <div class="navigator-reward"><span>ДОБЫЧА</span><strong id="onlineMapDetailReward"></strong></div>
+              <p class="navigator-detail-state" id="onlineMapDetailState"></p>
+            </aside>
+          </div>
+        </section>
         <p class="online-test-mode" id="onlineTestMode" hidden><strong>Проверка двух окон</strong><span>При переключении окна кнопки отпускаются, бой продолжается.</span></p>
         <div id="onlinePlayers" class="online-players">
           <div class="online-player" id="onlinePlayer0"><i aria-hidden="true"></i><div><strong>Атлас</strong><span>Ждём игрока</span></div></div>
@@ -144,11 +419,13 @@
           <label class="online-input-label" for="onlineInvite">Пригласить напарника</label>
           <div class="online-input-row"><input id="onlineInvite" type="text" readonly aria-label="Ссылка приглашения"><button class="btn ghost" id="onlineCopy">Копировать</button></div>
           <button class="btn ghost" id="onlineOpenSecond" hidden>Открыть второе окно</button>
-          <p class="online-note" id="onlineAddressHint" hidden>Эта ссылка открывается только на этом компьютере. Для напарника используйте сетевой адрес сервера.</p>
+          <p class="online-note" id="onlineAddressHint" hidden>Ссылка работает только на этом ПК. Для другого нужен сетевой адрес сервера.</p>
         </div>
-        <p class="online-note" id="onlineRoomHint">Оба игрока нажимают «Я готов». Затем операция начинается.</p>
-        <p class="online-controls"><kbd>W A S D</kbd> движение · <kbd>Q / E</kbd> поворот · <kbd>F</kbd> портал / выпуск</p>
-        <button class="btn" id="onlineReady" disabled>Я готов</button>
+        <div class="online-launch">
+          <p class="online-note" id="onlineRoomHint">Подтвердите готовность вдвоём — начнём у места крушения.</p>
+          <button class="btn" id="onlineReady" disabled>Я готов</button>
+        </div>
+        <p class="online-controls"><kbd>W A S D</kbd> движение · <kbd>Q / E</kbd> поворот · <kbd>F</kbd> портал / выпуск · <kbd>1</kbd> взаимодействие · <kbd>G</kbd> общий щит · <kbd>Space</kbd> способность</p>
       </div>
       <p class="online-error" id="onlineError" role="alert" hidden></p>
       <div class="online-footer"><button class="btn ghost" id="onlineRetry" hidden>Подключиться снова</button><button class="text-btn" id="onlineLeave">В меню</button></div>
@@ -156,51 +433,87 @@
     <div class="rail-bot"></div>
   </div>
 </div>
-<div id="artBar"><button class="btn ghost" id="artPrev" aria-label="Предыдущий сектор">‹</button><span id="artTitle">СЕКТОР 1</span><button class="btn ghost" id="artNext" aria-label="Следующий сектор">›</button><button class="btn ghost" id="artFx" aria-pressed="false">ЭФФЕКТЫ: ВЫКЛ</button><button class="btn ghost" id="artMotion" aria-pressed="false">ДВИЖЕНИЕ: ВЫКЛ</button><button class="btn ghost" id="artExit">В меню</button></div>
-<div id="artHint">Арт-просмотр · реальная сцена и модели · без симуляции · ← / → сектор · H движение · F эффекты · Esc выход</div>
+<div id="artBar"><button class="btn ghost" id="artPrev" aria-label="Предыдущая арена">‹</button><span id="artTitle">АРЕНА 1</span><button class="btn ghost" id="artNext" aria-label="Следующая арена">›</button><button class="btn ghost" id="artCrew" aria-pressed="false" aria-keyshortcuts="C">Экипаж</button><button class="btn ghost" id="artCollector" aria-pressed="false" aria-keyshortcuts="V">Сборщик</button><button class="btn ghost" id="artFx" aria-pressed="false">ЭФФЕКТЫ: ВЫКЛ</button><button class="btn ghost" id="artMotion" aria-pressed="false">ДВИЖЕНИЕ: ВЫКЛ</button><button class="btn ghost" id="artExit">В меню</button></div>
+<div id="artHint">← / → арена · C экипаж · V сборщик · H движение · F эффекты · Esc выход</div>
 
 <!-- ================= PAUSE ================= -->
 <div class="overlay" id="pause">
-  <div class="panel center-panel">
-    <div class="rail-top"></div>
-    <div class="panel-inner">
-      <h2 id="pauseTitle" style="color:var(--cyan)">Пауза</h2>
-      <div class="sub pause-sub" id="pauseSub">Симуляция приостановлена.</div>
-      <div class="btn-row">
-        <button class="btn" id="btnResume">Продолжить</button>
-        <button class="btn ghost" id="btnPauseSound">ЗВУК: ВКЛ</button>
-        <button class="btn ghost" id="btnPauseRestart">Перезапустить</button>
-        <button class="btn ghost" id="btnPauseMenu">В меню</button>
-      </div>
-      <div class="pause-keys">
-        <kbd>W A S D</kbd> + <kbd>F</kbd> — Атлас &nbsp;·&nbsp; <kbd>← ↑ ↓ →</kbd> + <kbd>R-Shift</kbd> — Вектор<br>
-        <kbd>Q / E</kbd> и <kbd>, / .</kbd> — удерживать для ручного поворота<br>
-        Движение задаёт направление; поворот одинаково работает с зарядом и без него<br>
-        Без заряда — удерживать портал; с зарядом — нажать заново для выпуска<br>
-        <kbd>Esc</kbd>/<kbd>P</kbd> — пауза · <kbd>M</kbd> — звук · удержать <kbd>R</kbd> — быстрый перезапуск
-      </div>
+  <section class="sender-sheet" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" aria-describedby="pauseSub">
+    <h2 id="pauseTitle">Пауза</h2>
+    <p class="pause-sub" id="pauseSub">Нажмите Esc, чтобы продолжить.</p>
+    <button class="sender-button" id="btnResume">Продолжить</button>
+    <div class="sender-tools">
+      <button id="btnPauseSound">Звук включён</button>
+      <button id="btnPauseRestart">Начать заново</button>
+      <button id="btnPauseMenu">В меню</button>
     </div>
-    <div class="rail-bot"></div>
-  </div>
+    <details class="sender-hints">
+      <summary>Управление</summary>
+      <div class="pause-keys">
+        <p><b>Атлас</b> <kbd>W A S D</kbd> ход · <kbd>Q / E</kbd> поворот · <kbd>F</kbd> портал · <kbd>Space</kbd> тормоз</p>
+        <p><b>Вектор</b> <kbd>← ↑ ↓ →</kbd> ход · <kbd>, / .</kbd> поворот · <kbd>R Shift</kbd> портал · <kbd>R Ctrl</kbd> рывок</p>
+        <p>Пульт и посадка <kbd>1</kbd> / <kbd>2</kbd> · Общий щит <kbd>G</kbd> / <kbd>Enter</kbd></p>
+        <p>Удерживайте портал для перехвата. Нажмите заново для выпуска. Для ремонта останьтесь рядом с напарником на 2 секунды.</p>
+        <p><kbd>Esc</kbd> пауза · <kbd>M</kbd> звук · удерживайте <kbd>R</kbd> для перезапуска</p>
+      </div>
+    </details>
+  </section>
 </div>
 
 <!-- ================= END ================= -->
 <div class="overlay" id="end">
-  <div class="panel center-panel">
-    <div class="rail-top"></div>
-    <div class="panel-inner">
-      <div class="brand-kicker" id="endKicker">ОТЧЁТ ОБ ОПЕРАЦИИ</div>
-      <h2 id="endTitle">Контроль восстановлен</h2>
-      <div class="sub" id="endSub"></div>
-      <div class="rank-badge" id="endRank">A</div>
-      <div class="stat-grid" id="endStats"></div>
-      <div class="btn-row">
-        <button class="btn" id="btnAgain">Повторить операцию</button>
-        <button class="btn ghost" id="btnEndMenu">В меню</button>
-      </div>
+  <section class="sender-sheet" role="dialog" aria-modal="true" aria-labelledby="endTitle" aria-describedby="endSub">
+    <div class="sender-outcome">
+      <svg class="sender-crew" aria-hidden="true" viewBox="0 0 165 78" stroke="#180f20" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+        <g transform="rotate(-8 49 43)">
+          <path d="M37 33 32 9" fill="none"/><circle cx="32" cy="8" r="5" fill="#ffca55"/>
+          <path fill="#d77d2a" d="M12 46Q13 18 42 17Q72 16 75 45L70 63Q44 82 18 64Z"/>
+          <path fill="#ffb434" d="M13 44Q14 18 42 17Q70 16 74 42L53 56 24 54Z"/>
+          <path stroke="#ffe2a4" stroke-width="3" fill="none" d="M25 31Q30 24 43 23"/>
+          <path fill="#705572" d="M9 46H17V61H10L7 56ZM70 45H76L79 56 77 61H70Z"/>
+          <rect x="20" y="38" width="48" height="28" rx="14" fill="#271c31"/>
+          <path class="crew-awake" d="M35 48v8M53 48v8" stroke="#ffdf92" stroke-width="6"/>
+          <path class="crew-offline" d="m31 48 8 8m-8 0 8-8m10 0 8 8m-8 0 8-8" stroke="#ff8369" stroke-width="3"/>
+        </g>
+        <g transform="rotate(8 118 44)">
+          <path fill="none" d="m128 37 5-27"/><circle cx="133" cy="9" r="5" fill="#78edec"/>
+          <path fill="#2898bc" d="M88 30 96 20 145 22 152 33 149 64 142 70 95 69 88 61Z"/>
+          <path fill="#40d5e7" d="M89 30 96 20 145 22 150 31 142 53 89 53Z"/>
+          <path stroke="#9dffff" stroke-width="3" d="M100 26h26"/>
+          <path fill="#685071" d="M85 40H93V58H85ZM145 41h9v18h-9Z"/>
+          <rect x="95" y="36" width="48" height="29" rx="9" fill="#271c31"/>
+          <path class="crew-awake" d="M109 46v8M127 46v8" stroke="#a8f7ff" stroke-width="6"/>
+          <path class="crew-offline" d="m105 46 8 8m-8 0 8-8m10 0 8 8m-8 0 8-8" stroke="#ff8369" stroke-width="3"/>
+        </g>
+      </svg>
+      <span id="endRank" hidden></span>
     </div>
-    <div class="rail-bot"></div>
-  </div>
+    <p id="endKicker"></p>
+    <h2 id="endTitle"></h2>
+    <p id="endSub"></p>
+    <div id="endStats">
+      <dl>
+        <div><dt>Стоянки</dt><dd id="endStops"></dd></div>
+        <div><dt>Время боя</dt><dd id="endDuration"></dd></div>
+        <div><dt>Перехваты</dt><dd id="endCatches"></dd></div>
+        <div><dt>Ремонты</dt><dd id="endRepairs"></dd></div>
+      </dl>
+      <details id="endMore">
+        <summary>Подробнее</summary>
+        <dl>
+          <div><dt>Выпущено снарядов</dt><dd id="endRedirects"></dd></div>
+          <div><dt>Устранено целей</dt><dd id="endKills"></dd></div>
+          <div><dt>Детали корабля</dt><dd id="endParts"></dd></div>
+          <div><dt>Прочность сборщика</dt><dd id="endCore"></dd></div>
+          <div><dt>Лом в запасе</dt><dd id="endScrap"></dd></div>
+        </dl>
+      </details>
+    </div>
+    <div class="sender-finish">
+      <button class="sender-button" id="btnAgain">Новая экспедиция</button>
+      <button class="sender-button sender-secondary" id="btnEndMenu">В меню</button>
+    </div>
+  </section>
 </div>
 
 <!-- ================= SELFTEST ================= -->

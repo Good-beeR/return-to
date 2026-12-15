@@ -1,3 +1,4 @@
+import { NETWORK_PROTOCOL, GAMEPLAY_REVISION } from '../src/network-protocol.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { WebSocket } from '../vendor/ws/wrapper.mjs';
@@ -11,11 +12,12 @@ const test=(name,fn)=>cases.push({name,fn});
 
 class Client{
   constructor(url,options={}){
-    this.ws=new WebSocket(url,options);this.messages=[];this.waiters=[];this.controlEpoch=0;
+    this.ws=new WebSocket(url,options);this.messages=[];this.waiters=[];this.controlEpoch=0;this.stageRevision=0;
     this.ws.on('error',()=>{});
     this.ws.on('message',data=>{
       const message=JSON.parse(data.toString());
       if(Number.isSafeInteger(message.controlEpoch))this.controlEpoch=message.controlEpoch;
+      if(message.type==='state')this.stageRevision=message.state.operation?.revision??0;
       this.messages.push(message);
       for(const waiter of [...this.waiters])if(waiter.predicate(message)){
         this.waiters.splice(this.waiters.indexOf(waiter),1);clearTimeout(waiter.timer);waiter.resolve(message);
@@ -23,7 +25,7 @@ class Client{
     });
   }
   async open(){await once(this.ws,'open');return this;}
-  send(message){this.ws.send(JSON.stringify(message.type==='input'?{controlEpoch:this.controlEpoch,...message}:message));}
+  send(message){this.ws.send(JSON.stringify(message.type==='input'?{controlEpoch:this.controlEpoch,stageRevision:this.stageRevision,...message}:message));}
   wait(predicate){
     return new Promise((resolve,reject)=>{
       const waiter={predicate,resolve,timer:null};
@@ -42,7 +44,7 @@ class Client{
 
 async function fixture(fn,options={}){
   let clock=1000;
-  const server=createServer({autoTick:false,now:()=>clock,...options});
+  const server=createServer({autoTick:false,now:()=>clock,operations:false,...options});
   const address=await server.listen(0,'127.0.0.1');
   const http=`http://127.0.0.1:${address.port}`,url=`ws://127.0.0.1:${address.port}/ws`;
   const clients=[];
@@ -64,12 +66,12 @@ async function fixture(fn,options={}){
   };
   const create=async(localTest=false)=>{
     const host=await client();
-    const welcome=await host.request({type:'create',protocol:2,localTest},m=>m.type==='welcome');
+    const welcome=await host.request({type:'create',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,localTest},m=>m.type==='welcome');
     return {host,welcome,room:server.rooms.get(welcome.room)};
   };
   const pair=async(start=true,localTest=false)=>{
     const a=await create(localTest),guest=await client();
-    const guestWelcome=await guest.request({type:'join',protocol:2,room:a.welcome.room},m=>m.type==='welcome');
+    const guestWelcome=await guest.request({type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:a.welcome.room},m=>m.type==='welcome');
     if(start){
       await a.host.request({type:'ready'},m=>m.type==='room'&&m.players[0].ready);
       await guest.request({type:'ready'},m=>m.type==='room'&&m.phase==='playing');
@@ -82,7 +84,7 @@ async function fixture(fn,options={}){
 }
 
 test('Snapshots are JSON-safe, preserve methods and Sets, and interpolate from the previous network pose',()=>{
-  const source=new Simulation(4,{tutorial:true}),target=new Simulation(5);
+  const source=new Simulation(4,{tutorial:true,operations:false}),target=new Simulation(5,{operations:false});
   const orb=source.addProjectile({kind:'orb',faction:'friendly',x:1,z:2,vx:0,vz:3,baseDamage:25});
   orb.hitIds.add(13);source.secret='must not cross';source.heroes[0].x=7;source.heroes[0].dx=1;
   const oldX=target.heroes[0].x,oldDx=target.heroes[0].dx,snapshot=captureState(source),rng=target.rng;
@@ -95,16 +97,78 @@ test('Snapshots are JSON-safe, preserve methods and Sets, and interpolate from t
   source.heroes[0].x=8;assert.equal(snapshot.heroes[0].x,7);
   applyState(target,captureState(source),{interpolate:false});assert.equal(target.heroes[0].px,8);
 });
+test('Moving collector pose blends from its displayed position and operation state is authoritative',()=>{
+  const source=new Simulation(4,{operations:false}),target=new Simulation(5,{operations:false});
+  Object.assign(target.core,{x:4,z:2,px:0,pz:2,dx:1,dz:0,pdx:1,pdz:0});
+  Object.assign(source.core,{x:8,z:2,px:7,pz:2,dx:1,dz:0,pdx:1,pdz:0});
+  source.operationsEnabled=true;source.levelId='crash_site';
+  target.operation={phase:'arriving',revision:1,rideMix:.8,pRideMix:.4,vehicleDistance:4,pVehicleDistance:0};
+  source.operation={phase:'arriving',revision:1,elapsed:.4,progress:0,boarded:[false,false],
+    rideMix:.2,pRideMix:.3,vehicleDistance:8,pVehicleDistance:7,shield:{t:0,cooldown:0,dx:0,dz:-1,pdx:0,pdz:-1}};
+  const state=captureState(source);applyState(target,state,{fromAlpha:.25});
+  assert.equal(target.core.px,1);assert.equal(target.core.x,8);
+  assert.equal(target.operationsEnabled,true);assert.equal(target.levelId,'crash_site');
+  assert.deepEqual(target.operation,{...source.operation,pRideMix:.5,pVehicleDistance:1});
+  assert.notEqual(target.operation,source.operation);
+  assert.equal(state.operation.pRideMix,.3);assert.equal(state.operation.pVehicleDistance,7,'display history must not mutate the source snapshot');
+  state.roomVersion++;state.core.x=-7;
+  applyState(target,state,{fromAlpha:.5});
+  assert.equal(target.core.px,-7,'a new scene cannot blend a collector from the prior route stop');
+  assert.deepEqual(target.operation,{...source.operation,pRideMix:.2,pVehicleDistance:8},'a new scene starts height and wheels at their authoritative endpoints');
+  const legacy=captureState(new Simulation(7,{operations:false}));
+  applyState(target,legacy);assert.equal(target.operationsEnabled,false);assert.equal(target.operation,null);
+});
+test('Snapshots carry clamp tasks, director reserve and rotating shield state without aliasing or a client timer',()=>{
+  const source=new Simulation(4,{operations:false}),target=new Simulation(5,{operations:false});
+  source.operationsEnabled=true;
+  source.operation={phase:'working',revision:3,elapsed:12,progress:.4,boarded:[false,false],
+    task:{kind:'clamps',complete:false,clamps:[{id:'clamp-a',x:2,z:3,radius:.4,remainingHits:1,maxHits:2,hitBy:1}]},
+    director:{elapsed:12,reserve:[{type:'shooter',x:5,z:-5,sector:'east',point:0,squadId:'test:1',squadIndex:1,dueAt:14}],announcedSquads:[0],announcedCount:1,closed:false},
+    shield:{t:5,duration:8,cooldown:0,cooldownDuration:24,angularSpeed:Math.PI/12,halfAngle:Math.PI/3,radius:2.2,dx:0,dz:-1,pdx:.1,pdz:-Math.sqrt(.99),activatedBy:1,activation:2,uses:2,hits:2}};
+  target.operation={shield:{t:6,dx:1,dz:0,pdx:0,pdz:1,activation:2}};
+  const packet=captureState(source);source.operation.task.clamps[0].remainingHits=0;
+  applyState(target,packet,{fromAlpha:.5});
+  assert.deepEqual(target.operation.task,packet.operation.task);assert.equal(target.operation.task.clamps[0].remainingHits,1);
+  assert.deepEqual(target.operation.director,packet.operation.director);
+  for(const field of ['t','duration','cooldown','cooldownDuration','angularSpeed','halfAngle','radius','dx','dz','activatedBy','activation','uses','hits'])
+    assert.equal(target.operation.shield[field],packet.operation.shield[field]);
+  assert.ok(Math.abs(target.operation.shield.pdx-Math.SQRT1_2)<1e-8);
+  assert.ok(Math.abs(target.operation.shield.pdz-Math.SQRT1_2)<1e-8);
+  packet.operation.task.clamps[0].remainingHits=0;packet.operation.director.reserve.length=0;
+  assert.equal(target.operation.task.clamps[0].remainingHits,1);assert.equal(target.operation.director.reserve.length,1);
+  const next=captureState(target);next.operation.shield.t=0;next.operation.shield.cooldown=20;next.operation.shield.dx=-1;next.operation.shield.dz=0;
+  applyState(target,next);assert.equal(target.operation.shield.cooldown,20);
+  next.operation.shield.t=8;next.operation.shield.cooldown=0;next.operation.shield.activation++;next.operation.shield.dx=0;next.operation.shield.dz=-1;
+  applyState(target,next,{fromAlpha:.3});
+  assert.equal(target.operation.shield.pdx,0);assert.equal(target.operation.shield.pdz,-1,'fresh activation starts at its new exact heading');
+  next.operation.shield.activation++;next.operation.shield.dx=1;next.operation.shield.dz=0;
+  applyState(target,next,{fromAlpha:.3});
+  assert.equal(target.operation.shield.pdx,1);assert.equal(target.operation.shield.pdz,0,'a skipped inactive snapshot must not blend two separate activations');
+});
 
 test('One player cannot start or advance the room; both ready are required',()=>fixture(async({server,create,client})=>{
   const {host,room,welcome}=await create();
   await host.request({type:'ready'},m=>m.type==='room'&&m.players[0].ready);
   server.step(120);assert.equal(room.sim.time,0);assert.equal(room.phase,'waiting');
-  const guest=await client();await guest.request({type:'join',protocol:2,room:welcome.room},m=>m.type==='welcome');
+  const guest=await client();await guest.request({type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:welcome.room},m=>m.type==='welcome');
   const denied=await host.request({type:'restart'},m=>m.type==='error');assert.equal(denied.code,'not_ready');
   server.step(120);assert.equal(room.sim.time,0);
   await guest.request({type:'ready'},m=>m.type==='room'&&m.phase==='playing');
   server.step(3);assert.ok(room.sim.time>0);assert.equal(room.players.length,2);
+}));
+test('Gameplay revision mismatch cannot allocate or reclaim a seat; matching reconnect remains available',()=>fixture(async({server,create,client})=>{
+  const mismatched=await client();
+  for(const gameplayRevision of ['older-gameplay',undefined]){
+    const refusal=await mismatched.request({type:'create',protocol:NETWORK_PROTOCOL,gameplayRevision},m=>m.type==='error');
+    assert.equal(refusal.code,'content_mismatch');assert.equal(server.rooms.size,0);
+  }
+  const {host,room,welcome}=await create();assert.equal(welcome.gameplayRevision,GAMEPLAY_REVISION);
+  await host.close();
+  const refusal=await mismatched.request({type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:'older-gameplay',room:room.id,token:welcome.token},m=>m.type==='error');
+  assert.equal(refusal.code,'content_mismatch');assert.equal(room.players[0].socket,null);
+  const recovered=await client();
+  const resumed=await recovered.request({type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:room.id,token:welcome.token},m=>m.type==='welcome');
+  assert.equal(resumed.seat,0);assert.equal(resumed.token,welcome.token);assert.equal(resumed.gameplayRevision,GAMEPLAY_REVISION);
 }));
 
 test('Seat assignment is server-owned; stale sequences and forged seat fields cannot move the partner',()=>fixture(async({server,pair})=>{
@@ -149,9 +213,9 @@ test('Disconnect pauses both, reserves the slot and allows token recovery withou
   const paused=host.wait(m=>m.type==='room'&&m.phase==='paused');await guest.close();await paused;
   const time=room.sim.time;server.step(120);assert.equal(room.sim.time,time);
   const rejected=await host.request({type:'pause',paused:false},m=>m.type==='error');assert.equal(rejected.code,'not_ready');
-  const third=await client();const full=await third.request({type:'join',protocol:2,room:room.id},m=>m.type==='error');assert.equal(full.code,'room_full');
+  const third=await client();const full=await third.request({type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:room.id},m=>m.type==='error');assert.equal(full.code,'room_full');
   const recovered=await client();
-  const welcome=await recovered.request({type:'join',protocol:2,room:room.id,token:guestWelcome.token},m=>m.type==='welcome');
+  const welcome=await recovered.request({type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:room.id,token:guestWelcome.token},m=>m.type==='welcome');
   assert.equal(welcome.seat,1);assert.equal(room.phase,'paused');assert.equal(room.players[1].inputSeq,-1);
   await recovered.request({type:'pause',paused:false},m=>m.type==='room'&&m.phase==='playing');server.step();
   const x=room.sim.heroes[1].x;await recovered.command(0,{mx:1});server.step(6);assert.ok(room.sim.heroes[1].x>x);
@@ -160,9 +224,9 @@ test('Disconnect pauses both, reserves the slot and allows token recovery withou
 test('Room broadcasts never contain resume tokens and a third client cannot steal a live seat',()=>fixture(async({pair,client})=>{
   const {host,guest,room,welcome,guestWelcome}=await pair();
   const third=await client();
-  assert.equal((await third.request({type:'join',protocol:2,room:room.id},m=>m.type==='error')).code,'room_full');
-  assert.equal((await third.request({type:'join',protocol:2,room:room.id,token:'a'.repeat(43)},m=>m.type==='error')).code,'invalid_token');
-  assert.equal((await third.request({type:'join',protocol:2,room:room.id,token:welcome.token},m=>m.type==='error')).code,'seat_occupied');
+  assert.equal((await third.request({type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:room.id},m=>m.type==='error')).code,'room_full');
+  assert.equal((await third.request({type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:room.id,token:'a'.repeat(43)},m=>m.type==='error')).code,'invalid_token');
+  assert.equal((await third.request({type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:room.id,token:welcome.token},m=>m.type==='error')).code,'seat_occupied');
   for(const client of [host,guest]){
     const publicMessages=JSON.stringify(client.messages.filter(m=>m.type!=='welcome'));
     assert.ok(!publicMessages.includes(welcome.token));assert.ok(!publicMessages.includes(guestWelcome.token));
@@ -170,7 +234,7 @@ test('Room broadcasts never contain resume tokens and a third client cannot stea
 }));
 
 test('A lost initial create welcome recovers the same room and host before the room limit, with no orphan timer',()=>fixture(async({server,client,loseWelcome,advance})=>{
-  const attempt='a'.repeat(64),request={type:'create',protocol:2,attempt};
+  const attempt='a'.repeat(64),request={type:'create',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,attempt};
   await loseWelcome(request);
   assert.equal(server.rooms.size,1);
   const room=[...server.rooms.values()][0],originalToken=room.players[0].token;
@@ -183,12 +247,12 @@ test('A lost initial create welcome recovers the same room and host before the r
 },{maxRooms:1,maxRoomsPerAddress:1}));
 
 test('A lost initial join welcome recovers only its reserved guest seat and can start with the host',()=>fixture(async({server,create,client,loseWelcome})=>{
-  const {host,room}=await create(),attempt='b'.repeat(64),request={type:'join',protocol:2,room:room.id,attempt};
+  const {host,room}=await create(),attempt='b'.repeat(64),request={type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:room.id,attempt};
   await loseWelcome(request);
   const originalToken=room.players[1].token;
   assert.equal(room.players[1].socket,null);assert.equal(room.players[1].confirmed,false);
   const outsider=await client();
-  assert.equal((await outsider.request({type:'join',protocol:2,room:room.id},m=>m.type==='error')).code,'room_full');
+  assert.equal((await outsider.request({type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:room.id},m=>m.type==='error')).code,'room_full');
   assert.equal((await outsider.request({...request,attempt:'c'.repeat(64)},m=>m.type==='error')).code,'room_full');
   const recovered=await client(),welcome=await recovered.request(request,m=>m.type==='welcome');
   assert.equal(welcome.room,room.id);assert.equal(welcome.seat,1);assert.equal(welcome.token,originalToken);assert.equal(server.rooms.size,1);
@@ -198,12 +262,12 @@ test('A lost initial join welcome recovers only its reserved guest seat and can 
 }));
 
 test('An initial attempt never replaces a still-live socket, even before confirmation',()=>fixture(async({server,client})=>{
-  const host=await client(),hostRequest={type:'create',protocol:2,attempt:'a'.repeat(64)};
+  const host=await client(),hostRequest={type:'create',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,attempt:'a'.repeat(64)};
   const welcome=await host.request(hostRequest,m=>m.type==='welcome'),room=server.rooms.get(welcome.room),hostSocket=room.players[0].socket;
   const duplicate=await client();
   assert.equal((await duplicate.request(hostRequest,m=>m.type==='error')).code,'handshake_pending');
   assert.equal(room.players[0].socket,hostSocket);assert.equal(host.ws.readyState,WebSocket.OPEN);assert.equal(server.rooms.size,1);
-  const guest=await client(),guestRequest={type:'join',protocol:2,room:room.id,attempt:'b'.repeat(64)};
+  const guest=await client(),guestRequest={type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:room.id,attempt:'b'.repeat(64)};
   await guest.request(guestRequest,m=>m.type==='welcome');const guestSocket=room.players[1].socket;
   assert.equal((await duplicate.request(guestRequest,m=>m.type==='error')).code,'handshake_pending');
   assert.equal(room.players[1].socket,guestSocket);assert.equal(guest.ws.readyState,WebSocket.OPEN);
@@ -211,9 +275,9 @@ test('An initial attempt never replaces a still-live socket, even before confirm
 }));
 
 test('Confirmed attempt keys cannot reclaim seats or allocate duplicate rooms; normal resume tokens still work',()=>fixture(async({server,client})=>{
-  const host=await client(),hostRequest={type:'create',protocol:2,attempt:'a'.repeat(64)};
+  const host=await client(),hostRequest={type:'create',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,attempt:'a'.repeat(64)};
   const hostWelcome=await host.request(hostRequest,m=>m.type==='welcome'),room=server.rooms.get(hostWelcome.room);
-  const guest=await client(),guestRequest={type:'join',protocol:2,room:room.id,attempt:'b'.repeat(64)};
+  const guest=await client(),guestRequest={type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:room.id,attempt:'b'.repeat(64)};
   const guestWelcome=await guest.request(guestRequest,m=>m.type==='welcome');
   await host.request({type:'ready'},m=>m.type==='room'&&m.players[0].ready);
   await guest.request({type:'ready'},m=>m.type==='room'&&m.phase==='playing');server.step(2);
@@ -223,18 +287,18 @@ test('Confirmed attempt keys cannot reclaim seats or allocate duplicate rooms; n
   assert.equal(host.ws.readyState,WebSocket.OPEN);assert.equal(guest.ws.readyState,WebSocket.OPEN);assert.equal(server.rooms.size,1);
   const paused=host.wait(m=>m.type==='room'&&m.phase==='paused');await guest.close();await paused;
   assert.equal((await duplicate.request(guestRequest,m=>m.type==='error')).code,'attempt_confirmed');
-  const recoveredGuest=await client(),resumedGuest=await recoveredGuest.request({type:'join',protocol:2,room:room.id,token:guestWelcome.token},m=>m.type==='welcome');
+  const recoveredGuest=await client(),resumedGuest=await recoveredGuest.request({type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:room.id,token:guestWelcome.token},m=>m.type==='welcome');
   assert.equal(resumedGuest.seat,1);assert.equal(room.phase,'paused');assert.equal(room.players[1].token,guestWelcome.token);
   const hostDisconnected=recoveredGuest.wait(m=>m.type==='room'&&!m.players[0].connected);await host.close();await hostDisconnected;
   assert.equal((await duplicate.request(hostRequest,m=>m.type==='error')).code,'attempt_confirmed');assert.equal(server.rooms.size,1);
-  const recoveredHost=await client(),resumedHost=await recoveredHost.request({type:'join',protocol:2,room:room.id,token:hostWelcome.token},m=>m.type==='welcome');
+  const recoveredHost=await client(),resumedHost=await recoveredHost.request({type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:room.id,token:hostWelcome.token},m=>m.type==='welcome');
   assert.equal(resumedHost.seat,0);assert.equal(room.phase,'paused');assert.equal(room.players[0].token,hostWelcome.token);
 }));
 
 test('A replacement guest with a lost welcome recovers a started room in paused state and explicitly resumes',()=>fixture(async({server,pair,client,loseWelcome})=>{
   const {host,guest,room}=await pair();server.step(12);const time=room.sim.time,epoch=room.epoch;
   await guest.request({type:'leave'},m=>m.type==='left');assert.equal(room.players[1],null);
-  const request={type:'join',protocol:2,room:room.id,attempt:'c'.repeat(64)};await loseWelcome(request);
+  const request={type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:room.id,attempt:'c'.repeat(64)};await loseWelcome(request);
   const token=room.players[1].token,recovered=await client(),welcome=await recovered.request(request,m=>m.type==='welcome');
   assert.equal(welcome.seat,1);assert.equal(welcome.token,token);assert.equal(room.started,true);assert.equal(room.phase,'paused');
   assert.equal(room.pauseReason,'disconnected');assert.equal(room.epoch,epoch);assert.equal(room.sim.time,time);assert.equal(room.players[1].ready,false);
@@ -246,11 +310,11 @@ test('A replacement guest with a lost welcome recovers a started room in paused 
 test('Attempt keys are validated and never leak in welcome, room, state or another client message',()=>fixture(async({server,client})=>{
   const host=await client();
   for(const attempt of [null,12,'','a'.repeat(63),'g'.repeat(64),'a'.repeat(65)]){
-    assert.equal((await host.request({type:'create',protocol:2,attempt},m=>m.type==='error')).code,'bad_message');
+    assert.equal((await host.request({type:'create',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,attempt},m=>m.type==='error')).code,'bad_message');
     assert.equal(server.rooms.size,0);
   }
-  const hostAttempt='a'.repeat(64),guestAttempt='b'.repeat(64),welcome=await host.request({type:'create',protocol:2,attempt:hostAttempt},m=>m.type==='welcome');
-  const guest=await client(),guestWelcome=await guest.request({type:'join',protocol:2,room:welcome.room,attempt:guestAttempt},m=>m.type==='welcome');
+  const hostAttempt='a'.repeat(64),guestAttempt='b'.repeat(64),welcome=await host.request({type:'create',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,attempt:hostAttempt},m=>m.type==='welcome');
+  const guest=await client(),guestWelcome=await guest.request({type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:welcome.room,attempt:guestAttempt},m=>m.type==='welcome');
   await guest.barrier();await host.barrier();
   for(const client of [host,guest]){
     const messages=JSON.stringify(client.messages),publicMessages=JSON.stringify(client.messages.filter(m=>m.type!=='welcome'));
@@ -270,7 +334,7 @@ test('Only the host can restart; restart resets both clients with a new epoch',(
 
 test('Explicit guest exit frees the second seat; host exit closes the room',()=>fixture(async({pair,client,server})=>{
   const {host,guest,room}=await pair();await guest.request({type:'leave'},m=>m.type==='left');assert.equal(room.players[1],null);
-  const replacement=await client();const joined=await replacement.request({type:'join',protocol:2,room:room.id},m=>m.type==='welcome');assert.equal(joined.seat,1);
+  const replacement=await client();const joined=await replacement.request({type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:room.id},m=>m.type==='welcome');assert.equal(joined.seat,1);
   const closed=replacement.wait(m=>m.type==='error'&&m.code==='room_closed');host.send({type:'leave'});await closed;assert.equal(server.rooms.size,0);
 }));
 
@@ -278,7 +342,7 @@ test('Disconnected rooms expire and their old links cannot be joined',()=>fixtur
   const {host,guest,room}=await pair();const paused=host.wait(m=>m.type==='room'&&m.pauseReason==='disconnected');await guest.close();await paused;
   const expired=host.wait(m=>m.type==='error'&&m.code==='room_expired');advance(60_001);server.sweep();await expired;
   assert.equal(server.rooms.size,0);
-  const visitor=await client();assert.equal((await visitor.request({type:'join',protocol:2,room:room.id},m=>m.type==='error')).code,'room_not_found');
+  const visitor=await client();assert.equal((await visitor.request({type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:room.id},m=>m.type==='error')).code,'room_not_found');
 }));
 
 test('Malformed and out-of-range commands cannot inject non-finite world state',()=>fixture(async({pair,server})=>{
@@ -324,24 +388,35 @@ test('Two actual clients cooperate through capture, manual release and overload 
     }
     assert.ok(predicate(),'Cooperative stage must complete within the simulation budget');
   };
-  const aimManually=async seat=>{
+  const teacher=()=>room.sim.enemies.find(e=>e.id===room.sim.tutorial.enemyId);
+  const aimManually=async(seat,held=false)=>{
     const hero=room.sim.heroes[seat],enemy=room.sim.enemies.find(e=>e.id===room.sim.tutorial.enemyId);
     assert.ok(hero.slot&&enemy);
     const target=Math.atan2(enemy.z-hero.z,enemy.x-hero.x),angle=Math.atan2(hero.dz,hero.dx);
     const delta=Math.atan2(Math.sin(target-angle),Math.cos(target-angle));
-    await command(seat,{turn:Math.sign(delta),catch:false});
+    await command(seat,{turn:Math.sign(delta),catch:held,catchPressed:false});
     server.step(Math.floor(Math.abs(delta)/(CFG.hero.turnRate*CFG.dt)));
-    await command(seat,{turn:0,catch:false});
+    await command(seat,{turn:0,catch:held,catchPressed:false});
     assert.equal(room.sim.releaseTrace(hero).kind,'enemy');
   };
+  // Starting the room already starts the lesson. Wait with closed portals for
+  // the actual warning, then use the normal hold and a distinct release press.
+  await until(()=>teacher()?.state==='aim');
   await command(0,{catch:true,catchPressed:true});await command(1,{catch:true,catchPressed:true});
   await until(()=>!!room.sim.heroes[1].slot);assert.equal(room.sim.stats.catches,1);
+  server.step(12);assert.ok(room.sim.heroes[1].slot);assert.equal(room.sim.stats.manualReleases,0);
+  await command(0,{catch:false});
   await aimManually(1);
   await command(1,{catch:true,catchPressed:true});server.step();
   assert.equal(room.sim.stats.manualReleases,1);
-  await command(1,{catch:false});server.step();await command(1,{catch:true,catchPressed:true});
+  await command(1,{catch:false});server.step();
+  await until(()=>room.sim.tutorial.catcherId===1&&teacher()?.state==='aim'&&teacher()?.targetKey===1);
+  // P0 holds before reception and keeps that same hold while aiming. No new
+  // press can release this payload; its normal three-second timer must do it.
+  await command(0,{catch:true,catchPressed:true});await command(1,{catch:true,catchPressed:true});
   await until(()=>!!room.sim.heroes[0].slot);assert.equal(room.sim.stats.catches,2);
-  await aimManually(0);
+  await command(1,{catch:false});
+  await aimManually(0,true);
   await until(()=>room.sim.stats.autoReleases===1);
   await until(()=>room.sim.stats.kills===1);
   assert.equal(room.sim.tutorial.stage,'practice');assert.equal(room.sim.room,0);
@@ -361,7 +436,7 @@ test('Two actual clients cooperate through capture, manual release and overload 
 test('Payload, message-rate and room-count limits bound unauthenticated resource use',async()=>{
   await fixture(async({create,client})=>{
     await create();const visitor=await client();
-    assert.equal((await visitor.request({type:'create',protocol:2},m=>m.type==='error')).code,'server_full');
+    assert.equal((await visitor.request({type:'create',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION},m=>m.type==='error')).code,'server_full');
   },{maxRooms:1});
   await fixture(async({client})=>{
     const visitor=await client(),closed=once(visitor.ws,'close');
@@ -441,14 +516,44 @@ test('A non-loopback Host or public reverse-proxy origin cannot create or join l
   await fixture(async({create,url,clients})=>{
     const {room}=await create(true);
     const proxy=new Client(url,{origin:'https://game.example',headers:{Host:'game.example'}});clients.push(proxy);await proxy.open();
-    assert.equal((await proxy.request({type:'create',protocol:2,localTest:true},m=>m.type==='error')).code,'local_test_only');
-    assert.equal((await proxy.request({type:'join',protocol:2,room:room.id},m=>m.type==='error')).code,'local_test_only');
+    assert.equal((await proxy.request({type:'create',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,localTest:true},m=>m.type==='error')).code,'local_test_only');
+    assert.equal((await proxy.request({type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:room.id},m=>m.type==='error')).code,'local_test_only');
   });
   await fixture(async({url,clients})=>{
     const proxy=new Client(url,{origin:'https://game.example'});clients.push(proxy);await proxy.open();
-    assert.equal((await proxy.request({type:'create',protocol:2,localTest:true},m=>m.type==='error')).code,'local_test_only');
+    assert.equal((await proxy.request({type:'create',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,localTest:true},m=>m.type==='error')).code,'local_test_only');
   },{publicOrigin:'https://game.example'});
 });
+
+test('Personal abilities execute once on the authenticated seat and their authoritative state crosses snapshots',()=>fixture(async({server,pair})=>{
+  const {host,guest,room}=await pair(),sim=room.sim;
+  sim.tutorial=null;sim.walls=[];sim.enemies=[];sim.spawnQueue=[];sim.waveT=99;
+  sim.core.x=0;sim.core.z=7;
+  Object.assign(sim.heroes[0],{x:-4,z:0,dx:0,dz:-1});
+  Object.assign(sim.heroes[1],{x:4,z:2,dx:0,dz:-1});
+  const shot=sim.addProjectile({kind:'orb',faction:'hostile',x:-4,z:-2.7,vx:0,vz:6,baseDamage:25});
+  await host.command(1,{abilityPressed:true,seat:1});server.step();
+  assert.equal(sim.heroes[0].ability.activation,1);assert.equal(sim.heroes[1].ability.activation,0);
+  assert.ok(Math.hypot(shot.vx,shot.vz)<6);assert.ok(shot.brakeT>0);assert.equal(sim.heroes[0].charge,1);
+  const before=sim.heroes[1].x;
+  await guest.command(1,{mx:1,abilityPressed:true,seat:0});server.step();
+  assert.equal(sim.heroes[1].ability.activation,1);assert.ok(sim.heroes[1].x>before);assert.equal(sim.heroes[1].active,false);
+  await guest.command(2,{mx:1,abilityPressed:true});server.step();
+  assert.equal(sim.heroes[1].ability.activation,1);
+  server.step(3);await Promise.all([host.barrier(),guest.barrier()]);
+  const state=host.messages.findLast(message=>message.type==='state').state;
+  assert.deepEqual(state.heroes.map(hero=>hero.characterId),['atlas','vector']);
+  assert.equal(state.heroes[0].ability.activation,1);assert.equal(state.heroes[1].ability.activation,1);
+  const staleEpoch=room.controlEpoch;
+  await host.request({type:'pause',paused:true},message=>message.type==='room'&&message.phase==='paused');
+  const frozen=JSON.stringify(sim.heroes.map(hero=>hero.ability));server.step(120);
+  assert.equal(JSON.stringify(sim.heroes.map(hero=>hero.ability)),frozen);
+  const malformed=await host.request({type:'input',seq:3,command:{abilityPressed:'true'}},message=>message.type==='error');
+  assert.equal(malformed.code,'bad_message');
+  await host.request({type:'pause',paused:false},message=>message.type==='room'&&message.phase==='playing');
+  guest.send({type:'input',controlEpoch:staleEpoch,seq:100,command:{abilityPressed:true}});await guest.barrier();server.step(2);
+  assert.equal(sim.heroes[1].ability.activation,1);assert.equal(room.players[1].actions.length,0);
+}));
 
 let passed=0;
 for(const {name,fn} of cases){

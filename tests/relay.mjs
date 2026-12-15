@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { Simulation } from '../src/simulation.js';
+import { Simulation } from './support/combat-simulation.mjs';
 import { CFG } from '../src/config.js';
 import { LEVELS } from '../src/levels.js';
 
@@ -8,7 +8,7 @@ function test(name,fn){total++;try{fn();pass++;console.log(`PASS RELAY${total} $
 const idle=()=>({mx:0,mz:0,catch:false,catchPressed:false});
 function fixture(){
   const s=new Simulation(103);s.walls=[];s.enemies=[];s.projectiles=[];
-  s.waveIndex=LEVELS[0].waves.length;s.spawnQueue=[{type:'shooter',x:10,z:-7,t:1e6}];
+  s.waveIndex=s.getEncounter().waves.length;s.spawnQueue=[{type:'shooter',x:10,z:-7,t:1e6}];
   Object.assign(s.core,{x:0,z:7});
   Object.assign(s.heroes[0],{x:-4,z:0,px:-4,pz:0,dx:1,dz:0});
   Object.assign(s.heroes[1],{x:4,z:0,px:4,pz:0,dx:-1,dz:0});
@@ -68,7 +68,7 @@ test('Excess orb/bomb is safely absorbed without replacing or refreshing a loade
     s.doCatch(s.heroes[0],p);
     assert(p.dead);assert.equal(h.slot,payload);assert.equal(h.releaseT,1.2);
     assert.equal(s.stats.absorbed,1);assert(!s.events.some(e=>e.t==='explosion'));
-    assert.equal(s.team.hp,100);assert.equal(s.core.hp,100);
+    assert(s.heroes.every(hero=>hero.hp===hero.maxHp));assert.equal(s.core.hp,100);
   }
 });
 test('An excess physical container remains in the world',()=>{
@@ -109,14 +109,14 @@ test('A charged receiver turns with movement, can override it manually and keeps
 test('An intentionally aimed pass to the partner is preserved and friendly fire remains real outside the lesson',()=>{
   const s=fixture(),h=receive(s);const d=s.releaseDirection(h);assert(d.dx<-.99);assert(!d.assisted);
   s.release(h);for(let i=0;i<60;i++)s.updateProjectiles(CFG.dt);
-  assert.equal(s.team.hp,100-CFG.team.orbDamage);
+  const partner=s.heroes[1-h.id];assert.equal(partner.hp,partner.maxHp-CFG.team.orbDamage);assert.equal(h.hp,h.maxHp);
 });
 test('An approaching projectile can be destroyed by a manually aimed countershot without target selection',()=>{
   const s=fixture(),h=receive(s);h.chargeReadyT=0;
   const p=s.addProjectile({kind:'orb',faction:'hostile',x:1,z:0,vx:8,vz:0,baseDamage:25});
   assert.equal(h.dx,-1);assert.equal(h.dz,0);assert.equal(s.releaseTrace(h).kind,'clash');
   tick(s,[idle(),{...idle(),catchPressed:true}],1);tick(s,undefined,18);
-  assert(p.dead);assert.equal(s.stats.projectileClashes,1);assert.equal(s.team.hp,100);
+  assert(p.dead);assert.equal(s.stats.projectileClashes,1);assert(s.heroes.every(hero=>hero.hp===hero.maxHp));
 });
 test('A moving enemy adds no automatic lead; preview direction equals the manually aimed launch',()=>{
   const s=fixture(),h=receive(s),e=s.addEnemy('shooter',-1,0);e.drive.vz=2;

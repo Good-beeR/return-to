@@ -1,13 +1,45 @@
 import { CFG } from './config.js';
-import { TAU, segAABB } from './math.js';
+import { TAU, clamp, len, segAABB, segCircle } from './math.js';
+import { objectiveComplete, objectiveContacts } from './objectives.js';
 
-// A support source is only needed when the remaining encounter cannot fire
-// interceptable ammunition. Pending ranged reinforcements count as a source.
+export const AMMO_FALLBACK_DELAY=4.5;
+
+// A nearby usable trajectory or a stored charge is ammunition. Merely having a
+// ranged chassis somewhere behind cover does not reset this drought clock.
+export function hasAvailableAmmunition(sim){
+  if(sim.heroes.some(h=>!!h.slot))return true;
+  for(const p of sim.projectiles){
+    if(p.dead)continue;const speed2=p.vx*p.vx+p.vz*p.vz;if(speed2<.16)continue;
+    let horizon=1.5;
+    if(p.kind==='bomb')horizon=Math.min(horizon,p.fuse);
+    if(p.faction==='neutral')horizon=Math.min(horizon,p.life-p.age);
+    if(horizon<=0)continue;
+    for(const hero of sim.heroes){
+      if(p.lastOwner===hero.id&&(!p.ownerCleared||sim.time<p.lockUntil))continue;
+      const t=clamp(((hero.x-p.x)*p.vx+(hero.z-p.z)*p.vz)/speed2,0,horizon);
+      const x=p.x+p.vx*t,z=p.z+p.vz*t;
+      if(len(x-hero.x,z-hero.z)>CFG.hero.catchRange+CFG.hero.deviceOff+p.radius+CFG.hero.speed*t)continue;
+      if(!sim.losClear(p.x,p.z,x,z,p.radius)||!sim.losClear(hero.x,hero.z,x,z,p.radius))continue;
+      const coreHit=segCircle(p.x,p.z,x-p.x,z-p.z,p.radius,sim.core.x,sim.core.z,sim.core.radius);
+      if(coreHit!==null&&coreHit<1-1e-8)continue;
+      if(t>0&&objectiveContacts(sim,p,t).some(contact=>contact.fraction<1-1e-8))continue;
+      return true;
+    }
+  }
+  return false;
+}
 export function needsHazard(sim){
-  if(sim.phase!=='combat')return false;
+  if(!sim.isLive())return false;
   const live=sim.enemies.filter(e=>!e.dead);
-  return live.length>0&&live.every(e=>!CFG.enemy[e.type].providesAmmo)&&
+  const onlyMelee=live.length>0&&live.every(e=>!CFG.enemy[e.type].providesAmmo)&&
     !sim.spawnQueue.some(e=>!e.done&&CFG.enemy[e.type].providesAmmo);
+  if(onlyMelee)return true;
+  if(!sim.operation||sim.getEncounter().objective.kind==='lesson')return false; // The lesson owns its ammunition and readiness gate.
+  const opening=sim.operation.director?.openingBomb;
+  if(opening&&opening!=='done')return false;
+  const unresolved=sim.operation.phase==='working'&&!objectiveComplete(sim)&&
+    sim.operation.task.clamps?.some(c=>!c.locked&&c.remainingHits>0);
+  return (unresolved||live.length>0)&&(sim.emitter?.drought??0)>=AMMO_FALLBACK_DELAY;
 }
 export function hazardLane(sim,em,dx,dz,max=CFG.proj.neutralSpeed*CFG.proj.neutralLife){
   let t=1;
@@ -29,11 +61,12 @@ export function chooseHazardAim(sim,em){
   }
   return lanes.length?lanes[Math.floor(sim.rng()*lanes.length)]:null;
 }
-export function createHazard(def){return def.emitter?{...def.emitter,t:CFG.proj.emitterInitial,period:CFG.proj.emitterInitial,angle:0,pulse:0,dx:0,dz:1,aim:null,active:false}:null;}
+export function createHazard(def){return def.emitter?{...def.emitter,t:CFG.proj.emitterInitial,period:CFG.proj.emitterInitial,angle:0,pulse:0,dx:0,dz:1,aim:null,active:false,drought:0}:null;}
 export function updateHazard(sim,dt){
   const em=sim.emitter;if(!em)return;
   const P=CFG.proj;
   em.pulse=Math.max(0,em.pulse-dt*3);
+  if(sim.operation)em.drought=sim.isLive()&&!hasAvailableAmmunition(sim)?(em.drought??0)+dt:0;
   const needed=needsHazard(sim);
   if(!needed){em.active=false;em.aim=null;em.t=em.period=P.emitterInitial;return;}
   if(!em.active){em.active=true;sim.ev({t:'emitterActive',x:em.x,z:em.z});}

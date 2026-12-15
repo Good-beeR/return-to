@@ -1,4 +1,4 @@
-import { clamp, segAABB } from './math.js';
+import { clamp, segAABB, segCircle } from './math.js';
 
 // Bounded vector acceleration for driven motion. Knockback remains a separate
 // impulse channel, so releasing a key cannot cancel a hit or resurrect old drift.
@@ -60,4 +60,53 @@ export function sweepBodyStep(start,dx,dz,radius,walls){
     if(inward<0){rx-=normal.x*inward;rz-=normal.z*inward;}else break;
   }
   return {x:x-start.x,z:z-start.z};
+}
+
+// Boost is a committed straight maneuver, so its first blocking contact stops
+// it instead of sliding/teleporting the endpoint around an obstacle.
+export function sweepHeroBoost(start,dx,dz,radius,walls,bodies,bounds){
+  let fraction=1,hit=null;
+  const offer=(t,object)=>{if(t!==null&&t>=0&&t<fraction){fraction=t;hit=object;}};
+  for(const wall of walls){
+    if(wall.broken)continue;
+    const t=segAABB(start.x,start.z,dx,dz,radius,wall);
+    if(t!==null&&t<1e-8){
+      const nx=start.x-clamp(start.x,wall.x-wall.hw,wall.x+wall.hw),nz=start.z-clamp(start.z,wall.z-wall.hd,wall.z+wall.hd);
+      if(Math.hypot(nx,nz)>1e-8&&nx*dx+nz*dz>=-1e-9)continue;
+    }
+    offer(t,wall);
+  }
+  for(const body of bodies){
+    const t=segCircle(start.x,start.z,dx,dz,radius,body.x,body.z,body.radius);
+    if(t!==null&&t<1e-8&&(start.x-body.x)*dx+(start.z-body.z)*dz>=-1e-9)continue;
+    offer(t,body);
+  }
+  if(dx>0)offer((bounds.hx-radius-start.x)/dx,'boundary');
+  if(dx<0)offer((-bounds.hx+radius-start.x)/dx,'boundary');
+  if(dz>0)offer((bounds.hz-radius-start.z)/dz,'boundary');
+  if(dz<0)offer((-bounds.hz+radius-start.z)/dz,'boundary');
+  if(hit)fraction=Math.max(0,fraction-1e-6/Math.max(1e-8,Math.hypot(dx,dz)));
+  return {x:dx*fraction,z:dz*fraction,fraction,hit};
+}
+
+export function bodyMotionPosition(motion,time){
+  const t=Math.max(0,Math.min(time,motion.until));
+  return {x:motion.x+motion.vx*t,z:motion.z+motion.vz*t};
+}
+
+// Relative CCD against a body that may stop partway through this fixed step.
+// Both participants occupy the same instant, including a projectile's earlier
+// fuse/contact/brake events. Crossing paths at different times is a near miss.
+export function movingBodyContact(x,z,vx,vz,radius,motion,bodyRadius,dt,elapsed=0){
+  if(!(dt>0))return null;
+  let consumed=0;
+  for(let segment=0;segment<2&&consumed<dt-1e-12;segment++){
+    const time=elapsed+consumed,body=bodyMotionPosition(motion,time),moving=time<motion.until-1e-12;
+    const span=moving?Math.min(dt-consumed,motion.until-time):dt-consumed;
+    const hit=segCircle(x+vx*consumed,z+vz*consumed,
+      (vx-(moving?motion.vx:0))*span,(vz-(moving?motion.vz:0))*span,radius,body.x,body.z,bodyRadius);
+    if(hit!==null)return (consumed+hit*span)/dt;
+    consumed+=span;
+  }
+  return null;
 }

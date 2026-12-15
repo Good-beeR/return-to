@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { Input } from '../src/input.js';
-import { Simulation } from '../src/simulation.js';
+import { Simulation } from './support/combat-simulation.mjs';
 import { CFG } from '../src/config.js';
 import { shotAssist } from '../src/aim.js';
 

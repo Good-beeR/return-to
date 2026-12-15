@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { CFG } from '../src/config.js';
-import { Simulation } from '../src/simulation.js';
+import { Simulation } from './support/combat-simulation.mjs';
 
 // Counter-fire must intersect at one shared instant, and never reach through
 // an earlier wall, body, catch or expired fuse. Keep unrelated movement still.
@@ -41,7 +41,7 @@ projectileTest('Fast head-on shots meet between frames and cancel without damage
   projectileNear(b.x, CFG.proj.orbR);
   assert.equal(projectileClashes(sim).length, 1);
   assert.equal(projectileClashes(sim)[0].counter, true);
-  projectileNear(sim.team.hp, sim.team.max);
+  for (const h of sim.heroes) projectileNear(h.hp, h.maxHp);
 });
 
 projectileTest('Perpendicular shots cancel at their common contact time', () => {
@@ -93,7 +93,7 @@ projectileTest('A return leaving its owner can intercept an incoming shot before
   });
   sim.updateProjectiles(CFG.dt);
   assert.ok(a.dead && b.dead && b.ownerCleared);
-  projectileNear(sim.team.hp, sim.team.max);
+  for (const h of sim.heroes) projectileNear(h.hp, h.maxHp);
   assert.equal(hero.stun, 0);
   assert.equal(projectileClashes(sim).length, 1);
 });
@@ -107,7 +107,7 @@ projectileTest('A just-released shot does not re-hit its owner inside the launch
   sim.updateProjectiles(CFG.dt);
   assert.equal(p.dead, false);
   assert.equal(hero.stun, 0);
-  assert.equal(sim.team.hp, sim.team.max);
+  for (const h of sim.heroes) assert.equal(h.hp, h.maxHp);
 });
 
 projectileTest('A returned shot can hit its owner after launch grace has expired', () => {
@@ -119,7 +119,7 @@ projectileTest('A returned shot can hit its owner after launch grace has expired
   sim.updateProjectiles(CFG.dt);
   assert.equal(p.dead, true);
   assert.ok(hero.stun > 0);
-  assert.ok(sim.team.hp < sim.team.max);
+  assert.equal(hero.hp, hero.maxHp - CFG.team.orbDamage);
 });
 
 projectileTest('Launch grace never protects the teammate in front of the shooter', () => {
@@ -133,7 +133,8 @@ projectileTest('Launch grace never protects the teammate in front of the shooter
   assert.equal(p.dead, true);
   assert.ok(partner.stun > 0);
   assert.equal(hero.stun, 0);
-  assert.ok(sim.team.hp < sim.team.max);
+  assert.equal(partner.hp, partner.maxHp - CFG.team.orbDamage);
+  assert.equal(hero.hp, hero.maxHp);
 });
 
 projectileTest('An earlier body hit cannot be canceled retroactively', () => {
@@ -143,7 +144,7 @@ projectileTest('An earlier body hit cannot be canceled retroactively', () => {
   const b = projectileShot(sim, { faction: 'friendly', x: 2, vx: -240 });
   sim.updateProjectiles(CFG.dt);
   assert.ok(a.dead && hero.stun > 0);
-  assert.ok(sim.team.hp < sim.team.max);
+  assert.equal(hero.hp, hero.maxHp - CFG.team.orbDamage);
   assert.equal(projectileClashes(sim).length, 0);
   assert.ok(b.dead, 'The return also stops at the body even during its immunity window');
 });
@@ -202,7 +203,7 @@ projectileTest('A bomb canceled before fuse expiry does not explode or damage a 
   assert.ok(a.dead && b.dead);
   assert.equal(projectileClashes(sim).length, 1);
   assert.equal(projectileExplosions(sim).length, 0);
-  projectileNear(sim.team.hp, sim.team.max);
+  for (const h of sim.heroes) projectileNear(h.hp, h.maxHp);
 });
 
 projectileTest('Two bombs cancel without chain detonation or shortening another fuse', () => {

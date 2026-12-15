@@ -2,7 +2,7 @@
 // Projectiles are observed at launch then removed, so these checks measure
 // decisions and locomotion without conflating them with player survival.
 import assert from 'node:assert/strict';
-import { Simulation } from '../src/simulation.js';
+import { Simulation } from './support/combat-simulation.mjs';
 import { CFG } from '../src/config.js';
 import { routeTo } from '../src/tactics.js';
 import { len, segCircle } from '../src/math.js';

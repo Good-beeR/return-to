@@ -1,0 +1,25 @@
+{
+  "method": "Real WebGL render of explicitly arranged equipment/VFX; arrival pose comes from real Simulation.step. Detail view uses a closer inspection camera.",
+  "errors": [],
+  "arrival": {
+    "steps": 82,
+    "phase": "arriving",
+    "stage": "settle",
+    "rideMix": 1,
+    "heroes": [
+      {
+        "x": -0.55,
+        "z": 3.1
+      },
+      {
+        "x": 0.55,
+        "z": 3.1
+      }
+    ],
+    "core": {
+      "x": 0,
+      "z": 3.2
+    }
+  },
+  "passed": true
+}

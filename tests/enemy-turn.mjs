@@ -1,7 +1,7 @@
 // Regressions for the visible target-change snaps: run the real authoritative
 // enemy update, then inspect the same facing consumed by shooting and rendering.
 import assert from 'node:assert/strict';
-import { Simulation } from '../src/simulation.js';
+import { Simulation } from './support/combat-simulation.mjs';
 import { CFG } from '../src/config.js';
 import { createTutorial, recordTutorialEvent, updateTutorial, TUTORIAL_TUNING } from '../src/tutorial.js';
 import { captureState, applyState } from '../src/net-state.js';
@@ -27,7 +27,7 @@ function fixture(type='shooter',{tutorial=false,seed=91}={}){
   if(type==='shield'){enemy.open=true;enemy.openT=100;}
   if(tutorial){
     sim.tutorial=createTutorial(0);
-    Object.assign(sim.tutorial,{enemyId:enemy.id,stage:'catch',ready:[true,true],nextShotAt:0});
+    Object.assign(sim.tutorial,{enemyId:enemy.id,stage:'catch',nextShotAt:0});
   }
   sim.events=[];
   return {sim,enemy};
@@ -35,7 +35,7 @@ function fixture(type='shooter',{tutorial=false,seed=91}={}){
 
 function tick(sim,enemy,{tutorial=false,dt=CFG.dt}={}){
   sim.time+=dt;
-  if(tutorial)updateTutorial(sim,[],dt);
+  if(tutorial)updateTutorial(sim,dt);
   const before={x:enemy.x,z:enemy.z,dx:enemy.dx,dz:enemy.dz};
   sim.updateEnemy(enemy,dt);
   const step=Math.abs(delta(heading(before),heading(enemy)));

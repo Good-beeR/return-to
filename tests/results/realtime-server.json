@@ -1,0 +1,71 @@
+{
+  "version": "3.0.0-last-shift.1",
+  "date": "2026-12-15",
+  "runtime": "v24.13.0",
+  "method": "One ordinary Node.js server with default operations and production autoTick, plus two active WebSocket clients. Bots observe arrival, walk around the dock to its console, start the operation and open portals for observed incoming shots or imminent warnings, releasing between attacks. They exchange two real captured shots with normal energy costs. Direct transport; positions come only from received snapshots and waypoints from public authored level data. No authoritative state mutations.",
+  "limitations": "Precise bot aim does not establish human comfort or real internet conditions. No artificial transport delays, packet loss model or client prediction/rewind.",
+  "checks": {
+    "productionOperationsEnabled": true,
+    "bothSeatsObservedArrivalAndSetup": true,
+    "consoleStartedThroughOneRealInteraction": true,
+    "bothRolesCaptured": true,
+    "bothRolesHit": true,
+    "exactlyTwoManualReleases": true,
+    "noUnintendedOverload": true,
+    "bothSeatsObservedRealBatteryDrain": true,
+    "sameFirstSectorProgression": true,
+    "noDamageDuringLesson": true,
+    "noSpuriousStallPause": true,
+    "authoritativeClockTracksRealTime": true,
+    "combatClockExcludesArrivalAndSetup": true,
+    "pauseFreezesSharedClock": true,
+    "identicalFinalSnapshots": true,
+    "seat0OrderedSnapshots": true,
+    "seat0ExactlyOnceEvents": true,
+    "seat1OrderedSnapshots": true,
+    "seat1ExactlyOnceEvents": true,
+    "delayedOldEpochIgnored": true,
+    "rttMeasured": true,
+    "noSocketOrProtocolErrors": true,
+    "realDisconnectFreezesSimulation": true,
+    "reservedSeatRecoversWithoutAutoResume": true,
+    "terminalMessageBeforeSocketClose": true,
+    "hostExitCleansRoom": true
+  },
+  "errors": [],
+  "cooperativeRun": {
+    "wallSeconds": 11.872022699999999,
+    "serverSeconds": 11.866666666666667,
+    "combatSeconds": 9.150000000000034,
+    "tick": 712,
+    "captures": [
+      1,
+      1
+    ],
+    "hits": [
+      1,
+      1
+    ],
+    "manualReleases": 2,
+    "overloads": 0
+  },
+  "rtt": [
+    {
+      "seat": 0,
+      "samples": 31,
+      "medianMs": 0.41879999999991924,
+      "p95Ms": 0.913800000000009,
+      "minimumMs": 0.14500000000043656,
+      "maximumMs": 1.5872999999992317
+    },
+    {
+      "seat": 1,
+      "samples": 31,
+      "medianMs": 0.3359999999993306,
+      "p95Ms": 0.7968999999999937,
+      "minimumMs": 0.10719999999946594,
+      "maximumMs": 1.53650000000016
+    }
+  ],
+  "passed": true
+}

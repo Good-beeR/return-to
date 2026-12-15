@@ -1,11 +1,21 @@
+import { JourneyChart, JOURNEY_KINDS } from './journey-art.js';
+import { getActNode } from './act.js';
+import { ExpeditionMap, EXPEDITION_START_ID, getExpeditionNodeState, paintExpeditionInspection } from './expedition-ui.js';
+import { getRunNode } from './run.js';
+
 const onlineEl=id=>document.getElementById(id);
 const ONLINE_HERO_NAMES=['Атлас','Вектор'];
 const onlineLoopbackHost=hostname=>hostname==='localhost'||hostname==='[::1]'||hostname==='::1'||/^127(?:\.\d{1,3}){3}$/.test(hostname);
 
 export class OnlineUI{
-  constructor(){
+  constructor({actOne=false}={}){
+    this.actOne=actOne;
     this.seat=null;this.roomState=null;this.status='idle';this.playing=false;this.latency=null;this.invite='';
     this.onCreate=this.onJoin=this.onReady=this.onLeave=this.onRetry=null;
+    this.mapInspected=EXPEDITION_START_ID;this.briefing=false;this.mapRefs={};
+    for(const name of ['DetailKicker','DetailTitle','DetailDescription','DetailRisk','DetailReward','DetailState','DetailBadge','Plan'])this.mapRefs[name]=onlineEl('onlineMap'+name);
+    if(actOne)onlineEl("onlineMapIntro").classList.add("j-lobby");
+    this.map=actOne?new JourneyChart(onlineEl("onlineExpeditionMap"),id=>this.inspectMap(id)):new ExpeditionMap(onlineEl('onlineExpeditionMap'),{onInspect:id=>this.inspectMap(id)});
     this.available=/^https?:$/.test(location.protocol);
     this.loopback=this.available&&onlineLoopbackHost(location.hostname);
     this.elements={lobby:onlineEl('onlineLobby'),status:onlineEl('onlineStatus'),error:onlineEl('onlineError'),create:onlineEl('onlineCreate'),join:onlineEl('onlineJoin'),roomInput:onlineEl('onlineRoomInput'),ready:onlineEl('onlineReady'),retry:onlineEl('onlineRetry'),invite:onlineEl('onlineInvite'),copy:onlineEl('onlineCopy'),badge:onlineEl('onlineBadge')};
@@ -31,10 +41,11 @@ export class OnlineUI{
     this.render();
   }
   open(){
-    if(!this.elements.lobby.classList.contains('show'))this.previousFocus=document.activeElement;
+    const opening=!this.elements.lobby.classList.contains('show');
+    if(opening)this.previousFocus=document.activeElement;
     this.elements.lobby.classList.add('show');this.elements.lobby.setAttribute('aria-hidden','false');
     this.render();
-    requestAnimationFrame(()=>{const target=this.roomState?this.elements.ready:this.elements.create;if(!target.disabled)target.focus();else onlineEl('onlineLeave').focus();});
+    if(opening)requestAnimationFrame(()=>{const target=this.roomState?onlineEl('onlineTitle'):this.elements.create;if(!target.disabled)target.focus();else onlineEl('onlineLeave').focus();});
   }
   close(){
     const wasOpen=this.elements.lobby.classList.contains('show');
@@ -67,14 +78,41 @@ export class OnlineUI{
   }
   reset(){
     this.roomState=null;this.status='idle';this.seat=null;this.playing=false;this.latency=null;this.invite='';
+    this.mapInspected=EXPEDITION_START_ID;this.briefing=false;
     this.localInvite=false;this.secondOpening=false;clearTimeout(this.secondTimer);onlineEl('onlineLocalTest').checked=false;
-    this.elements.invite.value='';this.elements.status.textContent='Создайте комнату или откройте приглашение напарника.';this.setError('');this.render();this.updateBadge();
+    this.elements.invite.value='';this.elements.status.textContent='';this.setError('');this.render();this.updateBadge();
+  }
+  inspectMap(nodeId){
+    if(this.roomState?.phase!=='waiting'||!(this.actOne?getActNode(nodeId):getRunNode(nodeId)))return false;
+    this.mapInspected=nodeId;this.renderMap();return true;
+  }
+  renderMap(){
+    if(this.actOne){
+      this.map.update(null,this.mapInspected);
+      const n=getActNode(this.mapInspected),r=this.mapRefs;
+      r.DetailKicker.textContent=JOURNEY_KINDS[n.kind]+' · '+n.n+'/12';
+      r.DetailTitle.textContent=n.name;r.DetailDescription.textContent=n.description;
+      r.DetailState.textContent=n.consequence;
+      return;
+    }
+    this.map.update({mode:'intro',inspectedNodeId:this.mapInspected});
+    const node=getRunNode(this.mapInspected);
+    paintExpeditionInspection(this.mapRefs,node,{state:getExpeditionNodeState(node.id,{mode:'intro'}),intro:true});
   }
   render(){
     const hasRoom=!!this.roomState,players=this.roomState?.players??[];
+    const briefing=hasRoom&&this.roomState.phase==='waiting';
+    this.elements.lobby.classList.toggle('has-map',briefing);
+    onlineEl('onlineMapIntro').hidden=!briefing;
+    onlineEl('onlineTitle').textContent=briefing?'Путь домой':this.roomState?.phase==='paused'?'Связь с экипажем':'Игра по сети';
+    if(briefing){
+      this.renderMap();
+      if(!this.briefing&&this.elements.lobby.classList.contains('show'))onlineEl('onlineTitle').focus({preventScroll:true});
+    }
+    this.briefing=briefing;
     const connected=this.status==='connected',busy=['connecting','reconnecting'].includes(this.status);
     const localTest=this.roomState?.localTest===true;
-    onlineEl('onlineEntry').hidden=hasRoom;
+    onlineEl('onlineEntry').hidden=hasRoom||!this.available;
     onlineEl('onlineInRoom').hidden=!hasRoom;
     onlineEl('onlineServerNote').hidden=this.available;
     onlineEl('onlineLocalTestOption').hidden=!this.loopback;
@@ -99,12 +137,12 @@ export class OnlineUI{
       const el=onlineEl('onlinePlayer'+i),player=players[i];
       el.classList.toggle('connected',!!player?.connected);el.classList.toggle('ready',!!player?.ready);el.classList.toggle('self',this.seat===i);
       el.querySelector('strong').textContent=ONLINE_HERO_NAMES[i]+(this.seat===i?' — вы':'');
-      el.querySelector('span').textContent=!player?.connected?'Ждём игрока':player.ready?'Готов к операции':'Подключён';
+      el.querySelector('span').textContent=!player?.connected?'Ждём игрока':player.ready?'Готов к экспедиции':'Подключён';
     }
-    let hint='Оба игрока нажимают «Я готов». Затем операция начинается.';
-    if(this.roomState?.phase==='paused')hint=!both?'Операция на паузе. Ждём возвращения напарника.':!bothFocused?'Операция на паузе. Оба игрока должны вернуться в окно игры.':'Операция на паузе. Продолжите, когда оба будете готовы.';
+    let hint='Подтвердите готовность вдвоём — начнём у места крушения.';
+    if(this.roomState?.phase==='paused')hint=!both?'Экспедиция на паузе. Ждём возвращения напарника.':!bothFocused?'Экспедиция на паузе. Оба игрока должны вернуться в окно игры.':'Экспедиция на паузе. Можно продолжать.';
     onlineEl('onlineRoomHint').textContent=hint;
-    onlineEl('onlineRole').textContent=this.seat===null?'Два игрока · одна операция':`Вы — ${ONLINE_HERO_NAMES[this.seat]}`;
+    onlineEl('onlineRole').textContent=this.seat===null?'':`Вы — ${ONLINE_HERO_NAMES[this.seat]}`;
     this.updateBadge();
   }
   updateBadge(){

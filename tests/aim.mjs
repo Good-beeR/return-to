@@ -1,7 +1,7 @@
 // End-to-end control and preview checks: commands change orientation, then the
 // real projectile sweep must agree with the static risk shown by the preview.
 import assert from 'node:assert/strict';
-import { Simulation } from '../src/simulation.js';
+import { Simulation } from './support/combat-simulation.mjs';
 import { Input } from '../src/input.js';
 import { CFG } from '../src/config.js';
 import { shotAssist, resolvedAimDirection } from '../src/aim.js';
@@ -54,7 +54,7 @@ test('Первый реальный объект закрывает союзни
   for(const target of ['hero','core']){
     const {s,h,ally}=fixture();const body=target==='hero'?ally:s.core;body.x=4;body.z=0;
     s.walls=[{x:2,z:0,hw:.15,hd:1}];const trace=s.releaseTrace(h);
-    assert.equal(trace.kind,'wall');assert.equal(trace.risk,null);flight(s,h);assert.equal(s.team.hp,100);assert.equal(s.core.hp,100);
+    assert.equal(trace.kind,'wall');assert.equal(trace.risk,null);flight(s,h);assert(s.heroes.every(hero=>hero.hp===hero.maxHp));assert.equal(s.core.hp,100);
   }
   const {s,h}=fixture();s.core.x=5;s.core.z=0;const e=s.addEnemy('shooter',2,0);
   const trace=s.releaseTrace(h);assert.equal(trace.kind,'enemy');assert.equal(trace.risk,null);
@@ -63,7 +63,7 @@ test('Первый реальный объект закрывает союзни
 test('Бомба в близкую стену предупреждает о взрыве и действительно ранит выпускающего',()=>{
   const {s,h}=fixture('bomb');s.walls=[{x:1.2,z:0,hw:.1,hd:2}];
   const trace=s.releaseTrace(h);assert.equal(trace.kind,'wall');assert.equal(trace.risk,'blast');
-  flight(s,h);assert.equal(s.team.hp,100-CFG.team.bombDamage);assert(h.stun>0);
+  flight(s,h);assert.equal(h.hp,h.maxHp-CFG.team.bombDamage);assert.equal(s.heroes[1].hp,s.heroes[1].maxHp);assert(h.stun>0);
 });
 test('Подсказка контейнера видит реактор за разрушаемой перегородкой и обычным врагом',()=>{
   const {s,h}=fixture('barrel');s.core.x=5;s.core.z=0;s.walls=[{x:2,z:0,hw:.1,hd:1,breakable:true}];
@@ -74,7 +74,7 @@ test('Подсказка контейнера видит реактор за р�
 test('Подсказка бомбы учитывает оставшийся запал и союзника сбоку от точки взрыва',()=>{
   const {s,h,ally}=fixture('bomb');h.slot.fuse=.1;ally.x=5.5;ally.z=2;
   const trace=s.releaseTrace(h);assert.equal(trace.risk,'blast');assert(trace.length<6);
-  flight(s,h);assert.equal(s.team.hp,100-CFG.team.bombDamage);assert(ally.stun>0);
+  flight(s,h);assert.equal(ally.hp,ally.maxHp-CFG.team.bombDamage);assert.equal(h.hp,h.maxHp);assert(ally.stun>0);
 });
 test('Start геймпада опрашивается в паузе, не повторяется при удержании и не меняет фазу внутри commands',()=>{
   const oldNav=Object.getOwnPropertyDescriptor(globalThis,'navigator');

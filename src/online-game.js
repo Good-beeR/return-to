@@ -3,21 +3,30 @@ import { OnlineUI } from './online-ui.js';
 import { applyState } from './net-state.js';
 import { $ } from './ui.js';
 import { clamp } from './math.js';
+import { createNeutralControlCommand, normalizeControlCommand, filterControlCommand } from './control-policy.js';
 
 // On separate computers both keyboard layouts operate only the assigned seat.
 // This does not change the local two-player Input mapping.
 export function onlineCommand(commands){
   const [a={},b={}]=commands;
-  return {mx:clamp((a.mx||0)+(b.mx||0),-1,1),mz:clamp((a.mz||0)+(b.mz||0),-1,1),
+  const abilityContext=[a,b].find(command=>command.abilityPressed&&command.abilityMovement);
+  return normalizeControlCommand({mx:abilityContext?abilityContext.abilityMovement.mx:clamp((a.mx||0)+(b.mx||0),-1,1),
+    mz:abilityContext?abilityContext.abilityMovement.mz:clamp((a.mz||0)+(b.mz||0),-1,1),
     turn:clamp((a.turn||0)+(b.turn||0),-1,1),aim:a.aim||b.aim||null,
-    catch:!!(a.catch||b.catch),catchPressed:!!(a.catchPressed||b.catchPressed)};
+    catch:!!(a.catch||b.catch),catchPressed:!!(a.catchPressed||b.catchPressed),
+    abilityPressed:!!(a.abilityPressed||b.abilityPressed),
+    interactPressed:!!(a.interactPressed||b.interactPressed),supportPressed:!!(a.supportPressed||b.supportPressed)})??createNeutralControlCommand();
 }
+
+const policyFor=sim=>sim.getControlPolicy?.()??{move:sim.phase==='combat',aim:sim.phase==='combat',combat:sim.phase==='combat',interact:false,support:false};
+const inputEnabled=sim=>Object.values(policyFor(sim)).some(Boolean);
+const hasEdge=command=>command.catchPressed||command.abilityPressed||command.interactPressed||command.supportPressed;
 
 export class OnlineGame{
   constructor(game){
-    this.game=game;this.client=new NetworkClient();this.panel=new OnlineUI();
-    this.active=false;this.started=false;this.epoch=null;this.lastTick=-1;
-    this.receivedAt=0;this.snapshotStep=.05;this.sendT=0;this.pendingPress=false;
+    this.game=game;this.client=new NetworkClient();this.panel=new OnlineUI({actOne:game.sim.actOne});
+    this.active=false;this.started=false;this.epoch=null;this.lastTick=-1;this.lastStateSeq=-1;
+    this.receivedAt=0;this.snapshotStep=.05;this.sendT=0;this.clearPending();
     this.roomState=null;this.helpPaused=false;this.pendingPause=false;this.controlEpoch=null;
     this.foreground=!document.hidden&&document.hasFocus();this.localTest=false;this.inputTimer=null;
     this.pauseCopy={title:document.querySelector('#pause h2')?.textContent,
@@ -35,18 +44,26 @@ export class OnlineGame{
     this.client.onPong=ms=>this.panel.setLatency(ms);
   }
   unlockAudio(){this.game.audio.init();this.game.audio.resume();}
+  clearPending(worldOnly=false){
+    this.pendingActions=worldOnly?(this.pendingActions||[]).map(command=>({...command,interactPressed:false,supportPressed:false})).filter(hasEdge):[];
+    this.worldPressed=false;
+    this.pendingPress=this.pendingActions.some(command=>command.catchPressed);
+    this.pendingAbility=this.pendingActions.some(command=>command.abilityPressed);
+    this.pendingInteract=this.pendingActions.some(command=>command.interactPressed);
+    this.pendingSupport=this.pendingActions.some(command=>command.supportPressed);
+  }
   prepare(){
     this.stopInputPump();
-    this.active=true;this.started=false;this.epoch=null;this.lastTick=-1;this.roomState=null;
-    this.sendT=0;this.pendingPress=false;this.helpPaused=false;this.pendingPause=false;this.controlEpoch=null;
+    this.active=true;this.started=false;this.epoch=null;this.lastTick=-1;this.lastStateSeq=-1;this.roomState=null;
+    this.sendT=0;this.clearPending();this.helpPaused=false;this.pendingPause=false;this.controlEpoch=null;
     this.panel.reset();
     this.foreground=!document.hidden&&document.hasFocus();this.localTest=false;
     const {game}=this;game.input.clear();game.input.active=false;game.hideArt();
-    game.phase='menu';game.acc=0;game.hitstop=0;game.endShown=false;game.restartT=0;
+    game.phase='menu';game.acc=0;game.endShown=false;game.restartT=0;
     for(const id of ['menu','pause','end'])$(id).classList.remove('show');
     $('hud').style.display='none';this.panel.open();
   }
-  create(options={}){this.unlockAudio();this.prepare();this.localTest=options.localTest===true;this.client.create(options);}
+  create(options={}){this.unlockAudio();this.prepare();this.localTest=options.localTest===true;this.client.create({...options,actOne:this.game.sim.actOne});}
   join(room){this.prepare();this.client.join(room);}
   welcome(packet){
     if(!this.active)return;
@@ -67,14 +84,20 @@ export class OnlineGame{
     }
   }
   error(error){
-    this.panel.setError(error.message||'Не удалось подключиться к комнате.');
+    const message=error.message||'Не удалось подключиться к комнате.';
+    this.panel.setError(message);
     if(this.active&&!this.started)this.panel.open();
+    else if(this.active&&this.client.connected)this.game.ui?.toast?.(message,false,3,{title:'ЭКСПЕДИЦИЯ'});
   }
   acceptControls(packet){
     if(!Number.isSafeInteger(packet.controlEpoch))return true;
     if(this.controlEpoch!==null&&packet.controlEpoch<this.controlEpoch)return false;
     if(packet.controlEpoch!==this.controlEpoch){
-      this.controlEpoch=packet.controlEpoch;this.game.input.clear();this.pendingPress=false;this.sendT=0;
+      const liveBoundary=packet.controlReset==='world'&&this.controlEpoch!==null;
+      this.controlEpoch=packet.controlEpoch;
+      if(liveBoundary)this.game.input.clearWorldActions?.();else this.game.input.clear();
+      this.clearPending(liveBoundary);
+      if(!liveBoundary)this.sendT=0;
     }
     return true;
   }
@@ -96,35 +119,41 @@ export class OnlineGame{
     if(!this.active||!packet.state||!this.acceptControls(packet))return;
     const newEpoch=packet.epoch!==this.epoch;
     if(!newEpoch&&packet.tick<this.lastTick)return;
-    const freshEvents=newEpoch||packet.tick>this.lastTick;
-    const {game}=this,previousTick=this.lastTick,previousRoom=game.sim.room;
+    const sequenced=Number.isSafeInteger(packet.stateSeq);
+    if(!newEpoch&&sequenced&&packet.stateSeq<(this.lastStateSeq??-1))return;
+    // Route commands can commit several snapshots at the same simulation tick.
+    // The sequence orders those state changes without introducing another clock.
+    const freshEvents=newEpoch||(sequenced?packet.stateSeq>(this.lastStateSeq??-1):packet.tick>this.lastTick);
+    const {game}=this,previousTick=this.lastTick,previousRoom=game.sim.room,
+      previousPhase=game.sim.phase,previousVersion=game.sim.roomVersion,
+      previousOperation=game.sim.operation?{phase:game.sim.operation.phase,revision:game.sim.operation.revision}:null;
     if(newEpoch){
-      this.epoch=packet.epoch;this.lastTick=-1;this.helpPaused=false;
+      this.epoch=packet.epoch;this.lastTick=-1;this.lastStateSeq=-1;this.helpPaused=false;
       this.suppressHelp=true;game.ui.reset();this.suppressHelp=false;game.renderer.resetEffects();
       game.renderer.builtVersion=-1;game.endShown=false;game.restartT=0;
-      game.input.clear();this.pendingPress=false;this.sendT=0;
+      game.input.clear();this.clearPending();this.sendT=0;
     }
     const canInterpolate=!newEpoch&&packet.state.room===previousRoom&&packet.tick>previousTick;
     applyState(game.sim,packet.state,{interpolate:canInterpolate,fromAlpha:canInterpolate?this.alpha(performance.now()):1});
+    game.syncSimulationPhase?.(previousPhase,previousVersion,previousOperation);
     if(canInterpolate)this.snapshotStep=clamp((packet.tick-previousTick)/60,1/60,.15);
     game.sim.renderDt=this.snapshotStep;
     this.receivedAt=performance.now();this.lastTick=packet.tick;
+    if(sequenced)this.lastStateSeq=packet.stateSeq;
     if(freshEvents&&packet.events?.length)game.dispatch(packet.events);
-    // Effects may request local hitstop; the authoritative clock never stops for it.
-    game.hitstop=0;
     if(packet.phase==='playing')this.showPlaying();
     else if(packet.phase==='paused')this.showPause();
     if((game.sim.phase==='victory'||game.sim.phase==='defeat')&&game.sim.endDelay<=0&&!game.endShown){
       game.showEnd(game.sim.phase==='victory');this.panel.setPlaying(true);
-      if(this.client.seat!==0)$('btnAgain').title='Операцию перезапускает создатель комнаты';
+      if(this.client.seat!==0)$('btnAgain').title='Экспедицию перезапускает создатель комнаты';
     }
   }
   showPlaying(){
     const {game}=this;
     if(game.endShown||this.pendingPause)return;
     const changed=game.phase!=='playing';
-    if(changed){game.input.clear();this.pendingPress=false;this.sendT=0;game.acc=0;game.lastT=performance.now();}
-    this.started=true;game.phase='playing';game.input.active=this.foreground;
+    if(changed){game.input.clear();this.clearPending();this.sendT=0;game.acc=0;game.lastT=performance.now();}
+    this.started=true;game.phase='playing';game.input.active=this.foreground&&inputEnabled(game.sim);
     this.startInputPump();
     for(const id of ['menu','pause','end'])$(id).classList.remove('show');
     // A teammate can resume while our help is open. Close it without sending a second resume.
@@ -132,12 +161,12 @@ export class OnlineGame{
       this.helpPaused=false;this.suppressHelp=true;game.ui.toggleHelp(false);this.suppressHelp=false;
     }
     $('hud').style.display='block';this.panel.setPlaying(true);
-    if(changed){if(this.foreground)game.audio.resume();game.audio.room=game.sim.room;}
+    if(changed){if(this.foreground)game.audio.resume();game.audio.room=game.sim.getLevel?.()?.theme??0;}
   }
   freeze(){
     this.stopInputPump();
     const {game}=this;game.input.clear();game.input.active=false;
-    this.pendingPress=false;this.sendT=0;game.acc=0;game.hitstop=0;game.restartT=0;
+    this.clearPending();this.sendT=0;game.acc=0;game.restartT=0;
     if(this.started)game.phase='paused';
     game.audio.suspend();
   }
@@ -153,7 +182,7 @@ export class OnlineGame{
     const title=document.querySelector('#pause h2');
     if(title)title.textContent=both?'Общая пауза':'Связь с напарником прервана';
     const sub=document.querySelector('#pause .pause-sub');
-    if(sub)sub.textContent=!both?'Бой остановлен. Ждём возвращения второго игрока.':!focused?'Оба игрока должны вернуться в окно игры.':'Оба игрока подключены. Можно продолжать.';
+    if(sub)sub.textContent=!both?'Экспедиция остановлена. Ждём возвращения второго игрока.':!focused?'Оба игрока должны вернуться в окно игры.':game.sim.phase==='route'?'Маршрут и добыча сохранены. После продолжения оба подтвердите отправление.':'Оба игрока подключены. Можно продолжать.';
     if($('controlsHelp').hidden)$('pause').classList.add('show');
   }
   pause(){
@@ -164,7 +193,7 @@ export class OnlineGame{
   resume(){
     if(!this.active)return;
     if(!this.client.connected||!this.roomState?.players?.every(p=>p.connected)||!this.localTest&&this.roomState.players.some(p=>p.foreground===false))return;
-    this.game.input.clear();this.pendingPress=false;this.client.setPaused(false);
+    this.game.input.clear();this.clearPending();this.client.setPaused(false);
   }
   help(show){
     if(this.suppressHelp)return;
@@ -178,42 +207,63 @@ export class OnlineGame{
     }
   }
   restart(){
-    if(this.client.seat!==0){this.game.ui.toast('Операцию перезапускает создатель комнаты.',false,2);return;}
-    this.game.input.clear();this.pendingPress=false;this.client.restart();
+    if(this.client.seat!==0){this.game.ui.toast('Экспедицию перезапускает создатель комнаты.',false,2);return;}
+    this.game.input.clear();this.clearPending();this.client.restart();
+  }
+  expedition(command){
+    if(!this.active||!this.client.connected||this.pendingPause||this.roomState?.phase!=='playing'||this.game.sim.phase!=='route')return false;
+    this.game.input.clear();this.clearPending();
+    return this.client.expedition(command);
   }
   frame(pads,rdt){
     // Called by a fixed input timer; rendering never consumes network input.
     if(!this.active||this.foreground===false||this.pendingPause||!this.client.connected||this.roomState?.phase!=='playing'||this.game.phase!=='playing')return;
-    const command=onlineCommand(this.game.input.commands(pads));
-    this.pendingPress||=command.catchPressed;this.sendT+=rdt;
+    const policy=policyFor(this.game.sim),enabled=Object.values(policy).some(Boolean);
+    // The timer remains alive during arrival, departure and route choice.
+    // Those neutral packets maintain liveness without reading disabled inputs.
+    const command=filterControlCommand(enabled?onlineCommand(this.game.input.commands(pads)):createNeutralControlCommand(),policy);
+    if(!enabled)this.clearPending();
+    this.pendingActions??=[];
+    const worldPressed=command.interactPressed||command.supportPressed||command.abilityPressed;
+    if(hasEdge(command)||this.worldPressed&&!worldPressed)this.pendingActions.push({...command,aim:command.aim?{...command.aim}:null});
+    this.worldPressed=worldPressed;
+    this.sendT+=rdt;
     if(this.sendT>=1/60){
-      command.catchPressed=this.pendingPress;
-      this.client.sendInput(command);this.pendingPress=false;this.sendT%=1/60;
+      const action=this.pendingActions.shift();
+      // Preserve each press's aim, even if a later pump observes a different
+      // stick direction. A quick release still updates the held button state.
+      this.client.sendInput(action?{...action,catch:command.catch}:command);
+      this.sendT%=1/60;
     }
+    this.pendingPress=this.pendingActions.some(action=>action.catchPressed);
+    this.pendingAbility=this.pendingActions.some(action=>action.abilityPressed);
+    this.pendingInteract=this.pendingActions.some(action=>action.interactPressed);
+    this.pendingSupport=this.pendingActions.some(action=>action.supportPressed);
   }
   startInputPump(){
     if(this.inputTimer!==null&&this.inputTimer!==undefined)return;
     this.inputTimer=setInterval(()=>{
       if(this.foreground===false)return;
-      this.frame(this.game.input.pollGamepads(),1/60);
+      this.frame(inputEnabled(this.game.sim)?this.game.input.pollGamepads():[],1/60);
     },1000/60);
   }
   stopInputPump(){clearInterval(this.inputTimer);this.inputTimer=null;}
   setForeground(foreground){
     if(!this.active||this.foreground===!!foreground)return;
-    this.foreground=!!foreground;this.game.input.clear();this.pendingPress=false;this.sendT=0;
+    this.foreground=!!foreground;this.game.input.clear();this.clearPending();this.sendT=0;
     this.client.setPresence(this.foreground);
     if(!this.foreground){
       this.game.input.active=false;this.game.audio.suspend();
       if(!this.localTest&&this.game.phase==='playing')this.pause();
     }else if(this.roomState?.phase==='playing'&&this.game.phase==='playing'&&!this.pendingPause){
-      this.game.input.active=true;this.game.audio.resume();this.startInputPump();
+      this.game.input.active=inputEnabled(this.game.sim);this.game.audio.resume();this.startInputPump();
     }
   }
   alpha(now){return clamp((now-this.receivedAt)/(this.snapshotStep*1000),0,1);}
   leave(){
-    this.active=false;this.started=false;this.roomState=null;this.epoch=null;this.pendingPause=false;this.controlEpoch=null;
+    this.active=false;this.started=false;this.roomState=null;this.epoch=null;this.lastStateSeq=-1;this.pendingPause=false;this.controlEpoch=null;
     this.stopInputPump();this.localTest=false;
+    this.clearPending();
     this.client.leave();this.panel.close();this.panel.reset();this.game.ui.setOnlineSeat(null);
     const here=new URL(location.href);here.searchParams.delete('room');history.replaceState(null,'',here.href);
     $('btnResume').disabled=false;$('btnResume').textContent='Продолжить';

@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Return to Sender · Художественный план</title>
+<style>
+@font-face{font-family:Russo;src:url(../vendor/fonts/russo-one-cyrillic-400-normal.woff2);unicode-range:U+0400-04FF}
+@font-face{font-family:Russo;src:url(../vendor/fonts/russo-one-latin-400-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:Rubik;src:url(../vendor/fonts/rubik-cyrillic-400-normal.woff2);unicode-range:U+0400-04FF}
+@font-face{font-family:Rubik;src:url(../vendor/fonts/rubik-latin-400-normal.woff2);unicode-range:U+0000-00FF}
+*{box-sizing:border-box}
+:root{--ink:#17111f;--cream:#f4e8d0;--paper:#f8eedc;--orange:#ffb437;--cyan:#27cbe4;--muted:#c7bdd0;--line:#50455b;--panel:#2b2337}
+body{margin:0;color:var(--cream);background:var(--ink);font:17px/1.53 Rubik,Arial,sans-serif}
+main,header,footer{width:min(1200px,91vw);margin:auto}
+header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+header,footer{padding:24px 0}
+header,.over,.num,th,.cap,footer{font:400 12px/1.45 Russo,Arial,sans-serif;letter-spacing:.085em;text-transform:uppercase}
+a{color:inherit;text-underline-offset:.2em}
+a:hover,a:focus-visible{color:var(--orange)}
+section{padding:50px 0;border-top:1px solid var(--line)}
+h1,h2,h3,b,strong,.data,summary{font-family:Russo,Arial,sans-serif;font-weight:400}
+h1,h2,h3,p,figure,ul,ol{margin:0}
+h1{font-size:clamp(39px,5.55vw,78px);line-height:1;letter-spacing:-.037em;margin:19px 0 23px}
+h2{font-size:clamp(28px,3.2vw,45px);line-height:1.12;letter-spacing:-.02em;margin:10px 0 24px}
+h3{font-size:21px;line-height:1.25;margin:0 0 10px}
+p+p,li+li{margin-top:11px}
+.over,.num,.gold,header a{color:var(--orange)}
+.dim,.cap,figcaption,footer,small{color:var(--muted)}
+.hero,.split,.thirds,.halves{display:grid;align-items:start;gap:32px}
+.hero{grid-template-columns:1.15fr 1fr;align-items:center}
+.hero p{font-size:clamp(17px,1.42vw,20px);max-width:57ch}
+.split{grid-template-columns:minmax(0,1.85fr) minmax(312px,1fr)}
+.thirds{grid-template-columns:repeat(3,1fr)}
+.halves{grid-template-columns:1fr 1fr}
+svg{display:block;width:100%;height:auto;font-family:Russo,Arial,sans-serif}
+.art{border:2px solid #0e0916;box-shadow:0 5px 0 #0e0916;border-radius:12px;background:#1e1729}
+.row{margin-bottom:14px}
+figcaption,small{font-size:14px;line-height:1.48}
+figcaption{margin-top:14px}
+.compare{min-width:0}
+.compare input{position:absolute;width:1px;height:1px;opacity:0}
+.compare label{font:400 15px/1.45 Russo,Arial,sans-serif;display:inline-block;padding:8px 17px;border-radius:7px;cursor:pointer;background:var(--panel);color:var(--muted);margin:0 4px 15px 0}
+#old:checked~label[for=old],#draft:checked~label[for=draft]{background:var(--orange);color:var(--ink)}
+#old:focus-visible~label[for=old],#draft:focus-visible~label[for=draft]{outline:3px solid white;outline-offset:3px}
+#old:checked~svg .draft,#draft:checked~svg .old{display:none}
+.data{font-size:clamp(38px,4vw,56px);line-height:1;color:var(--orange)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:16px 0;font-size:16px}
+td,th{padding:10px 0;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:11px;color:var(--muted)}
+td:last-child,th:last-child{text-align:right}
+.callout{border-left:4px solid var(--orange);background:var(--panel);padding:17px 22px;margin-top:27px}
+.sub{margin:28px 0 16px}
+.paper{background:var(--paper);color:#281c30;padding:clamp(20px,3vw,40px);border-radius:8px;box-shadow:0 6px 0 #080610;margin-bottom:37px}
+.paper .over,.paper .num{color:#8e420c}
+.paper small,.paper figcaption{color:#615164}
+.paper h2{margin-bottom:16px}
+.palette{display:grid;grid-template-columns:repeat(7,1fr);margin:22px 0 13px;gap:5px}
+.palette span{font-size:14px;line-height:1.34}
+.palette span:before{content:'';display:block;background:var(--c);height:37px;margin-bottom:8px;border:1px solid #17111f42;border-radius:5px}
+.palette code{font-size:12px;display:block;margin-top:3px;color:#625568}
+ol{list-style:none;padding:0}
+.plan li{display:grid;grid-template-columns:36px 1.15fr 2fr 1.65fr;gap:18px;border-top:1px solid var(--line);padding:18px 0;margin:0}
+.plan h3{margin:0;font-size:18px}
+.plan .num{font-size:18px}
+.plan .check{margin:0;color:var(--muted)}
+.plan .check:before{content:'◇ ';color:#a8ef34}
+details{margin-top:18px}
+summary{cursor:pointer;color:var(--orange)}
+details p{font-size:15px;margin-top:15px;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line)}
+@media(max-width:900px){.hero,.split{grid-template-columns:1fr}.hero svg{max-width:560px;margin:0 auto}.thirds{grid-template-columns:1fr}.plan li{grid-template-columns:34px 1fr}.plan li p{grid-column:2}.plan li{gap:8px 15px}.palette{grid-template-columns:repeat(4,1fr);gap:14px 6px}}
+@media(max-width:620px){.halves{grid-template-columns:1fr}section{padding:32px 0}.halves,.thirds{gap:22px}body{font-size:16px}.palette{grid-template-columns:repeat(3,1fr)}.art{border-radius:6px}.cap{font-size:10px}.compare label{font-size:13px;padding:8px 11px}.paper{padding:18px}.paper h2{font-size:25px}table{font-size:14px}}
+@media print{body{background:white;color:#21182c;font-size:11pt}main,header,footer{width:100%}section{padding:20px 0}.dim,.cap,figcaption,footer,small,.plan .check,th{color:#4b4051}section,.paper,figure,.plan li,.thirds,.halves{break-inside:avoid}*{print-color-adjust:exact}.callout{background:#eee6db}.gold,.over,.num,.data,summary,header a{color:#934209}.compare label,details{display:none}.art,.paper{box-shadow:none}}
+</style>
+</head>
+<body>
+<header id="top"><span>Return to Sender &nbsp; / &nbsp; Salvage 2.5</span><span class="dim">Художественный план · 14.12.2026</span><a href="#plan">Этапы работы ↓</a></header>
+<main>
+<section class="hero">
+<div><div class="over">Арт-дирекция &nbsp; / &nbsp; Предложение</div>
+<h1>Свалка в сумерках.<br><span class="gold">Живые роботы.</span></h1>
+<p>Представь тёмный двор из спрессованного металла. На настиле горит тёплая лампа сборщика. Атлас резко тормозит, антенна ещё движется. Через мгновение вспышка переводит взгляд на Вектора. Даже со спины понятно, кто поймал заряд и кто сейчас ответит.</p>
+</div>
+<svg viewBox="0 0 540 310" role="img" aria-label="Эскиз акцентов. Антенна Атласа отстаёт при движении вправо, затем отклоняется вперёд при остановке.">
+<defs>
+<pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.7" fill="#c19ac4" opacity=".27"/></pattern>
+<g id="atlas" stroke="#150f21" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cy="66" rx="49" ry="12" fill="#151020" stroke="none"/>
+<path d="M-27 49L-30 62H-9L-4 49M10 49L14 62H33L28 45" fill="#5f526c"/>
+<rect x="-36" y="-3" width="73" height="58" rx="24" fill="#b9690e"/>
+<path d="M-29 10Q-39 44-1 45Q39 46 32 7" fill="#ffae1f"/>
+<circle cx="13" cy="33" r="19" fill="#91522b"/><circle cx="13" cy="33" r="11" fill="#30273e" stroke-width="3"/>
+<circle cx="-38" cy="34" r="11" fill="#f4e8d0"/><circle cx="40" cy="30" r="10" fill="#f4e8d0"/>
+<path d="M-42 -23 Q-42 -62 -1 -64 Q44 -63 44 -25 Q46 12 4 14 Q-41 15 -42 -23" fill="#c4a59e"/>
+<path d="M-41 -27Q-36 -61 0 -62Q40 -61 43 -27Q44 5 1 5Q-39 1 -41 -27" fill="#fff1d2" stroke="none"/>
+<path d="M-43 -39Q-31 -72 0 -68Q32 -69 43 -40Q12 -29 -43 -39" fill="#ffae1f"/>
+<path d="M-27 -50Q-14 -61 3 -60" fill="none" stroke="#ffedac" stroke-width="4"/>
+<rect x="-23" y="-31" width="62" height="34" rx="16" stroke="none" fill="#1d1533"/>
+<circle cx="-38" cy="-16" r="11" fill="#776781"/><circle cx="-38" cy="-16" r="5" fill="#ffae1f" stroke="none"/>
+</g>
+<g id="ant" stroke="#150f21" stroke-width="6"><path d="M0 0V-35"/><path d="M0 -3V-32" stroke="#cbc0d2" stroke-width="2.8"/><circle cy="-36" r="8" fill="#ffcb46" stroke-width="4"/></g>
+<g id="eyes" fill="#fffaf0"><ellipse cx="-4" cy="-15" rx="7" ry="10"/><ellipse cx="22" cy="-15" rx="7" ry="10"/><g fill="#1d1533"><circle cx="-1" cy="-14" r="4.4"/><circle cx="25" cy="-14" r="4.4"/></g></g>
+</defs>
+<path d="M8 32L525 5L536 271L19 295Z" fill="#332840" stroke="#0d0915" stroke-width="5"/>
+<path d="M15 42L520 18L524 105L19 213Z" fill="url(#dots)"/>
+<path d="M14 220L530 165L534 268L20 292Z" fill="#54465c"/><path d="M278 20L237 281" stroke="#130d1d" stroke-width="9"/>
+<g transform="translate(149 159) rotate(7)"><use href="#atlas"/><use href="#ant" transform="translate(0 -66) rotate(-35)"/><use href="#eyes"/></g>
+<g transform="translate(379 155) rotate(-6)"><use href="#atlas"/><use href="#ant" transform="translate(0 -66) rotate(38)"/><path d="M-12 -20L4 -16M16 -16L30 -20" stroke="#fffaf0" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+<g stroke="#ffcf6a" stroke-linecap="round" stroke-width="4" fill="none"><path d="M48 143H82M24 161H68M65 190H84M432 53l10 -12M442 67l20 -4M439 82l12 6"/></g>
+<g fill="#f4e8d0" font-size="15" letter-spacing="2"><text x="50" y="261">РАЗГОН</text><text x="310" y="245">ТОРМОЖЕНИЕ</text></g>
+</svg>
+</section>
+<section>
+<div class="over">01 &nbsp; / &nbsp; Композиция</div>
+<h2>Вернуть героям место в кадре</h2>
+<div class="split">
+<figure class="compare" role="group" aria-label="Сравнение двух вариантов кадра">
+<input type="radio" name="frame" id="old"><input type="radio" name="frame" id="draft" checked>
+<label for="old">Сейчас · 614 px</label><label for="draft">Проба · 778 px</label>
+<svg class="art" viewBox="0 0 1280 720" role="img" aria-label="Схема кадра. Предложенная компоновка освобождает 100 пикселей по высоте. Таймер заряда перемещается сбоку от линии возврата.">
+<defs>
+<pattern id="tiles" width="246" height="134" patternUnits="userSpaceOnUse"><path d="M0 0H246M0 67H246M85 0V67M208 67V134" stroke="#181325" stroke-opacity=".23" stroke-width="2" fill="none"/></pattern>
+<radialGradient id="warm"><stop stop-color="#ffce6f" stop-opacity=".55"/><stop offset="1" stop-color="#fa9a4c" stop-opacity="0"/></radialGradient>
+<g id="box" stroke="#24192c" stroke-width="2"><rect x="-28" y="-19" width="56" height="44" rx="5" fill="#79504b"/><rect x="-28" y="-24" width="56" height="40" rx="4" fill="#ae8565"/><path d="M-15 -23V15M15 -23V15" stroke="#514053" stroke-width="6"/></g>
+<g id="floor">
+<rect x="-314" y="-175" width="628" height="350" fill="none" stroke="#937984" stroke-width="15"/><rect x="-307" y="-168" width="614" height="336" fill="url(#tiles)" stroke="#382e42" stroke-width="5"/>
+<path d="M-294 -139H294M-294 139H294" stroke="#e9b674" opacity=".24" stroke-dasharray="14 12" stroke-width="3"/>
+<use href="#box" x="-246" y="-129"/><use href="#box" x="251" y="-129"/><use href="#box" x="250" y="115"/>
+<g stroke="#19111f" stroke-width="2"><circle cx="0" cy="-107" r="13" fill="#d95235"/><path d="M-6 -104L0 -91L6 -104" fill="#ffb448"/>
+<rect x="-22" y="69" width="44" height="30" rx="7" fill="#e7d7bb"/><rect x="-14" y="78" width="28" height="14" rx="3" fill="#423448"/>
+<circle cx="0" cy="74" r="5" fill="#ffcd5c"/>
+<circle cx="-45" cy="69" r="14" fill="#ffae1f"/><circle cx="-45" cy="66" r="4" fill="#ffee99"/>
+<rect x="32" y="71" width="26" height="26" rx="6" fill="#27cbe4"/><path d="M45 73V88" stroke="#20567a" stroke-width="4"/></g>
+</g>
+<g id="piles" fill="#342b43" stroke="#1b1427" stroke-width="4">
+<path d="M0 85L88 86L87 58H136V20H198V45H235V625H158V652H67V564H0Z"/>
+<g fill="#4a3d54"><rect x="104" y="99" width="116" height="92" rx="11" transform="rotate(-9 155 140)"/><rect x="152" y="185" width="82" height="122" rx="12"/><rect x="77" y="300" width="115" height="133" rx="18" transform="rotate(9 140 360)"/><rect x="148" y="410" width="97" height="90" rx="8"/><rect x="91" y="495" width="116" height="112" rx="18" transform="rotate(-4 155 545)"/></g>
+<path d="M135 111L148 182M190 99L199 174M100 306L83 421M145 312L128 427M165 500L175 612" stroke="#30263f" stroke-width="10"/>
+</g>
+<g id="hudtitle" fill="#f4e8d0" font-size="18"><text x="32" y="47">01 / МЕСТО КРУШЕНИЯ</text><text x="1092" y="47">01 &nbsp; УГРОЗА</text><text x="1227" y="47">Ⅱ</text></g>
+<g id="health"><rect width="370" height="62" rx="10" x="455" y="12" fill="#30273e" stroke="#110c1b" stroke-width="3"/><g fill="#f4e8d0" font-size="18"><text x="472" y="39">СБОРЩИК &nbsp; 100</text><text x="658" y="39">КОМАНДА &nbsp; 76</text></g><path d="M473 56h150" stroke="#ffb437" stroke-width="8"/><path d="M660 56h113" stroke="#bce27d" stroke-width="8"/></g>
+<g id="operators" font-size="20" fill="#f4e8d0">
+<text x="43" y="636" fill="#ffae1f">01 &nbsp; АТЛАС</text><text x="226" y="636">38%</text>
+<text x="952" y="636" fill="#27cbe4">02 &nbsp; ВЕКТОР</text><text x="1174" y="636">100%</text>
+<path d="M44 651H137" stroke="#ffae1f" stroke-width="5"/><path d="M952 651H1220" stroke="#27cbe4" stroke-width="5"/>
+<text x="43" y="686" font-size="17">ТОРМОЗ &nbsp; / &nbsp; ГОТОВ</text><text x="952" y="686" font-size="17">R SHIFT &nbsp; / &nbsp; ВЫПУСК</text><text x="1221" text-anchor="end" y="686" fill="#27cbe4">2,5 с</text>
+</g>
+</defs>
+<g class="old">
+<rect width="1280" height="720" fill="#181221"/>
+<g fill="#574458"><rect x="244" y="202" width="797" height="329"/><rect x="281" y="97" width="697" height="103"/><use href="#box" x="199" y="155"/><use href="#box" x="199" y="442"/><use href="#box" x="1071" y="149"/><use href="#box" x="1071" y="464"/></g>
+<g transform="translate(640 365)"><rect x="-307" y="-168" width="614" height="336" fill="#695363"/><use href="#floor"/></g>
+<path d="M685 435V205" stroke="#6b9db3" stroke-width="2"/>
+<g fill="#30273e" stroke="#100b19" stroke-width="3"><rect x="16" y="13" width="229" height="112" rx="10"/><rect x="444" y="84" width="392" height="58" rx="10"/><rect x="601" y="377" width="167" height="52" rx="8"/><rect x="16" y="559" width="288" height="145" rx="10"/><rect x="925" y="559" width="339" height="145" rx="10"/><rect x="422" y="624" width="436" height="80" rx="10"/></g>
+<use href="#health"/><use href="#hudtitle"/><use href="#operators"/>
+<g fill="#eee2ce" font-size="17"><text x="32" y="78">Подкрепления 1 / 2</text><text x="32" y="106">Детали 0 / 2 · Лом 0</text><text x="615" y="398">Снаряд &nbsp; 2,5 с</text><text x="615" y="418" fill="#27cbe4">Выпустить</text>
+<text x="43" y="592">ЗАРЯДКА ПОЛЯ</text><text x="952" y="592">СНАРЯД &nbsp; / &nbsp; R SHIFT</text>
+<g text-anchor="middle"><text x="640" y="108">Перехват и ответ</text><text x="640" y="131">Общий щит готов</text><text x="640" y="656">Вектор, наведите линию</text><text x="640" y="685">R Shift — выпуск</text></g></g>
+</g>
+<g class="draft">
+<rect width="1280" height="720" fill="#211a2d"/>
+<use href="#piles"/><use href="#piles" transform="translate(1280 0) scale(-1 1)"/>
+<g transform="translate(640 359) scale(1.267)">
+<rect x="-307" y="-168" width="614" height="336" fill="#54495d"/><ellipse cy="82" rx="80" ry="66" fill="url(#warm)"/><use href="#floor"/>
+<path d="M45 67V-152" stroke="#251f34" stroke-width="5"/><path d="M45 67V-152" stroke="#75e8ff" stroke-width="2"/><path d="M39 -145V-156H51V-145" stroke="#90f5ff" stroke-width="2" fill="none"/>
+<g stroke="#fff1d2" stroke-width="2"><path d="M60 67L71 56M64 72L79 67"/></g>
+</g>
+<g fill="#2c2339" stroke="#100b19" stroke-width="3"><rect x="15" y="12" width="246" height="79" rx="10"/><rect x="1008" y="12" width="255" height="79" rx="10"/><rect x="341" y="12" width="598" height="79" rx="10"/><rect x="16" y="598" width="314" height="106" rx="10"/><rect x="925" y="598" width="339" height="106" rx="10"/><rect x="431" y="616" width="418" height="68" rx="10"/><rect x="731" y="444" width="82" height="37" rx="9" stroke="#27cbe4"/></g>
+<use href="#hudtitle"/><use href="#operators"/>
+<g fill="#f4e8d0" font-size="17"><text x="32" y="75">Подкрепления 1 / 2</text><text x="742" y="469" fill="#9ffcff" font-size="21">2,5 с</text>
+<text x="364" y="42" fill="#ffcf6a">СБОРЩИК 100</text><text x="521" y="42" fill="#c5e488">КОМАНДА 76</text><text x="720" y="42">ЩИТ ГОТОВ</text>
+<path d="M365 64H487" stroke="#ffb437" stroke-width="8"/><path d="M522 64H614" stroke="#bce27d" stroke-width="8"/>
+<text x="719" y="73">G &nbsp; / &nbsp; Enter</text><text x="640" y="658" text-anchor="middle" font-size="20">Вектор, наведите линию</text></g>
+</g>
+</svg>
+<figcaption>Переключи варианты, чтобы сравнить композицию при 1280 × 720. Масштаб пола расчётный. Объекты и панели показаны схематично. Полный набор подписей нужно проверить в игре.</figcaption>
+</figure>
+<div><div class="data">+27%</div><h3>к размеру деталей на экране</h3>
+<p>Если уменьшить суммарный резерв под интерфейс на 100 px, каждый предмет станет примерно на четверть крупнее при тех же границах поля.</p>
+<table><thead><tr><th>Кадр при 720p</th><th>Ширина пола</th></tr></thead><tbody>
+<tr><td>Экспедиция по сети</td><td>582 px</td></tr>
+<tr><td>За одним компьютером</td><td>614 px</td></tr>
+<tr class="gold"><td>Проба для локальной игры</td><td>778 px</td></tr>
+<tr><td>Обзор арен</td><td>850 px</td></tr>
+<tr><td>Референс «Сектор-7»</td><td>872 px</td></tr>
+</tbody></table>
+<small>Ортографическая проекция пола 24 × 16 по формулам камер. В пробе оставляем 108 px сверху и 136 px снизу вместо 166 и 178. Для сети отдельно проверяем строку соединения. На 1080p выигрыш скромнее, с 1203 до 1366 px.</small></div>
+</div>
+<p class="callout">В «Секторе-7» <b>модель героя увеличена ещё в 1,22 раза.</b> При 720p одинаковая деталь на голове там может быть примерно в 1,7 раза крупнее. Сначала проверим кадр. Если силуэт всё ещё теряется, увеличим цветную крышку, блик и кончик антенны, сохранив габариты корпуса и область столкновения.</p>
+</section>
+<section class="paper">
+<div class="over">02 &nbsp; / &nbsp; Мир и материал</div>
+<h2>Одна свалка, шесть силуэтов</h2>
+<p>Во всех шести планировках уже повторяются борта, настил и ящики. Разрозненность создают светлые крыши и отдельные стопки лома на пустом тёмном фоне. В «Секторе-7» лома местами больше, но он сливается в плотный край. Глаз сразу находит тёплый реактор. У нас эту роль может взять рабочая лампа сборщика.</p>
+<figure class="sub">
+<svg viewBox="0 0 990 181" role="img" aria-label="Слева разрозненные детали одинаковой яркости, справа затемнённый силуэт свалки, крупные батареи и пятно света на настиле">
+<defs>
+<g id="bale" stroke="#1b1326" stroke-width="2">
+<rect x="-32" y="-24" width="64" height="48" rx="6" fill="currentColor"/>
+<path d="M-31 -8L-15 -15L3 -11L17 -16L31 -9V9L8 4L-8 12L-31 6Z" fill="#180e28" opacity=".25" stroke="none"/>
+<path d="M-17 -23L-16 23M18 -23L17 23" stroke="#20182e" stroke-width="6"/>
+</g>
+<g id="cells" stroke="#17111f" stroke-width="3">
+<rect x="-17" y="-32" width="34" height="71" rx="7" fill="#44374c"/>
+<rect x="-13" y="-37" width="26" height="65" rx="10" fill="#bd8957"/>
+<path d="M-12 -21H12M-12 15H12" stroke="#69516a" stroke-width="6"/>
+<path d="M-5 -12V5" stroke="#efb970" stroke-linecap="round"/>
+</g>
+<g id="fence"><path d="M0 94H474V181H0Z" fill="#514359"/><path d="M0 98H474" stroke="#1c1427" stroke-width="14"/><path d="M0 94H474" stroke="#8a7488" stroke-width="10"/><path d="M0 139H474M98 105V139M322 105V139M203 139V181M436 139V181" stroke="#362c43" stroke-width="2"/></g>
+</defs>
+<rect width="474" height="181" rx="5" fill="#21192c"/><g color="#856676">
+<use href="#bale" transform="translate(48 59) rotate(7)"/><use href="#bale" transform="translate(164 50) rotate(-8)"/><use href="#bale" transform="translate(400 61) rotate(4)"/>
+<rect x="236" y="12" width="86" height="78" rx="7" fill="#9e8aa2" stroke="#130d1d" stroke-width="3"/><rect x="256" y="22" width="46" height="15" rx="4" fill="#48394d"/>
+</g><use href="#fence"/><use href="#box" x="416" y="136"/>
+<g transform="translate(516)">
+<rect width="474" height="181" rx="5" fill="#241b31"/>
+<path d="M0 93V40L25 39V13H105V30H141V55H308V32H353V12H422V27H474V95Z" fill="#3c3048"/>
+<g color="#493951">
+<use href="#bale" transform="translate(56 45) rotate(-6)"/><use href="#bale" transform="translate(123 65) rotate(10)"/><use href="#bale" transform="translate(352 56) rotate(6)"/><use href="#bale" transform="translate(412 43) rotate(-5)"/>
+</g>
+<g color="#564358"><use href="#bale" x="40" y="77"/><use href="#bale" x="102" y="86"/><use href="#bale" x="161" y="82"/><use href="#bale" x="312" y="89"/><use href="#bale" x="378" y="85"/><use href="#bale" x="440" y="76"/></g>
+<use href="#cells" x="197" y="52"/><use href="#cells" x="237" y="52"/><use href="#cells" x="277" y="52"/>
+<use href="#fence"/><use href="#box" x="416" y="136"/><ellipse cx="227" cy="145" rx="113" ry="36" fill="url(#warm)"/>
+<g transform="translate(227 145)" stroke="#17111f" stroke-width="3"><rect x="-33" y="-15" width="66" height="36" rx="8" fill="#d9b59a"/><path d="M-22 5H22" stroke-width="10"/><circle cy="-11" r="10" fill="#ffcf6a"/><circle cy="-11" r="5" fill="#fff9cd" stroke="none"/></g></g>
+</svg>
+<figcaption>Тональный эскиз. Слева каждый предмет привлекает внимание отдельно. Справа ритм батарей отличает склад, а самое светлое пятно указывает на машину. Приглушённый декор можно собрать из существующих деталей.</figcaption>
+</figure>
+<div class="thirds">
+<div><h3>Дальний план</h3><p>Объединить тюки в две-три группы разной высоты. Закрыть провалы силуэтом из простых форм. Снять обводку с дальнего ряда, сблизить свет и тень. Оставить просветы у въезда, выходов и трапа.</p></div>
+<div><h3>Пол и укрытия</h3><p>Сохранить сетку панелей. Смягчить швы в центре, углубить тени у бортов. На укрытии оставить крупную крышку, замок и широкую полосу. Мелкие швы и заклёпки запечь в общую текстуру. Проходы должны читаться по краю формы.</p></div>
+<div><h3>Герои и цель</h3><p>Сохранить три тона света. Проверить обводку крупного силуэта 1,8–2 px вместо базовых 1,45 px, дать светлый край голове. У пульта подсветить сам экран. Когда идёт работа, перекинуть тёплый акцент на лампу машины.</p></div>
+</div>
+<h3 class="sub">Палитра уже есть</h3>
+<div class="palette"><span style="--c:#17111f">Тушь<code>#17111F</code></span><span style="--c:#5a5360">Настил<code>#5A5360</code></span><span style="--c:#ffae1f">Атлас<code>#FFAE1F</code></span><span style="--c:#27cbe4">Вектор<code>#27CBE4</code></span><span style="--c:#ff463f">Угроза<code>#FF463F</code></span><span style="--c:#a8ef34">Возврат<code>#A8EF34</code></span><span style="--c:#b59cff">Нейтральный<code>#B59CFF</code></span></div>
+<small>Опорные цвета из palette.js до освещения. Настил можно немного охлаждать и согревать по месту. Сборщику оставить кремовый корпус и тёплый белый свет, чтобы его не путали с Атласом. Сигналы дублировать формой и направлением.</small>
+<h3 class="sub">Правило новой стоянки</h3>
+<p>Один крупный силуэт, его повтор в трафарете и один неброский оттенок материала. У места крушения показать корабль с креном, на старте выровнять и открыть трап. Остальные ориентиры уже есть в игре — вертикали батарей, наклонная тарелка, тёмный зев печи и крюк крана. Для ремонтной остановки на общей планировке хватит знака ключа и смены рабочего оборудования.</p>
+</section>
+<section>
+<div class="over">03 &nbsp; / &nbsp; Анимация и эффекты</div>
+<h2>Корпус остановился. Антенна догоняет.</h2>
+<div class="halves">
+<div><p>В референсе у антенны есть собственная скорость вращения по двум осям. У Атласа она плавно копирует наклон корпуса. При равномерном боковом ходе собственный сдвиг кончика относительно основания составляет примерно <b>0,2 px</b> на 720p. При новом кадрировании он вырастет лишь до 0,26 px. Нужно усилить само движение.</p></div>
+<div><p>Стартовая проба — <b>2–3 px</b> на резком торможении, один обратный взмах и затухание за 0,25–0,4 с. Атласу подойдёт короткая жёсткая антенна, Вектору — длинная и гибкая. Одна пружина с разными настройками. При смене сцены сбрасываем накопленное движение.</p></div>
+</div>
+<figure class="sub">
+<svg class="art" viewBox="0 0 980 196" role="img" aria-label="Раскадровка остановки робота. Антенна сначала отклонена назад, затем вперёд и слегка назад, в покое она вертикальна.">
+<path d="M0 153H980" stroke="#665673" stroke-width="2"/><path d="M245 12V183M490 12V183M735 12V183" stroke="#50455b" stroke-dasharray="4 5"/>
+<g transform="translate(127 101) scale(.71) rotate(8)"><use href="#atlas"/><use href="#ant" transform="translate(0 -66) rotate(-36)"/><use href="#eyes"/></g>
+<g transform="translate(367 103) scale(.71) rotate(-7)"><use href="#atlas"/><use href="#ant" transform="translate(0 -66) rotate(40)"/><path d="M-12 -20L4 -16M16 -16L30 -20" stroke="#fffaf0" stroke-width="6" stroke-linecap="round"/></g>
+<g transform="translate(612 101) scale(.71)"><use href="#atlas"/><use href="#ant" transform="translate(0 -66) rotate(-13)"/><use href="#eyes"/></g>
+<g transform="translate(857 101) scale(.71)"><use href="#atlas"/><use href="#ant" transform="translate(0 -66)"/><use href="#eyes"/></g>
+<path d="M48 84H79M63 101H72M400 34L410 24M406 45L422 43M404 55L416 60" fill="none" stroke="#ffb437" stroke-width="3" stroke-linecap="round"/>
+<g font-size="17" text-anchor="middle" fill="#f4e8d0"><text x="122" y="181">Ход →</text><text x="367" y="181">Торможение</text><text x="612" y="181">Обратный взмах</text><text x="857" y="181">Покой</text></g>
+</svg>
+<figcaption>Четыре ключевые позы, амплитуда на схеме преувеличена. Выразительность оцениваем со спины и в профиль на игровом масштабе. Крупный план — для меню и портретов.</figcaption>
+</figure>
+<div class="thirds">
+<div><h3>Поймал</h3><p>Свести кисти, на долю секунды осадить подвеску, раскрыть лепестки. В точке приёма дать короткую кремовую звезду с тёмным краем. На пробу 70–100 мс. Спокойный фон сделает её заметной.</p></div>
+<div><h3>Передал</h3><p>На существующем луче выделить короткий импульс к напарнику. У получателя сразу загорается обод, руки принимают вес заряда. Владение и таймер обновляются в момент события, без ожидания конца эффекта.</p></div>
+<div><h3>Вернул</h3><p>Короткий откат устройства и два расходящихся штриха. Улыбку оставить для крупного плана. При попадании птица на миг складывает крылья. Для обычных столкновений хватит пыли.</p></div>
+</div>
+<p class="callout">В референсе <b>толщина контура персонажей слегка меняется 8 раз в секунду.</b> Для начала оставляем линии стабильными по действующему визуальному контракту. Если рисунку не хватает живости, отдельно сравним два варианта штрихов на вспышке. Прицел, предупреждения, граница поля и дуга щита всегда точны. Паузы в симуляции нет.</p>
+</section>
+<section>
+<div class="over">04 &nbsp; / &nbsp; Интерфейс</div>
+<h2>Крупнее действие, короче подсказка</h2>
+<div class="halves"><div><h3>В бою</h3>
+<p>При передаче Вектору я увидел команду выпуска сразу над роботом, в карточке и в уроке. Плашка шириной 166 px перекрыла часть голубой линии. В пробе у корпуса остаётся знак заряда и время сбоку от траектории. Действие и кнопка остаются в личной карточке. В последнюю секунду добавляем подпись «Авто» и меняем форму метки.</p>
+<p>Сверху разместить прочность команды и сборщика, состояние щита и короткую цель с прогрессом и креплениями A/B. Лом и перечень деталей раскрывать на карте и при изменении. Снизу оставить энергию, отдельный таймер выпуска, личную способность и доступ к щиту у обоих. Вынести постоянную памятку клавиш в справку после обучения.</p></div>
+<div><h3>В меню и на карте</h3>
+<p>В референсе за 4,4 с герои разыгрывают передачу. Сейчас они позируют перед крупным светлым кораблём. Затемнить корабль, развернуть пару в три четверти и поставить петлю на 5–6 с. Угроза, приём, передача, заметное наведение Вектора, ручной ответ и короткая передышка. Показать выбор момента выпуска по правилам Salvage.</p>
+<p>Сохранить шрифты Russo One и Rubik. Задать единый радиус углов, толщину рамок и тёмную нижнюю грань. Для карточек снять портреты с моделей и оставить рядом маленький номер игрока. На карте повторить силуэты стоянок — сейчас и склад, и плавильня отмечены батареей. Оставить отдельные шаги осмотра, установки и готовности каждого игрока.</p></div></div>
+<p class="callout"><b>Начать с боевого экрана.</b> Если после укрупнения сцены пара всё ещё теряет владельца заряда или цель операции, отдельно пересобрать подсказки для этих ситуаций. Перестройку навигации и сетевого лобби отложить до наблюдения конкретных затруднений.</p>
+</section>
+<section id="plan">
+<div class="over">05 &nbsp; / &nbsp; Порядок работ</div>
+<h2>Сначала проверим на одной стоянке</h2>
+<p>Полигон — «Место крушения». Здесь есть въезд, пульт, бой, передача и обратная посадка. Сначала снять их в текущем виде. Затем сравнивать каждое изменение отдельно в том же эпизоде. Рядом с каждым шагом указан критерий приёмки.</p>
+<ol class="plan sub">
+<li><div class="num">01</div><h3>Камера и HUD</h3><p>Собрать компактный режим, задать общие отступы для камеры, таймеров и команд посадки. Прототип в локальной игре, затем в сети.</p><p class="check">При 720p целимся в 760–800 px ширины пола локально. Оба героя, входы, края поля, цель и таймеры видны. Камера сохраняет масштаб при смене подсказок.</p></li>
+<li><div class="num">02</div><h3>Свет и окружение</h3><p>Сгруппировать лом, приглушить крыши, усилить лампу и внешний силуэт героев. Проверить кадр в цвете и оттенках серого.</p><p class="check">При коротком взгляде в спокойной сцене видны пара и текущая цель. В бою первыми читаются опасность и её направление. Борт отделён от фона.</p></li>
+<li><div class="num">03</div><h3>Актёрская игра</h3><p>Одна пружина на антенну, реакция кистей и подвески на перехват. У Мусорщика усилить подготовку крыльями и позой в пределах имеющегося предупреждения.</p><p class="check">Даже со спины заметны торможение и приём. В покое нет дрожания. На 30 и 60 кадрах в секунду отклик сопоставим. Прицел неподвижен при анимации корпуса.</p></li>
+<li><div class="num">04</div><h3>Передача и ответ</h3><p>Развести входящую угрозу, свой прицел и передачу по рисунку. Проверить красные направленные засечки внутри существующего предупреждения, гладкую линию прицела и короткий импульс передачи.</p><p class="check">На повторе без звука понятно, кто принял и кто выпускает. Видны обе ветви разделённого выпуска и два одновременных заряда. Поглощение без передачи не запускает луч.</p></li>
+<li><div class="num">05</div><h3>Проверка на нагрузке</h3><p>Взять «Склад батарей» с креплениями, «Обломки навигатора» с узкими проходами и финальный трап. Остальные места проверить в обзоре. Сравнить стоимость отрисовки до и после.</p><p class="check">Нет пропадающих меток, ложных проходов и лишних вспышек после паузы или переподключения. Изменения укладываются в возможности целевого устройства.</p></li>
+<li><div class="num">06</div><h3>Единая подача</h3><p>После совместного теста закрепить удачные решения в визуальном контракте. Обновить общие материалы и компоненты, меню и значки карты.</p><p class="check">Новую стоянку можно собрать из существующих деталей, одного ориентира и трафарета. Меню понятно показывает, что у напарника есть время прицелиться.</p></li>
+</ol>
+<div class="callout"><b>Первую пробу завершить после шага 04.</b> Сравнить две короткие записи с одной камеры и дать паре сыграть без пояснений. До этого не планировать замену рига, ручную отрисовку шести фонов, полноэкранное свечение или новую систему экранов.</div>
+<details><summary>Опорные места в проекте и способ проверки</summary>
+<p>Я посмотрел <b>локальный референс</b> с комплектными Three.js r160 и шрифтами проекта, меню Salvage, шесть планировок в обзоре, стартовую карту и первую локальную операцию до перехвата и передачи. Сравнение на 1280 × 720, дополнительная проверка текущей сцены на 1920 × 1080. Сеть и остальные операции оценивались по исходникам. Совместный тест пары, профилирование и проверка на телефоне остаются в плане.</p>
+<p><b>Масштаб.</b> <a href="../src/render/renderer.js">renderer.js</a> · fitCamera, <a href="../src/ui.js">ui.js</a> · setOnlineSeat и updateChargeTags, <a href="../src/operation-ui.js">operation-ui.js</a> · проекция команд. Ширина пола равна 24 × высота окна / (2 × halfH). Референс — <a href="return-to-sender.html">return-to-sender.html</a>, строки 1970 и 2714. Размеры в таблице расчётные, в CSS-пикселях. Новая компоновка — гипотеза.</p>
+<p><b>Движение.</b> <a href="../src/render/motion.js">motion.js</a> · HOVER_PROFILES, <a href="../src/render/character-art.js">character-art.js</a> · buildHeroCharacterArt и updateHeroCharacterArt. При равномерном боковом ходе на полной скорости у Атласа вклад местного наклона антенны равен примерно 0,22 × sin(0,045 × 0,8) × 614 / 24. Расчёт исключает движение головы и корпуса. В референсе см. poseHero, строки 2084–2129, и showcase, строка 2897.</p>
+<p><b>Мир.</b> <a href="../src/render/arena.js">arena.js</a> · floorTexture, arenaScrapSurround, arenaLocationLandmark. <a href="../src/render/factions.js">factions.js</a> · темы и ориентиры. <a href="../src/render/industrial-kit.js">industrial-kit.js</a> · повторное использование рам и замков. <a href="../src/render/collector.js">collector.js</a> · машина и пульт. Отвязать обводку мелких деталей от отбрасывания теней. Дальний ряд собирать в объединённую геометрию, ореол лампы — одной текстурой.</p>
+<p><b>Контроль.</b> <a href="VISUAL_CONTRACT.md">Визуальный контракт</a> и <a href="../VERIFICATION.md">предыдущие замеры</a>. Для сравнения повторить маршрут на одном устройстве, оценить время кадра, вызовы рендера и живые ресурсы после нескольких кругов. В отчёте 2.5 зафиксировано 490–577 вызовов в статическом обзоре. Проверить локальный режим, два сетевых окна, паузу, возвращение и совпадение исходов симуляции. Если нужен телефон, для низкого экрана отдельно проектировать раскладку и управление.</p>
+</details>
+</section>
+</main>
+<footer><span>Return to Sender &nbsp; / &nbsp; Схемы и гипотезы для проверки</span><a href="#top">Наверх ↑</a></footer>
+</body>
+</html>

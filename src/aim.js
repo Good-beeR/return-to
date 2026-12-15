@@ -1,6 +1,7 @@
 import { CFG } from './config.js';
 import { len, norm, clamp, rotToward } from './math.js';
 import { traceProjectileContact } from './projectiles.js';
+import { getEffectiveUpgrades, RETURN_UPGRADE_TUNING } from './upgrades.js';
 
 const AIM_ASSIST_EPS = 1e-9;
 
@@ -88,14 +89,50 @@ export function shotAssist(sim,h){
 
 export function resolvedAimDirection(sim,h){return shotAssist(sim,h);}
 
-export function updateAim(sim,h,cmd,dt){
+// Pure launch description shared by the real release and its preview. Payload
+// properties remain intrinsic; relaying a split branch never compounds scaling.
+export function returnedShotSpecs(sim,h,direction=resolvedAimDirection(sim,h)){
+  const payload=h.slot??{kind:'orb',baseDamage:CFG.proj.orbDmg,combo:0};
+  const intrinsic=payload.intrinsicPayload??{
+    baseDamage:payload.baseDamage,baseSpeed:payload.baseSpeed,
+    teamDamage:payload.teamDamage,coreDamage:payload.coreDamage
+  };
+  const source={...intrinsic,
+    teamDamage:intrinsic.teamDamage??(payload.kind==='bomb'?CFG.team.bombDamage:payload.kind==='barrel'?CFG.team.barrelDamage:CFG.team.orbDamage),
+    coreDamage:intrinsic.coreDamage??(payload.kind==='bomb'?CFG.proj.bombCoreDmg:payload.kind==='barrel'?CFG.proj.barrelCoreDmg:CFG.proj.orbCoreDmg)};
+  const upgrades=getEffectiveUpgrades(sim,h),orb=payload.kind==='orb';
+  const split=orb&&upgrades.splitter&&!payload.splitBranch;
+  const scale=split?RETURN_UPGRADE_TUNING.splitDamageScale:
+    orb&&payload.splitBranch?(payload.splitDamageScale??RETURN_UPGRADE_TUNING.splitDamageScale):1;
+  const angles=split?[-RETURN_UPGRADE_TUNING.splitAngle,RETURN_UPGRADE_TUNING.splitAngle]:[0];
+  return angles.map(angle=>{
+    const cosine=Math.cos(angle),sine=Math.sin(angle);
+    return {kind:payload.kind,dx:direction.dx*cosine-direction.dz*sine,dz:direction.dz*cosine+direction.dx*sine,
+      assisted:direction.assisted,angle:direction.angle??0,spreadAngle:angle,baseDamage:source.baseDamage*scale,
+      teamDamage:source.teamDamage===undefined?undefined:source.teamDamage*scale,
+      coreDamage:source.coreDamage===undefined?undefined:source.coreDamage*scale,
+      intrinsicPayload:{...source},splitBranch:!!(split||payload.splitBranch),splitDamageScale:scale,
+      pierceRemaining:orb&&upgrades.piercer?RETURN_UPGRADE_TUNING.pierceEnemies:0,
+      combo:payload.combo??0,fuse:payload.fuse,speed:payloadSpeed(payload)};
+  });
+}
+
+export function updateAim(sim,h,cmd,dt,chassis='standard'){
   const direct=cmd.aim&&len(cmd.aim.x,cmd.aim.z)>.01,turn=clamp(cmd.turn||0,-1,1),mx=cmd.mx||0,mz=cmd.mz||0;
   if(direct){
     const d=norm(cmd.aim.x,cmd.aim.z);h.dx=d.x;h.dz=d.z;
   }else if(turn){
     const angle=Math.atan2(h.dz,h.dx)+turn*CFG.hero.turnRate*dt;
     h.dx=Math.cos(angle);h.dz=Math.sin(angle);
-  }else if(len(mx,mz)>.15){
+  }else if(chassis==='tracks'){
+    // Reverse without pointing backwards. Once explicitly aimed, the
+    // emitter stays independent while holding a payload or catching.
+    if(h.manualAim&&(h.slot||cmd.catch))return;
+    if((Math.abs(cmd.steering||0)>.01||len(mx,mz)>.15)&&!(h.ability?.activeT>0)){
+      const d=rotToward(h.dx,h.dz,Math.sin(h.chassisYaw),Math.cos(h.chassisYaw),CFG.hero.turnRate*dt);
+      h.dx=d.x;h.dz=d.z;
+    }
+  }else if(chassis!=='hover'&&len(mx,mz)>.15&&!(h.ability?.id==='boost'&&(h.ability.activeT>0||cmd.abilityPressed&&!h.ability.pressed&&h.ability.charges>0))){
     // One angular speed for movement and deliberate turns, independent of
     // portal/payload state. Receiving or releasing a shot never changes it.
     // Explicit turn/right-stick input above always wins over movement.

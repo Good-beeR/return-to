@@ -1,3 +1,4 @@
+import { NETWORK_PROTOCOL, GAMEPLAY_REVISION } from '../src/network-protocol.js';
 import assert from 'node:assert/strict';
 import { NetworkClient } from '../src/network-client.js';
 
@@ -19,10 +20,12 @@ try{
   c.create();const a=TestSocket.sockets.at(-1),firstAttempt=c.intent.attempt;
   check('Private create attempt is persisted before the first send',()=>{assert.match(firstAttempt,/^[a-f0-9]{64}$/);assert.equal(memory.get('rts-room-attempt:create:0'),firstAttempt);assert.equal(a.sent.length,0);});
   a.open();
-  check('Same-origin WSS and versioned create',()=>{assert.equal(a.url,'wss://game.example/ws');assert.deepEqual(a.sent[0],{type:'create',protocol:2,localTest:false,attempt:firstAttempt});});
-  a.message({type:'welcome',protocol:2,room:'abcdefgh1234',seat:0,token:'private-token'});
+  check('Same-origin WSS and versioned create',()=>{assert.equal(a.url,'wss://game.example/ws');assert.deepEqual(a.sent[0],{type:'create',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,localTest:false,attempt:firstAttempt});});
+  a.message({type:'welcome',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:'abcdefgh1234',seat:0,token:'private-token'});
   check('Input waits for room control generation',()=>assert.equal(c.sendInput({catchPressed:true}),false));
+  check('Expedition also waits for the server control generation',()=>assert.equal(c.expedition({action:'ready',version:1,choiceVersion:0}),false));
   a.message({type:'room',room:'abcdefgh1234',phase:'waiting',controlEpoch:3,players:[{connected:true,ready:false},{connected:false,ready:false}]});
+  check('Room announcement alone cannot assign a world action to an unseen stage',()=>assert.equal(c.sendInput({interactPressed:true}),false));
   a.message({type:'state',tick:0,epoch:1,controlEpoch:3,state:{},events:[],phase:'waiting'});
   check('Welcome, room and state order; private tab token',()=>{
     assert.deepEqual(events,['welcome','room','state']);assert.equal(memory.get('rts-room-session:abcdefgh1234'),'private-token');
@@ -31,16 +34,36 @@ try{
   c.ready();c.sendInput({mx:1,mz:0,turn:0,catch:true,catchPressed:true});c.sendInput({mx:0,mz:0,turn:0,catch:false,catchPressed:false});
   check('Fresh action edge and monotonic input sequence',()=>{
     const p=a.sent.filter(x=>x.type==='input');assert.equal(p.length,2);assert.equal(p[0].seq,1);assert.equal(p[1].seq,2);
-    assert.equal(p[0].command.catchPressed,true);assert.equal(p[1].command.catchPressed,false);assert.equal(p[0].controlEpoch,3);
+    assert.equal(p[0].command.catchPressed,true);assert.equal(p[1].command.catchPressed,false);assert.equal(p[0].controlEpoch,3);assert.equal(p[0].stageRevision,0);
   });
+  const routeCommand={action:'select',version:2,choiceVersion:4,nodeId:'salvage'};
+  c.expedition(routeCommand);
+  check('Expedition intent carries versions and control generation, never a trusted seat',()=>assert.deepEqual(a.sent.at(-1),{type:'expedition',controlEpoch:3,command:routeCommand}));
   let generationAtCallback;
   c.onState=()=>generationAtCallback=c.controlEpoch;
   a.message({type:'state',tick:0,epoch:2,controlEpoch:4,state:{},events:[],phase:'paused'});c.sendInput({catchPressed:false});
   check('Control generation changes before callback and travels with input',()=>{assert.equal(generationAtCallback,4);assert.equal(a.sent.at(-1).controlEpoch,4);});
+  let stageAtCallback;
+  c.onState=()=>stageAtCallback=c.stageRevision;
+  a.message({type:'state',tick:1,stateSeq:3,epoch:2,controlEpoch:5,state:{operation:{phase:'working',revision:7}}});
+  a.message({type:'room',phase:'playing',controlEpoch:6,controlReset:'world'});
+  c.sendInput({interactPressed:true,supportPressed:true});
+  check('An early barrier announcement keeps input stamped with the last displayed stage',()=>{
+    assert.equal(a.sent.at(-1).controlEpoch,6);assert.equal(a.sent.at(-1).stageRevision,7);
+  });
+  a.message({type:'state',tick:1,stateSeq:4,epoch:2,controlEpoch:6,state:{operation:{phase:'boarding',revision:8}}});
+  c.sendInput({interactPressed:true,supportPressed:true});
+  check('Same-tick operation state updates the revision before input callbacks',()=>{
+    assert.equal(stageAtCallback,8);assert.equal(a.sent.at(-1).stageRevision,8);
+    assert.equal(a.sent.at(-1).command.interactPressed,true);assert.equal(a.sent.at(-1).command.supportPressed,true);
+  });
+  a.message({type:'state',tick:1,stateSeq:3,epoch:2,controlEpoch:6,state:{operation:{revision:7}}});
+  check('A late snapshot cannot relabel a new interaction with an old stage',()=>assert.equal(c.stageRevision,8));
   c.retry();const b=TestSocket.sockets.at(-1);b.open();
-  check('Reconnect claims only remembered seat',()=>{assert.deepEqual(b.sent[0],{type:'join',protocol:2,room:'abcdefgh1234',token:'private-token'});assert.equal(a.readyState,3);});
-  b.message({type:'welcome',protocol:2,room:'abcdefgh1234',seat:0,token:'private-token'});
+  check('Reconnect claims only remembered seat',()=>{assert.deepEqual(b.sent[0],{type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:'abcdefgh1234',token:'private-token'});assert.equal(a.readyState,3);});
+  b.message({type:'welcome',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:'abcdefgh1234',seat:0,token:'private-token'});
   check('Reconnect does not automatically ready or resume',()=>assert.ok(!b.sent.some(x=>x.type==='ready'||x.type==='pause')));
+  check('Reconnect waits for the restored operation snapshot before sending edges',()=>assert.equal(c.sendInput({supportPressed:true}),false));
   c.setPaused(true);c.setPaused(false);c.restart();
   check('Room controls require explicit calls',()=>assert.deepEqual(b.sent.slice(-3),[{type:'pause',paused:true},{type:'pause',paused:false},{type:'restart'}]));
   let error;c.onError=e=>error=e;b.message({type:'error',code:'room_full'});
@@ -50,13 +73,13 @@ try{
   const offline=clientAt('file:///game/preview.html');offline.create();
   check('Standalone file does not create an online socket',()=>{assert.equal(offline.status,'error');assert.equal(offline.socket,null);});
   const slow=clientAt('http://game.example');slow.join('ABCdef123');const s=TestSocket.sockets.at(-1);s.open();
-  s.message({type:'welcome',protocol:2,room:'ABCdef123',seat:1,token:'t2'});s.message({type:'room',controlEpoch:1,phase:'playing'});
+  s.message({type:'welcome',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:'ABCdef123',seat:1,token:'t2'});s.message({type:'room',controlEpoch:1,phase:'playing'});s.message({type:'state',tick:0,epoch:1,controlEpoch:1,state:{operation:null}});
   s.bufferedAmount=70*1024;const sent=slow.sendInput({mx:0,mz:0,catchPressed:true});
   check('Backpressure closes socket instead of silently losing action',()=>{assert.equal(sent,false);assert.equal(s.readyState,3);assert.equal(slow.status,'reconnecting');});
   const local=clientAt('http://localhost:3000');local.create({localTest:true});
   const testSocket=TestSocket.sockets.at(-1);testSocket.open();
-  check('Local two-window mode is explicitly opted into in create',()=>assert.deepEqual(testSocket.sent[0],{type:'create',protocol:2,localTest:true,attempt:local.intent.attempt}));
-  testSocket.message({type:'welcome',protocol:2,room:'local12345',seat:0,token:'local-token',localTest:true});
+  check('Local two-window mode is explicitly opted into in create',()=>assert.deepEqual(testSocket.sent[0],{type:'create',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,localTest:true,attempt:local.intent.attempt}));
+  testSocket.message({type:'welcome',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:'local12345',seat:0,token:'local-token',localTest:true});
   local.setPresence(false);local.setPresence(true);
   check('Foreground changes are control messages, never simulated action edges',()=>assert.deepEqual(testSocket.sent.slice(-2),[{type:'presence',foreground:false},{type:'presence',foreground:true}]));
   testSocket.message({type:'error',code:'local_test_only'});
@@ -65,14 +88,24 @@ try{
   });
   const outdated=clientAt('http://localhost:3000');outdated.create();
   const oldSocket=TestSocket.sockets.at(-1);oldSocket.open();
-  oldSocket.message({type:'welcome',protocol:1,room:'old12345',seat:0,token:'old-token'});
+  oldSocket.message({type:'welcome',protocol:4,room:'old12345',seat:0,token:'old-token'});
   check('Old protocol welcome cannot enable a mismatched client',()=>{assert.equal(outdated.connected,false);assert.equal(outdated.status,'error');assert.equal(outdated.heartbeat,null);});
+  for(const revision of ['older-gameplay',undefined]){
+    const wrongContent=clientAt('http://localhost:3000');wrongContent.create();
+    let refusal;wrongContent.onError=error=>refusal=error;
+    const contentSocket=TestSocket.sockets.at(-1);contentSocket.open();
+    contentSocket.message({type:'welcome',protocol:NETWORK_PROTOCOL,gameplayRevision:revision,room:'content12345',seat:0,token:'content-token'});
+    check('Mismatched or missing gameplay revision is terminal before accepting the seat: '+String(revision),()=>{
+      assert.equal(wrongContent.connected,false);assert.equal(refusal.code,'content_mismatch');
+      assert.equal(wrongContent.token,null);assert.equal(wrongContent.heartbeat,null);assert.equal(wrongContent.retryTimer,null);
+    });
+  }
   const pending=clientAt('http://game.example');pending.join('lostwelcome1234');
   const firstGuestSocket=TestSocket.sockets.at(-1),guestAttempt=pending.intent.attempt;
   check('Private join attempt is persisted before opening the connection',()=>{assert.equal(memory.get('rts-room-attempt:join:lostwelcome1234'),guestAttempt);assert.equal(firstGuestSocket.sent.length,0);});
   firstGuestSocket.open();firstGuestSocket.close();pending.retry();
   const retryGuestSocket=TestSocket.sockets.at(-1);retryGuestSocket.open();
-  check('Lost initial welcome retries the same join attempt without inventing a resume token',()=>assert.deepEqual(retryGuestSocket.sent[0],{type:'join',protocol:2,room:'lostwelcome1234',attempt:guestAttempt}));
+  check('Lost initial welcome retries the same join attempt without inventing a resume token',()=>assert.deepEqual(retryGuestSocket.sent[0],{type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:'lostwelcome1234',attempt:guestAttempt}));
   retryGuestSocket.message({type:'error',code:'handshake_pending'});
   check('A still-closing initial socket causes a bounded retry, not a terminal room-full error',()=>{assert.equal(pending.status,'reconnecting');assert.ok(pending.retryTimer);assert.equal(retryGuestSocket.readyState,3);assert.equal(pending.intent.attempt,guestAttempt);});
   pending._stopTimers();pending._dropSocket();
@@ -81,7 +114,7 @@ try{
   check('A page reload preserves the pending initial attempt',()=>assert.equal(reloadedSocket.sent[0].attempt,guestAttempt));
   let tokenStoredBeforeWelcomeCallback=false;
   reloaded.onWelcome=()=>{tokenStoredBeforeWelcomeCallback=memory.get('rts-room-session:lostwelcome1234')==='independent-resume-token';};
-  reloadedSocket.message({type:'welcome',protocol:2,room:'lostwelcome1234',seat:1,token:'independent-resume-token'});
+  reloadedSocket.message({type:'welcome',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:'lostwelcome1234',seat:1,token:'independent-resume-token'});
   check('Welcome stores a separate resume token before callbacks or heartbeat and retires the attempt',()=>{assert.ok(tokenStoredBeforeWelcomeCallback);assert.equal(memory.has('rts-room-attempt:join:lostwelcome1234'),false);assert.equal(reloaded.intent.token,'independent-resume-token');assert.equal(reloaded.intent.attempt,undefined);});
   const discarded=clientAt('http://game.example');discarded.join('discarded1234');discarded.leave();
   check('Leaving before welcome removes its pending private attempt',()=>assert.equal(memory.has('rts-room-attempt:join:discarded1234'),false));
@@ -99,7 +132,7 @@ try{
     timed.join('watchdog1234');
   }finally{globalThis.setTimeout=originalSetTimeout;}
   const timedSocket=TestSocket.sockets.at(-1);timedSocket.open();const oldMessage=timedSocket.onmessage,timedAttempt=timed.intent.attempt;
-  watchdog();oldMessage({data:JSON.stringify({type:'welcome',protocol:2,room:'watchdog1234',seat:1,token:'late-token'})});
+  watchdog();oldMessage({data:JSON.stringify({type:'welcome',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:'watchdog1234',seat:1,token:'late-token'})});
   check('Handshake watchdog invalidates late callbacks without accepting a stale welcome',()=>{assert.equal(timed.connected,false);assert.equal(timed.token,null);assert.equal(timed.intent.attempt,timedAttempt);assert.equal(timed.status,'reconnecting');});
   console.log(`Network client: ${checks.length}/${checks.length} passed`);
 }finally{for(const client of clients)client.leave();}

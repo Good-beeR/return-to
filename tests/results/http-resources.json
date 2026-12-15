@@ -1,0 +1,271 @@
+{
+  "version": "2.2.0-salvage.1",
+  "passed": true,
+  "total": 44,
+  "results": [
+    {
+      "path": "/",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/styles.css",
+      "status": 200,
+      "contentType": "text/css; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/vendor/three.module.min.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/aim.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/audio.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/config.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/content-validation.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/control-policy.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/encounter-director.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/encounters.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/expedition-ui.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/game.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/hazard.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/input.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/levels.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/locomotion.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/main.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/math.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/net-state.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/network-client.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/network-protocol.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/objectives.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/online-game.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/online-ui.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/operation-ui.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/operation.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/portal.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/presentation.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/projectiles.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/render/arena.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/render/collector.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/render/hover.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/render/models.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/render/motion.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/render/projectile-art.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/render/renderer.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/render/signals.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/run.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/selftest.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/simulation.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/support-shield.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/tactics.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/tutorial.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    },
+    {
+      "path": "/src/ui.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "ok": true
+    }
+  ]
+}

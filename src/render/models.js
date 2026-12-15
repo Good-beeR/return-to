@@ -1,237 +1,219 @@
-import { CFG, PAL } from '../config.js';
-import { LEVELS } from '../levels.js';
+import { CFG } from '../config.js';
+import { ART_PALETTE } from './palette.js';
 import { TAU } from '../math.js';
 import { buildHoverDrive } from './hover.js';
-import { createCaptureField, createTrajectorySignal } from './signals.js';
-// Two chassis from the same workshop: a compact armored interceptor and a
-// narrow sensor-frame interceptor. All gameplay dimensions remain shared.
-function buildAtlasShell(view,THREE,bodyG,col,dk){
-  const B=(...a)=>view.round(bodyG,...a);
-  B(.69,.61,.58,PAL.iron,0,.49,0,{r:.14,shadow:true,ink:1.04});
-  B(.72,.49,.59,col,0,.58,-.025,{r:.14,shadow:true,ink:1.025});
-  B(.64,.43,.22,dk,0,.54,.24,{r:.095,shadow:true,ink:1.025});
-  B(.54,.40,.12,PAL.iron,0,.54,.348,{r:.07});
-  B(.40,.105,.05,PAL.steelDk,0,.35,.386,{r:.026});
-  B(.43,.48,.21,dk,0,.54,-.35,{r:.07,ink:1.045});
-  B(.28,.25,.045,PAL.iron,0,.56,-.475,{r:.03});
-  const chargeLeds=[];
-  for(let i=0;i<3;i++)chargeLeds.push(view.box(bodyG,.19,.034,.022,col,0,.64-i*.075,-.503,{material:view.flatMat(col).clone()}));
-  const head=new THREE.Group();head.position.y=1.09;bodyG.add(head);
-  const H=(...a)=>view.round(head,...a);
-  H(.77,.62,.68,PAL.cream,0,0,0,{r:.21,ink:1.035,shadow:true});
-  H(.79,.25,.70,col,0,.216,-.025,{r:.135,ink:1.025,shadow:true});
-  H(.66,.38,.095,PAL.ink,0,-.045,.33,{r:.12});
-  H(.58,.29,.038,0x263e43,0,-.035,.388,{r:.095});
-  H(.55,.043,.018,0x52676b,0,.084,.414,{r:.018});
-  const eyes=[];
-  for(const s of[-1,1]){
-    const eye=new THREE.Group();eye.position.set(s*.139,-.022,.42);head.add(eye);
-    view.round(eye,.118,.123,.029,0xeaf9ed,0,0,0,{r:.05,material:view.flatMat(0xeaf9ed)});
-    view.round(eye,.041,.059,.016,0x22343a,s*.012,-.01,.021,{r:.018,material:view.flatMat(0x22343a)});eyes.push(eye);
-    view.cyl(head,.125,.125,.087,PAL.iron,s*.41,-.015,-.015,{rot:[0,0,Math.PI/2],ink:1.05});
-    view.cyl(head,.09,.09,.10,col,s*.46,-.015,-.015,{rot:[0,0,Math.PI/2]});
-    view.cyl(head,.038,.038,.11,PAL.cream,s*.49,-.015,-.015,{rot:[0,0,Math.PI/2]});
+import { createCaptureField, createTrajectorySignal, createRepairSignal } from './signals.js';
+import { buildCollector } from './collector.js';
+import { buildHeroCharacterArt, buildEnemyCharacterArt, createCharacterArt, SCAVENGER_ART, PILOT_INK } from './character-art.js';
+
+function heroPersonalEquipment(view,THREE,parent,id){
+  const art=createCharacterArt(view,THREE),variants={},ids=id?['vector_double','vector_long']:['atlas_wide','atlas_long'];
+  for(const name of ids){
+    const root=new THREE.Group();root.name='personal-mod-'+name;root.userData.upgradeId=name;root.position.set(0,.40,-.32);parent.add(root);
+    const k=art.kit(),col=id?ART_PALETTE.p2:ART_PALETTE.p1;
+    k.box(ART_PALETTE.iron,.34,.22,.13,0,.12,-.03,.035);
+    if(name==='atlas_wide'){
+      for(const s of[-1,1]){
+        k.box(ART_PALETTE.cream,.11,.21,.17,s*.19,.16,-.015,.035,{r:[0,s*.23,0]});
+        k.box(col,.047,.14,.025,s*.20,.17,-.112,.014);
+      }
+      k.box(ART_PALETTE.steel,.37,.045,.10,0,.265,-.025,.016);
+    }else if(name==='atlas_long'){
+      for(const s of[-1,1]){
+        k.cyl(col,.065,.065,.25,s*.09,.14,-.045,{seg:12,bev:.014});
+        for(const y of[.025,.255])k.cyl(ART_PALETTE.cream,.071,.071,.037,s*.09,y,-.045,{seg:12,bev:.008});
+      }
+      k.box(ART_PALETTE.iron,.31,.05,.15,0,.14,-.045,.018);
+    }else if(name==='vector_double'){
+      for(const s of[-1,1]){
+        k.box(ART_PALETTE.cream,.15,.23,.16,s*.12,.15,-.025,.04);
+        k.cyl(ART_PALETTE.ink,.060,.070,.035,s*.12,.13,-.123,{r:[Math.PI/2,0,0],seg:12});
+        k.cyl(col,.042,.042,.039,s*.12,.13,-.127,{r:[Math.PI/2,0,0],seg:12});
+      }
+    }else{
+      k.box(ART_PALETTE.cream,.29,.26,.17,0,.16,-.025,.045);
+      k.box(col,.22,.047,.18,0,.24,-.025,.018);
+      k.cyl(ART_PALETTE.ink,.085,.085,.04,0,.10,-.124,{r:[Math.PI/2,0,0],seg:12});
+      k.cyl(col,.061,.061,.043,0,.10,-.127,{r:[Math.PI/2,0,0],seg:12});
+    }
+    art.solid(root,k,art.toon({rim:.10,rimColor:ART_PALETTE.cream}),{line:1.05});root.visible=false;variants[name]=root;
   }
-  H(.15,.018,.02,0x6a8583,0,-.15,.412,{r:.006});
-  view.decal(head,'01',.32,.16,0,.354,-.015,'#242c30',null,[-Math.PI/2,0,0]);
-  H(.32,.13,.035,dk,0,-.02,-.35,{r:.035});
-  view.decal(head,'01',.25,.10,0,-.02,-.374,'#f2ead8',null,[0,Math.PI,0]);
-  view.link(head,[-.23,.31,-.13],[-.29,.51,-.14],.022,PAL.iron);
-  view.sphere(head,.055,col,-.29,.52,-.14,{material:view.flatMat(col)});
-  for(const side of[-1,1]){
-    B(.17,.30,.40,PAL.iron,side*.36,.56,-.012,{r:.058,shadow:true});
-    B(.12,.22,.33,dk,side*.413,.59,-.015,{r:.042});
-    for(let j=0;j<2;j++)B(.025,.037,.13,PAL.steel,side*.479,.57+j*.061,-.028,{r:.009});
-    view.rivet(bodyG,side*.32,.72,.306,PAL.creamDim,'z',.036);
-  }
-  return {head,eyes,chargeLeds};
+  return variants;
 }
-function buildVectorShell(view,THREE,bodyG,col,dk){
-  const B=(...a)=>view.round(bodyG,...a);
-  // Slender load-bearing spine and long side armor, not a scaled Atlas torso.
-  B(.49,.64,.50,PAL.iron,0,.57,-.045,{r:.065,shadow:true,ink:1.03});
-  B(.54,.56,.47,PAL.cream,0,.64,-.055,{r:.08,shadow:true,ink:1.025});
-  B(.56,.42,.20,dk,0,.54,.235,{r:.055,shadow:true});
-  B(.52,.39,.11,PAL.iron,0,.54,.35,{r:.055});
-  B(.35,.07,.045,PAL.steelDk,0,.335,.384,{r:.018});
-  for(const side of[-1,1]){
-    B(.12,.53,.42,col,side*.266,.625,-.045,{r:.044,shadow:true,ink:1.025});
-    B(.035,.25,.25,dk,side*.333,.66,-.075,{r:.018});
-    view.rivet(bodyG,side*.235,.82,.191,PAL.creamDim,'z',.028);
+
+// Attach the tracks to the ground pose, the grav skids to the sprung hull,
+// and both portal fittings to the recoiling collar. Each painted assembly
+// is baked into a single outlined mesh, independent of the pilot's backpack.
+function heroRigEquipment(view,THREE,root,body,device,id){
+  const p=ART_PALETTE,col=id?p.p2:p.p1,dk=id?p.p2dk:p.p1dk;
+  const art=createCharacterArt(view,THREE),mat=art.toon({rim:.10,rimColor:p.cream});
+  const group=(parent,name)=>{
+    const g=new THREE.Group();g.name='rig-'+name;g.userData.upgradeId=name;
+    g.visible=false;parent.add(g);return g;
+  };
+  const tracks=group(root,'tracks'),hover=group(body,'hover');
+  const relay=group(device,'relay'),capacitor=group(device,'capacitor');
+  const t=art.kit(),v=art.kit(),r=art.kit(),c=art.kit();
+  t.box(p.iron,.64,.18,.51,0,.177,0,.06);
+  t.cyl(dk,.29,.26,.085,0,.27,0,{seg:16});
+  t.box(p.ink,.46,.085,.12,0,.176,.28,.03);
+  for(const s of [-1,1]){
+    // Broad dark belts with steel shoes, countersunk bogies and a bright
+    // nose stripe so reverse travel remains readable under a turned turret.
+    const x=s*.325;
+    t.box(p.ink,.203,.256,.684,x,.157,0,.094);
+    for(const z of [-.209,0,.209]){
+      t.cyl(p.steelDk,.091,.091,.042,s*.417,.152,z,{seg:12,r:[0,0,Math.PI/2]});
+      t.cyl(z>0?col:p.iron,.051,.051,.032,s*.432,.152,z,{seg:8,r:[0,0,Math.PI/2]});
+    }
+    for(const z of [-.25,-.15,-.05,.05,.15,.25])
+      t.box(p.iron,.212,.04,.055,x,.276,z,.012,{seg:1});
+    t.box(dk,.17,.069,.365,x,.305,-.033,.025);
+    t.box(col,.179,.046,.169,x,.322,.127,.016);
+    t.box(p.cream,.155,.069,.05,x,.185,.338,.018);
+    t.box(p.gold,.22,.036,.060,s*.094,.226,.329,.012,{r:[0,s*.46,0]});
+    // Swept outboard skates with a turquoise ceramic exhaust lip.
+    const sweep={r:[0,-s*.29,0]};
+    v.box(p.ink,.148,.156,.53,s*.374,.222,-.023,.055,sweep);
+    v.box(col,.136,.075,.49,s*.374,.294,-.026,.03,sweep);
+    v.box(p.cream,.146,.047,.094,s*.414,.318,-.163,.016,sweep);
+    v.box(p.cyan,.156,.045,.477,s*.378,.166,-.042,.018,sweep);
+    v.cyl(p.iron,.071,.089,.092,s*.424,.223,-.262,{seg:12,r:[Math.PI/2,-s*.29,0]});
+    v.cyl(p.cyan,.052,.052,.04,s*.438,.223,-.304,{seg:12,r:[Math.PI/2,-s*.29,0]});
+    // Two hooked relay contacts flank the intake. The capacitor instead
+    // carries a pair of steel-banded storage cells with copper end caps.
+    r.box(p.iron,.112,.157,.14,s*.265,.045,.04,.03);
+    r.box(p.cream,.083,.231,.105,s*.311,.113,.087,.033,{r:[0,0,-s*.35]});
+    r.box(p.amber,.091,.067,.16,s*.346,.203,.114,.022);
+    c.box(p.ink,.141,.217,.138,s*.279,.004,.046,.04);
+    c.cyl(dk,.09,.09,.304,s*.3,0,.081,{seg:12});
+    for(const y of [-.15,.15])c.cyl(p.cream,.096,.096,.056,s*.3,y,.081,{seg:12,bev:.011});
+    c.cyl(p.amber,.052,.052,.025,s*.3,.185,.081,{seg:12,bev:.006});
+    for(const y of [-.075,.075])c.cyl(p.steel,.093,.093,.023,s*.3,y,.081,{seg:12,bev:.005});
   }
-  // The rear battery is vertically keyed to this chassis, with the same three indicators.
-  B(.25,.55,.18,dk,0,.605,-.352,{r:.045,shadow:true,ink:1.03});
-  B(.17,.29,.035,PAL.iron,0,.64,-.45,{r:.026});
-  const chargeLeds=[];
-  for(let i=0;i<3;i++)chargeLeds.push(view.box(bodyG,.115,.033,.021,col,0,.724-i*.078,-.478,{material:view.flatMat(col).clone()}));
-  view.cyl(bodyG,.13,.15,.13,PAL.iron,0,.965,-.045,{n:10,shadow:true});
-  view.cyl(bodyG,.15,.15,.035,PAL.steel,0,1.005,-.045,{n:10});
-  const head=new THREE.Group();head.position.set(0,1.305,-.04);bodyG.add(head);
-  const H=(...a)=>view.round(head,...a);
-  // Tall capsule with a recessed mono-optic and chamfered cyan rails.
-  H(.49,.69,.56,PAL.cream,0,.015,0,{r:.095,shadow:true,ink:1.035});
-  H(.43,.13,.57,col,0,.298,-.012,{r:.045,shadow:true,ink:1.025});
-  H(.35,.39,.075,PAL.ink,0,-.035,.283,{r:.065});
-  H(.285,.18,.033,0x263e43,0,-.015,.329,{r:.048});
-  for(const side of[-1,1]){
-    H(.083,.43,.12,col,side*.225,-.012,.20,{r:.032,shadow:true});
-    H(.029,.22,.19,PAL.steelDk,side*.257,-.065,-.022,{r:.011});
-    H(.027,.035,.16,PAL.steel,side*.273,.045,-.022,{r:.009});
+  for(const [part,k] of [[tracks,t],[hover,v],[relay,r],[capacitor,c]])art.solid(part,k,mat,{line:1.04});
+  const pulse=view.flatMat(p.gold).clone(),cells=view.flatMat(p.cyan).clone();
+  for(const s of [-1,1]){
+    view.round(relay,.062,.047,.049,p.gold,s*.346,.205,.199,{r:.012,material:pulse});
+    view.cyl(capacitor,.094,.094,.087,p.cyan,s*.3,0,.081,{n:12,material:cells});
   }
-  const eye=new THREE.Group();eye.position.set(0,-.008,.353);head.add(eye);
-  view.round(eye,.215,.084,.023,0xeaf9ed,0,0,0,{r:.025,material:view.flatMat(0xeaf9ed)});
-  view.round(eye,.047,.067,.013,0x22343a,0,0,.016,{r:.013,material:view.flatMat(0x22343a)});
-  H(.14,.022,.018,dk,0,-.181,.324,{r:.008});
-  // A solid rear sensor fin gives the top-down silhouette a swept-back outline.
-  // It carries no blinking beacon and does not compete with projectile tells.
-  const fin=H(.15,.34,.12,dk,0,.235,-.274,{r:.032,shadow:true});fin.rotation.x=-.24;
-  H(.16,.27,.11,col,0,.05,-.30,{r:.03,shadow:true});
-  view.decal(head,'02',.25,.12,0,.37,-.014,'#242c30',null,[-Math.PI/2,0,0]);
-  H(.24,.12,.026,PAL.iron,0,-.14,-.291,{r:.022});
-  view.decal(head,'02',.19,.079,0,-.14,-.31,'#f2ead8',null,[0,Math.PI,0]);
-  return {head,eyes:[eye],chargeLeds};
+  return {tracks,hover,relay,capacitor,pulse,cells};
 }
+
+function heroBoostPresentation(view,THREE,root){
+  const group=new THREE.Group();group.name='vector-directional-thrust';group.visible=false;root.add(group);
+  const material=new THREE.MeshBasicMaterial({map:view.trailTex,color:ART_PALETTE.cyan,transparent:true,opacity:.50,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
+  const jets=[];
+  for(const x of[-.23,.23]){
+    const streak=new THREE.Mesh(view.geo('boost-streak',()=>new THREE.PlaneGeometry(1,1).rotateX(Math.PI/2)),material);
+    streak.position.set(x,.17,-.52);streak.scale.set(.13,1,.62);group.add(streak);jets.push(streak);
+  }
+  return {root:group,jets,material};
+}
+
+// Model factories compose art, the existing hover rig and authoritative signals.
+// Local +Z is always forward. No pose here changes movement or collision rules.
 export function buildHero(view,THREE,id){
-    const col=id?PAL.p2:PAL.p1,dk=id?PAL.p2dk:PAL.p1dk,root=new THREE.Group(),bodyG=new THREE.Group();root.add(bodyG);
-    const {head,eyes,chargeLeds}=id?buildVectorShell(view,THREE,bodyG,col,dk):buildAtlasShell(view,THREE,bodyG,col,dk);
+    // Visual contract for replacement art: root is the floor-space collider
+    // centre, local +Z is forward; bodyG alone receives cosmetic hover/lean.
+    // Device/field/shot markers follow the existing presentation handles below.
+    // Mesh size and attachment changes must not rewrite CFG or simulation pose.
+    const col=id?ART_PALETTE.p2:ART_PALETTE.p1,dk=id?ART_PALETTE.p2dk:ART_PALETTE.p1dk,root=new THREE.Group(),bodyG=new THREE.Group();root.add(bodyG);
+    const shell=buildHeroCharacterArt(view,THREE,id,bodyG);
+    const {head,eyes,chargeLeds}=shell;
     const drive=buildHoverDrive(view,THREE,root,bodyG,id?'heroVector':'hero',dk);
-    // Fixed phase coupler. All animated components remain inside the armored collar.
+    // The short recoil starts here. Aim, capture and shot origins stay on root.
     const device=new THREE.Group();device.position.set(0,.565,.397);bodyG.add(device);
-    const n=id?6:28;
-    view.cyl(device,.278,.278,.155,PAL.ink,0,0,-.013,{n,rot:[Math.PI/2,0,0],ink:1.025,shadow:true});
-    view.cyl(device,.245,.245,.10,PAL.steelDk,0,0,.051,{n,rot:[Math.PI/2,0,0]});
-    view.cyl(device,.202,.202,.08,0x1a3039,0,0,.077,{n,rot:[Math.PI/2,0,0]});
-    const ring=view.torus(device,.225,.032,col,0,0,.110,{n,material:view.flatMat(col).clone()});
-    view.torus(device,.177,.012,PAL.creamDim,0,0,.118,{n});
+    device.userData.restZ=device.position.z;
+    // Align the hexagonal shell with the opening. The bright tab marks the top
+    // even when seen from the overhead camera.
+    const n=id?6:32,rot=[Math.PI/2,id?Math.PI/6:0,0],ink=PILOT_INK.plum;
+    view.cyl(device,.28,.28,.18,ink,0,0,.014,{n,rot,material:view.flatMat(ink),shadow:true});
+    view.cyl(device,.26,.26,.108,ink,0,0,.063,{n,rot,material:view.flatMat(ink)});
+    const rim=view.geo('pilot-rim-'+n,()=>new THREE.RingGeometry(.19,.26,n));
+    const ring=view.part(device,rim,col,0,0,.147,{material:view.flatMat(col).clone()});
+    view.box(device,.079,.062,.047,PILOT_INK.ivory,0,id?.19:.22,.13,{material:view.flatMat(PILOT_INK.ivory)});
+    // The four sliding leaves share one silhouette. The rim masks the outer
+    // ends as they retract, leaving the charged centre completely clear.
+    const leaf=view.geo('portal-leaf',()=>{
+      const shape=new THREE.Shape();
+      shape.absarc(0,-.12,.18,Math.PI*.25+.025,Math.PI*.75-.025,false);
+      shape.lineTo(-.055,-.10);shape.lineTo(.018,-.064);
+      return new THREE.ShapeGeometry(shape,8);
+    });
     const vanes=[];
     for(let i=0;i<4;i++){
       const a=i*TAU/4+Math.PI/4;
-      const lug=view.round(device,.091,.101,.078,dk,Math.cos(a)*.25,Math.sin(a)*.25,.04,{r:.017});lug.rotation.z=a-Math.PI/2;
-      const vane=view.round(device,.13,.076,.026,PAL.steelDk,Math.cos(a)*.12,Math.sin(a)*.12,.129,{r:.012});vane.rotation.z=a-Math.PI/2;
+      const vane=view.part(device,leaf,PILOT_INK.joint,Math.cos(a)*.12,Math.sin(a)*.12,.129,{material:view.flatMat(PILOT_INK.joint)});
+      vane.rotation.z=a-Math.PI/2;
       vanes.push({mesh:vane,x:Math.cos(a),y:Math.sin(a)});
     }
     const disc=new THREE.Mesh(view.geo('devDisc',()=>new THREE.CircleGeometry(.164,28)),new THREE.MeshBasicMaterial({map:view.swirlTex,color:col,transparent:true,opacity:.08,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));disc.position.z=.123;device.add(disc);
     const devGlow=view.glowSprite(col,.66);devGlow.position.z=.145;devGlow.material.opacity=0;device.add(devGlow);
     const fan=view.catchSector(col);root.add(fan);
     const charge=view.arcRing(.51,.58,col);charge.position.y=.034;root.add(charge);
-    const baseRing=view.part(root,view.geo('heroTrack',()=>new THREE.RingGeometry(.505,.59,48).rotateX(-Math.PI/2)),PAL.ink,0,.029,0,{material:view.flatMat(0x27323a)});
+    const baseRing=view.part(root,view.geo('heroTrack',()=>new THREE.RingGeometry(.505,.59,48).rotateX(-Math.PI/2)),ART_PALETTE.ink,0,.029,0,{material:view.flatMat(0x31273e)});
     const preview=new THREE.Group();preview.visible=false;root.add(preview);
-    const line=createTrajectorySignal(view,THREE,PAL.gold);preview.add(line);
-    const ghost=view.sphere(device,.10,PAL.acid,0,0,.155,{material:new THREE.MeshBasicMaterial({color:PAL.acid,transparent:true,opacity:.9,toneMapped:false})});
-    const cdRing=view.arcRing(.278,.303,PAL.acid);cdRing.rotation.x=Math.PI/2;cdRing.position.set(0,0,.17);device.add(cdRing);
+    const line=createTrajectorySignal(view,THREE,ART_PALETTE.gold);preview.add(line);
+    const secondaryPreview=new THREE.Group();preview.add(secondaryPreview);
+    const secondaryLine=createTrajectorySignal(view,THREE,ART_PALETTE.gold);secondaryPreview.add(secondaryLine);secondaryPreview.visible=false;
+    const equipment=heroPersonalEquipment(view,THREE,bodyG,id),boost=heroBoostPresentation(view,THREE,root);
+    drive.rig=heroRigEquipment(view,THREE,root,bodyG,device,id);
+    const repair=createRepairSignal(view,THREE);root.add(repair.root);
+    const ghost=view.sphere(device,.10,ART_PALETTE.acid,0,0,.155,{material:new THREE.MeshBasicMaterial({color:ART_PALETTE.acid,transparent:true,opacity:.9,toneMapped:false})});
+    const cdRing=view.arcRing(.278,.303,ART_PALETTE.acid);cdRing.rotation.x=Math.PI/2;cdRing.position.set(0,0,.17);device.add(cdRing);
     ghost.visible=cdRing.visible=false;
     const shadow=view.blob(CFG.hero.radius*1.05);root.add(shadow);
     // Two floor-level warning segments. No orbiting stars or cartoon stun icon.
     const stunFx=new THREE.Group();stunFx.position.y=.052;stunFx.visible=false;root.add(stunFx);
-    const stunMat=new THREE.MeshBasicMaterial({color:PAL.danger,transparent:true,opacity:.9,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});
+    const stunMat=new THREE.MeshBasicMaterial({color:ART_PALETTE.danger,transparent:true,opacity:.9,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});
     for(const angle of [0,Math.PI]){const m=new THREE.Mesh(view.geo('stunSegment',()=>new THREE.RingGeometry(.65,.70,24,1,0,Math.PI*.52).rotateX(-Math.PI/2)),stunMat);m.rotation.y=angle+.73;stunFx.add(m);}
-    return{root,bodyG,head,eyes,device,ring,disc,devGlow,fan,charge,baseRing,preview,line,ghost,cdRing,drive,stunFx,chargeLeds,vanes,aperture:0,id};
+    return{...shell,root,bodyG,head,eyes,device,ring,disc,devGlow,fan,charge,baseRing,preview,line,secondaryPreview,secondaryLine,equipment,boost,ghost,cdRing,drive,stunFx,chargeLeds,vanes,repair,downed:false,aperture:0,id};
   }
-export function catchSector(view,THREE,col){
-    return createCaptureField(view,THREE,col);
-  }
+export function catchSector(view,THREE,col){return createCaptureField(view,THREE,col);}
+
 export function buildEnemy(view,THREE,type){
-    const root=new THREE.Group(),bodyG=new THREE.Group();root.add(bodyG);let shieldArm=null,flashMeshes=[],weapon=null;
-    const B=(...a)=>view.round(bodyG,...a),C=(...a)=>view.cyl(bodyG,...a),S=(...a)=>view.sphere(bodyG,...a);
-    const hostile=PAL.danger, dark=PAL.iron;
-    const eye=(x,y,z,sz=1)=>{
-      view.round(bodyG,.25*sz,.20*sz,.07,dark,x,y,z,{r:.055*sz});
-      view.round(bodyG,.153*sz,.09*sz,.038,0xffd5a5,x,y,z+.046,{r:.035,material:view.flatMat(0xffd5a5)});
-      view.round(bodyG,.053*sz,.087*sz,.025,hostile,x,y,z+.068,{r:.018,material:view.flatMat(hostile)});
-      const brow=view.round(bodyG,.21*sz,.036*sz,.04,PAL.ink,x,y+.085*sz,z+.052,{r:.012});brow.rotation.z=x<0?-.24:x>0?.24:-.14;
-    };
-    if(type==='shooter'){
-      // Light scavenger: suspended chassis with an actual magnetic drive.
-      C(.29,.26,.23,dark,0,.40,0,{n:8,shadow:true});
-      C(.30,.30,.075,PAL.steelDk,0,.49,0,{n:8});
-      const h=B(.76,.58,.67,PAL.rust,0,.73,0,{r:.17,ink:1.045,shadow:true});flashMeshes.push(h);
-      B(.59,.15,.57,PAL.rustHi,-.03,1.005,-.015,{r:.055});
-      B(.55,.30,.10,dark,0,.77,.333,{r:.08});eye(0,.81,.397,1.35);
-      weapon=new THREE.Group();weapon.position.set(0,.56,.40);bodyG.add(weapon);
-      view.cyl(weapon,.145,.18,.35,PAL.steelDk,0,0,.03,{rot:[Math.PI/2,0,0],shadow:true});
-      view.cyl(weapon,.157,.157,.08,PAL.ink,0,0,.22,{rot:[Math.PI/2,0,0]});
-      view.cyl(weapon,.092,.092,.09,hostile,0,0,.238,{rot:[Math.PI/2,0,0],material:view.flatMat(hostile)});
-      view.torus(weapon,.119,.021,PAL.creamDim,0,0,.265,{n:16});
-      for(const s of[-1,1]){C(.11,.11,.07,PAL.iron,s*.38,.73,-.03,{rot:[0,0,Math.PI/2]});view.rivet(bodyG,s*.424,.73,-.03,PAL.steel,'x',.045)}
-      view.decal(bodyG,'S1',.23,.12,0,1.09,-.02,'#3b2d26',null,[-Math.PI/2,0,0]);
-    }else if(type==='shield'){
-      const h=B(.82,.83,.68,PAL.steelDk,0,.63,0,{r:.12,ink:1.04,shadow:true});flashMeshes.push(h);
-      B(.88,.19,.73,PAL.rustHi,0,1.04,-.015,{r:.07});B(.63,.24,.055,dark,0,.85,.348,{r:.05});
-      eye(-.14,.86,.382,.84);eye(.14,.86,.382,.84);
-      B(.44,.35,.13,PAL.iron,0,.60,-.375,{r:.05});view.decal(bodyG,'S2',.29,.14,0,1.15,0,'#343334',null,[-Math.PI/2,0,0]);
-      shieldArm=new THREE.Group();shieldArm.position.set(0,.61,.035);bodyG.add(shieldArm);
-      // Curved armored face matches the simulation's 140° protected front.
-      const arc=CFG.enemy.shield.halfArc*2;
-      const plate=view.part(shieldArm,view.geo('shieldSurface',()=>new THREE.CylinderGeometry(.70,.65,.85,16,1,true,-arc/2,arc)),PAL.steel,0,0,0,{material:view.toon(0x778783,{side:THREE.DoubleSide}),shadow:true});
-      for(const y of[-.41,.41])view.part(shieldArm,view.geo('shieldRim'+y,()=>new THREE.TorusGeometry(.697,.045,8,24,arc)),PAL.iron,0,y,0,{rot:[Math.PI/2,0,Math.PI/2-arc/2]});
-      for(const a of[-.77,0,.77]){const p=new THREE.Group();p.position.set(Math.sin(a)*.69,0,Math.cos(a)*.69);p.rotation.y=a;shieldArm.add(p);view.round(p,.13,.79,.09,PAL.iron,0,0,0,{r:.035});view.round(p,.078,.28,.10,PAL.rustHi,0,.1,.025,{r:.02})}
-      view.decal(shieldArm,'//',.30,.18,0,0,.75,'#e1d3ac');
-      weapon=new THREE.Group();weapon.position.set(0,.61,.36);bodyG.add(weapon);
-      view.cyl(weapon,.11,.14,.27,PAL.iron,0,0,.12,{rot:[Math.PI/2,0,0],n:10});view.torus(weapon,.091,.022,hostile,0,0,.27,{n:16,material:view.flatMat(hostile)});
-      const og=view.glowSprite(PAL.acid,.65);og.position.y=1.1;og.visible=false;bodyG.add(og);root.userData.openGlow=og;
-    }else if(type==='bomber'){
-      const b=B(.85,.76,.76,0x98647a,0,.54,0,{r:.22,ink:1.045,shadow:true});flashMeshes.push(b);
-      B(.79,.24,.76,PAL.iron,0,.83,-.025,{r:.09});B(.58,.22,.075,PAL.iron,0,.64,.38,{r:.065});eye(-.14,.64,.43,.84);eye(.14,.64,.43,.84);
-      for(const s of[-1,1]){C(.135,.145,.50,PAL.rustDk,s*.36,.51,-.15,{n:10});C(.16,.16,.085,PAL.iron,s*.36,.68,-.15,{n:10})}
-      const mortar=new THREE.Group();mortar.position.set(0,.94,-.09);mortar.rotation.x=.50;bodyG.add(mortar);weapon=mortar;
-      view.cyl(mortar,.23,.20,.40,PAL.steelDk,0,.15,0,{shadow:true,ink:1.04});view.cyl(mortar,.275,.275,.10,PAL.iron,0,.38,0);view.cyl(mortar,.176,.176,.105,PAL.ink,0,.387,0);view.torus(mortar,.191,.026,PAL.magenta,0,.45,0,{rot:[Math.PI/2,0,0]});
-      view.decal(bodyG,'03',.29,.13,0,.45,.398,'#f3d9d2');
-    }else{
-      const h=B(.88,.52,1.02,0x987d4d,0,.38,-.045,{r:.15,ink:1.045,shadow:true});flashMeshes.push(h);
-      B(.73,.18,.68,PAL.rustHi,0,.68,-.105,{r:.06});
-      B(.68,.24,.18,PAL.iron,0,.43,.48,{r:.045});eye(-.15,.46,.59,.82);eye(.15,.46,.59,.82);
-      B(.90,.24,.23,PAL.steel,0,.23,.62,{r:.055,ink:1.05,shadow:true});
-      for(const s of[-1,1]){const horn=B(.20,.25,.33,PAL.creamDim,s*.31,.26,.75,{r:.045});horn.rotation.x=.15}
-      for(let i=0;i<3;i++)view.box(bodyG,.12,.028,.45,PAL.iron,-.23+i*.23,.78,-.1);
-      view.decal(bodyG,'04',.28,.13,0,.797,-.075,'#e7d8b8',null,[-Math.PI/2,0,0]);
-    }
-    const drive=buildHoverDrive(view,THREE,root,bodyG,type,({shooter:PAL.rustDk,shield:PAL.steelDk,bomber:PAL.magentaDk,rammer:0x987d4d})[type]);
-    root.add(view.blob(CFG.enemy[type].radius*1.07));
-    const aim=createTrajectorySignal(view,THREE,PAL.danger);root.add(aim);
-    const strip=createTrajectorySignal(view,THREE,PAL.danger,true);root.add(strip);
-    const hpTrack=view.part(root,view.geo('enemyHpTrack',()=>new THREE.RingGeometry(.58,.64,32).rotateX(-Math.PI/2)),0x252f35,0,.027,0,{material:view.flatMat(0x252f35)});
-    const hpRing=view.arcRing(.585,.634,PAL.danger);hpRing.position.y=.033;root.add(hpRing);hpTrack.visible=hpRing.visible=false;
-    return{root,bodyG,flashMeshes,shieldArm,weapon,drive,aim,strip,type,hpTrack,hpRing};
-  }
-export function buildCore(view,THREE){
-    const root=new THREE.Group();const c=(...a)=>view.cyl(root,...a),b=(...a)=>view.round(root,...a);
-    c(.86,.90,.22,PAL.ink,0,.11,0,{n:8,shadow:true});c(.85,.85,.15,PAL.steelDk,0,.27,0,{n:8,shadow:true});
-    c(.68,.82,.39,PAL.iron,0,.48,0,{n:8,shadow:true,ink:1.025});c(.68,.68,.12,PAL.rustHi,0,.70,0,{n:8});
-    c(.56,.56,.13,PAL.ink,0,.79,0,{n:8});c(.46,.46,.15,PAL.steelDk,0,.81,0,{n:8});
-    // Three chunky containment clamps, crystal stays visible from every side.
-    for(let i=0;i<3;i++){const a=i/3*TAU+.35;const g=new THREE.Group();g.rotation.y=a;root.add(g);view.round(g,.25,.27,.39,PAL.creamDim,0,.62,.61,{r:.06,shadow:true});view.round(g,.14,.43,.19,PAL.iron,0,.97,.56,{r:.04});view.round(g,.19,.13,.24,PAL.rustHi,0,1.16,.52,{r:.035});view.box(g,.10,.045,.02,PAL.amber,0,.72,.825,{material:view.flatMat(PAL.amber)});}
-    view.decal(root,'07',.42,.16,0,.46,.776,'#e4d6b8');
-    const crystalMat=new THREE.MeshToonMaterial({color:0xefc16b,gradientMap:view.gradient,emissive:PAL.amber,emissiveIntensity:.16});
-    const crystal=view.part(root,view.geo('coreGem',()=>new THREE.OctahedronGeometry(.49,0)),PAL.gold,0,1.43,0,{material:crystalMat,scale:[.85,1.35,.85],shadow:true});
-    const glow=view.glowSprite(PAL.amber,1.36);glow.position.y=1.43;glow.material.opacity=.11;root.add(glow);
-    const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:view.swirlTex,color:PAL.amber,transparent:true,opacity:.045,depthWrite:false}));halo.scale.setScalar(1.7);halo.position.y=1.43;root.add(halo);
-    const ring1=view.torus(root,.57,.035,PAL.gold,0,1.43,0,{n:32});const ring2=view.torus(root,.68,.026,PAL.steel,0,1.43,0,{n:32});
-    const orbiters=[];for(let i=0;i<3;i++){const s=view.glowSprite(PAL.gold,.16);s.material.opacity=.30;root.add(s);orbiters.push(s)}
-    const hpRing=view.arcRing(1.04,1.11,PAL.amber);hpRing.position.y=.045;root.add(hpRing,view.blob(.93));
-    return{root,crystal,crystalMat,ring1,ring2,glow,halo,orbiters,hpRing};
-  }
+  const root=new THREE.Group(),bodyG=new THREE.Group();root.add(bodyG);
+  root.name='scavenger-'+type;bodyG.name='scavenger-body';root.userData.faction='scavengers';
+  const art=buildEnemyCharacterArt(view,THREE,type,bodyG,root);
+  const drive=buildHoverDrive(view,THREE,root,bodyG,type,({shooter:0x9b3a2a,shield:0x684364,bomber:0x963556,rammer:0x7d1f2e})[type]);
+  root.add(view.blob(CFG.enemy[type].radius*1.07));
+  const aim=createTrajectorySignal(view,THREE,ART_PALETTE.danger);root.add(aim);
+  const strip=createTrajectorySignal(view,THREE,ART_PALETTE.danger,true);root.add(strip);
+  const hpTrack=view.part(root,view.geo('enemyHpTrack',()=>new THREE.RingGeometry(.58,.64,32).rotateX(-Math.PI/2)),0x30263a,0,.027,0,{material:view.flatMat(0x30263a)});
+  const hpRing=view.arcRing(.585,.634,ART_PALETTE.danger);hpRing.position.y=.033;root.add(hpRing);hpTrack.visible=hpRing.visible=false;
+  return {...art,root,bodyG,drive,aim,strip,type,hpTrack,hpRing};
+}
+
+export function buildCore(view,THREE){return buildCollector(view,THREE);}
 export function buildEmitter(view,THREE){
-    const root=new THREE.Group();view.cyl(root,.37,.40,.20,PAL.ink,0,.10,0,{n:8,shadow:true});
-    view.cyl(root,.34,.39,.25,PAL.steelDk,0,.30,0,{n:8,shadow:true});view.cyl(root,.38,.38,.08,PAL.creamDim,0,.47,0,{n:8});
+    const root=new THREE.Group();view.cyl(root,.37,.40,.20,ART_PALETTE.ink,0,.10,0,{n:8,shadow:true});
+    view.cyl(root,.34,.39,.25,ART_PALETTE.steelDk,0,.30,0,{n:8,shadow:true});view.cyl(root,.38,.38,.08,ART_PALETTE.creamDim,0,.47,0,{n:8});
     const turret=new THREE.Group();turret.position.y=.64;root.add(turret);
-    const coil=view.round(turret,.72,.36,.63,PAL.iron,0,0,-.04,{r:.09,ink:1.04,shadow:true});
-    view.round(turret,.59,.12,.45,PAL.steel,0,.19,-.1,{r:.045});
-    for(const x of [-.25,.25])view.round(turret,.12,.23,.39,PAL.steelDk,x,0,.20,{r:.035});
-    view.cyl(turret,.16,.19,.38,PAL.steelDk,0,0,.37,{rot:[Math.PI/2,0,0],n:12,shadow:true});
-    view.cyl(turret,.19,.19,.09,PAL.ink,0,0,.57,{rot:[Math.PI/2,0,0],n:12});
-    const ring=view.torus(turret,.13,.025,PAL.hazard,0,0,.625,{material:view.flatMat(PAL.hazard).clone(),n:20});
-    const orb=view.sphere(turret,.105,PAL.hazard,0,0,.622,{material:view.flatMat(PAL.hazard).clone()});
-    const glow=view.glowSprite(PAL.hazard,.55);glow.position.set(0,0,.65);turret.add(glow);
-    const cd=view.arcRing(.52,.58,PAL.hazard);cd.position.y=.036;root.add(cd,view.blob(.53));
-    const aim=createTrajectorySignal(view,THREE,PAL.hazard);root.add(aim);
-    view.decal(root,'HV',.28,.17,0,.27,.425,'#d7c8f5');return{root,turret,ring,orb,glow,cd,coil,aim};
+    const coil=view.round(turret,.72,.36,.63,ART_PALETTE.iron,0,0,-.04,{r:.09,ink:1.04,shadow:true});
+    view.round(turret,.59,.12,.45,ART_PALETTE.steel,0,.19,-.1,{r:.045});
+    for(const x of [-.25,.25])view.round(turret,.12,.23,.39,ART_PALETTE.steelDk,x,0,.20,{r:.035});
+    view.cyl(turret,.16,.19,.38,ART_PALETTE.steelDk,0,0,.37,{rot:[Math.PI/2,0,0],n:12,shadow:true});
+    view.cyl(turret,.19,.19,.09,ART_PALETTE.ink,0,0,.57,{rot:[Math.PI/2,0,0],n:12});
+    const ring=view.torus(turret,.13,.025,ART_PALETTE.hazard,0,0,.625,{material:view.flatMat(ART_PALETTE.hazard).clone(),n:20});
+    const orb=view.sphere(turret,.105,ART_PALETTE.hazard,0,0,.622,{material:view.flatMat(ART_PALETTE.hazard).clone()});
+    const glow=view.glowSprite(ART_PALETTE.hazard,.55);glow.position.set(0,0,.65);turret.add(glow);
+    const cd=view.arcRing(.52,.58,ART_PALETTE.hazard);cd.position.y=.036;root.add(cd,view.blob(.53));
+    const aim=createTrajectorySignal(view,THREE,ART_PALETTE.hazard);root.add(aim);
+    view.decal(root,'HV',.28,.17,0,.27,.425,'#e3d6fa');return{root,turret,ring,orb,glow,cd,coil,aim};
   }
 export function buildBarrel(view,THREE){
-    const root=new THREE.Group(),body=new THREE.Group();body.position.y=.47;root.add(body);
-    view.cyl(body,.40,.40,.85,PAL.rust,0,0,0,{n:16,ink:1.04,shadow:true});
-    for(const y of[-.29,.29])view.cyl(body,.435,.435,.10,PAL.iron,0,y,0,{n:16,shadow:true});
-    for(const y of[-.44,.44])view.cyl(body,.43,.43,.08,PAL.steelDk,0,y,0,{n:16});
-    view.cyl(body,.43,.43,.17,PAL.creamDim,0,0,0,{n:16,material:view.hazardMat});
-    view.cyl(body,.075,.075,.035,PAL.ink,.17,.495,.04,{n:8});
-    const glow=view.glowSprite(PAL.acid,.95);glow.position.y=.45;glow.material.opacity=0;root.add(glow,view.blob(.52));return{root,body,glow};
+  const root=new THREE.Group(),body=new THREE.Group();body.position.y=.47;root.add(body);
+  const {kit,solid,toon}=createCharacterArt(view,THREE),A=SCAVENGER_ART,k=kit(),mat=toon({rim:.20,rimColor:0xffd9b0});
+  k.cyl(A.rust,.40,.40,.82,0,0,0,{bev:.04,seg:20});
+  for(const y of[-.23,.23])k.tor(0x8a4a2e,.401,.026,0,y,0,{r:[Math.PI/2,0,0],b:24});
+  for(const s of[-1,1]){
+    k.cyl(A.iron,.43,.43,.075,0,s*.41,0,{seg:20});k.cyl(A.steelD,.29,.29,.025,0,s*.454,0,{seg:16});
+    k.box(A.steel,.28,.026,.065,0,s*.477,0,.01);
+    for(let i=0;i<6;i++){const a=i/6*TAU;k.sph(A.steel,.028,Math.cos(a)*.35,s*.455,Math.sin(a)*.35,{ws:8,hs:6})}
   }
+  for(let i=0;i<16;i++){const a=i/16*TAU;k.box(i%2?A.dark:0xf0b03a,.16,.25,.028,Math.sin(a)*.401,0,Math.cos(a)*.401,.006,{r:[0,a,0]})}
+  solid(body,k,mat,{line:1.55});
+  const glow=view.glowSprite(ART_PALETTE.acid,.95);glow.position.y=.45;glow.material.opacity=0;root.add(glow,view.blob(.52));
+  return {root,body,glow};
+}

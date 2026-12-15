@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { CFG } from '../src/config.js';
-import { Simulation } from '../src/simulation.js';
+import { Simulation } from './support/combat-simulation.mjs';
 import { traceProjectileContact } from '../src/projectiles.js';
 
 const trajectoryCases = [];
@@ -41,7 +41,7 @@ trajectoryTest('A manually aimed counter-shot ends at the real meeting instead o
   assert.equal(trajectoryEvents(sim, 'projectileClash').length, 1);
   assert.ok(incoming.dead);
   trajectoryNear(preview.x, outgoing.x); trajectoryNear(preview.z, outgoing.z);
-  trajectoryNear(sim.team.hp, sim.team.max);
+  for (const h of sim.heroes) trajectoryNear(h.hp, h.maxHp);
 });
 
 trajectoryTest('A manual ray toward an enemy still includes a crossing projectile before that enemy', () => {
@@ -150,7 +150,7 @@ trajectoryTest('A returned bomb meeting another shot has no predicted blast and 
   trajectoryNear(preview.x, outgoing.x);
   assert.equal(trajectoryEvents(sim, 'projectileClash').length, 1);
   assert.equal(trajectoryEvents(sim, 'explosion').length, 0);
-  trajectoryNear(sim.team.hp, sim.team.max);
+  for (const h of sim.heroes) trajectoryNear(h.hp, h.maxHp);
 });
 
 trajectoryTest('A clash tied exactly with an incoming fuse wins consistently with real collision rules', () => {

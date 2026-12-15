@@ -1,6 +1,10 @@
+import { claimPendingUpgrades } from './support/loadout-fixture.mjs';
 import assert from 'node:assert/strict';
-import { Simulation } from '../src/simulation.js';
+import { Simulation } from './support/combat-simulation.mjs';
 import { LEVELS } from '../src/levels.js';
+import { getEncounterForLevel, resolveEncounter } from '../src/encounters.js';
+const tutorialEncounterAt=i=>resolveEncounter(getEncounterForLevel(LEVELS[i].id),LEVELS[i]);
+import { RUN_TRAVEL_TIME } from '../src/run.js';
 import { CFG } from '../src/config.js';
 import { segCircle, circleAABBPush } from '../src/math.js';
 import { createTutorial, updateTutorial, recordTutorialEvent, updateTutorialEnemy, TUTORIAL_TUNING } from '../src/tutorial.js';
@@ -16,20 +20,20 @@ function fixture(){
   // Isolate the director while exercising real enemy creation, aim, firing,
   // damage and event payloads. Normal Simulation.step is checked by integration.
   s.ev=event=>{s.events.push(event);recordTutorialEvent(s,event);};
-  const spawn=LEVELS[0].waves[0][0];
+  const spawn=tutorialEncounterAt(0).waves[0][0];
   const enemy=s.addEnemy(spawn.type,spawn.x,spawn.z);
-  const advance=(seconds,cmds=[tutorialIdle,tutorialIdle])=>{
+  s.ev({t:'enemySpawn',type:enemy.type,enemy:enemy.id,x:enemy.x,z:enemy.z});
+  const advance=seconds=>{
     for(let i=0;i<Math.ceil(seconds/CFG.dt);i++){
-      s.time+=CFG.dt;updateTutorial(s,cmds,CFG.dt);
+      s.time+=CFG.dt;updateTutorial(s,CFG.dt);
       for(const e of s.enemies)updateTutorialEnemy(s,e,CFG.dt);
     }
   };
-  const ready=()=>advance(CFG.dt,[{...tutorialIdle,catch:true},{...tutorialIdle,catch:true}]);
-  return {s,enemy,advance,ready};
+  return {s,enemy,advance};
 }
 
 test('Первый сектор вводит учебного стрелка, затем два обычных подкрепления с интервалом 10 секунд',()=>{
-  const def=LEVELS[0],enemies=def.waves.flat();
+  const def=tutorialEncounterAt(0),enemies=def.waves.flat();
   assert.equal(def.waves.length,2);assert.equal(def.waves[0].length,1);assert.equal(def.waves[1].length,2);
   assert(enemies.every(e=>e.type==='shooter'));assert.equal(def.wavePause,1.1);
   assert.equal(def.waves[1][1].delay,10);assert(def.waves[1][1].followPrevious);
@@ -40,18 +44,17 @@ test('Первый сектор вводит учебного стрелка, з
   }
 });
 
-test('Стрелок ждёт готовности каждого участника и сохраняет позицию',()=>{
+test('Урок начинает подготовку атаки без подтверждения кнопками портала; учитель сохраняет позицию',()=>{
   const {s,enemy,advance}=fixture(),x=enemy.x,z=enemy.z;
-  advance(8,[{...tutorialIdle,catch:true},tutorialIdle]);
-  assert.deepEqual(s.tutorial.ready,[true,false]);assert.equal(s.tutorial.stage,'ready');
-  assert.equal(s.projectiles.length,0);assert.equal(enemy.x,x);assert.equal(enemy.z,z);
-  advance(2,[tutorialIdle,{...tutorialIdle,catch:true}]);
-  assert.deepEqual(s.tutorial.ready,[true,true]);assert.equal(s.tutorial.shotsFired,1);
+  assert.equal(s.tutorial.stage,'catch');assert.equal(s.tutorial.ready,undefined);
+  advance(2);
+  assert.equal(s.tutorial.shotsFired,1);assert.equal(s.projectiles.length,1);
   assert.equal(enemy.targetKey,0);assert.equal(enemy.x,x);assert.equal(enemy.z,z);
+  assert(s.heroes.every(h=>!h.active),'для начала атаки не требуется открыть портал');
 });
 
 test('Следующий выстрел ждёт завершения предыдущего полёта',()=>{
-  const {s,advance,ready}=fixture();ready();advance(2);
+  const {s,advance}=fixture();advance(2);
   assert.equal(s.tutorial.shotsFired,1);assert.equal(s.projectiles.length,1);
   advance(12);assert.equal(s.tutorial.shotsFired,1);
   s.projectiles[0].dead=true;
@@ -59,7 +62,7 @@ test('Следующий выстрел ждёт завершения преды
 });
 
 test('Сохранённый заряд даёт получателю время и блокирует новые учебные атаки',()=>{
-  const {s,advance,ready}=fixture();ready();
+  const {s,advance}=fixture();
   s.heroes[1].slot={kind:'orb'};
   s.ev({t:'catch',catcher:0,receiver:1});
   advance(10);assert.equal(s.tutorial.shotsFired,0);assert.equal(s.tutorial.stage,'release');
@@ -69,20 +72,34 @@ test('Сохранённый заряд даёт получателю время
 });
 
 test('Направление учебного выстрела фиксируется на предупреждении',()=>{
-  const {s,enemy,advance,ready}=fixture();ready();
+  const {s,enemy,advance}=fixture();
   for(let i=0;i<180&&enemy.state!=='aim';i++)advance(CFG.dt);
   assert.equal(enemy.state,'aim','готовый стрелок должен начать предупреждение');
   const dx=enemy.dx,dz=enemy.dz;
   s.heroes[0].x+=5;
+  Object.assign(s.heroes[0],{charge:0,cooldown:2.5,stun:.4,needsRelease:true});
   advance(TUTORIAL_TUNING.telegraph+.05);
   const p=s.projectiles[0];assert(p);
   assert(Math.abs(p.vx/TUTORIAL_TUNING.orbSpeed-dx)<1e-8);
   assert(Math.abs(p.vz/TUTORIAL_TUNING.orbSpeed-dz)<1e-8);
   assert.equal(enemy.telegraphDuration,TUTORIAL_TUNING.telegraph);
+  assert.equal(s.tutorial.waitReason,null,'уже объявленная атака не отменяется из-за состояния батареи');
+});
+
+test('Смена ролей не отменяет уже объявленную атаку',()=>{
+  const {s,enemy,advance}=fixture();
+  for(let i=0;i<180&&enemy.state!=='aim';i++)advance(CFG.dt);
+  assert.equal(enemy.state,'aim');const direction={dx:enemy.dx,dz:enemy.dz};
+  s.damageEnemy(enemy,1,s.heroes[1].x,s.heroes[1].z,{hero:1});
+  assert.equal(s.tutorial.stage,'swap');assert.equal(s.tutorial.catcherId,1);
+  advance(TUTORIAL_TUNING.telegraph+.05);
+  assert.equal(s.tutorial.shotsFired,1);const p=s.projectiles[0];
+  assert(Math.abs(p.vx/TUTORIAL_TUNING.orbSpeed-direction.dx)<1e-8);
+  assert(Math.abs(p.vz/TUTORIAL_TUNING.orbSpeed-direction.dz)<1e-8);
 });
 
 test('Первый реальный возврат меняет роли, второй честно убивает стрелка',()=>{
-  const {s,enemy,advance,ready}=fixture();ready();
+  const {s,enemy,advance}=fixture();
   s.ev({t:'catch',catcher:0,receiver:1});
   s.ev({t:'release',hero:1,reason:'manual'});
   s.damageEnemy(enemy,25,s.heroes[1].x,s.heroes[1].z,{hero:1});
@@ -98,7 +115,7 @@ test('Первый реальный возврат меняет роли, вто
 });
 
 test('Повторение прежних ролей не создаёт скрытого бессмертия врага',()=>{
-  const {s,enemy,ready}=fixture();ready();
+  const {s,enemy}=fixture();
   for(let i=0;i<2;i++){
     s.ev({t:'catch',catcher:0,receiver:1});s.ev({t:'release',hero:1,reason:'manual'});
     s.damageEnemy(enemy,25,s.heroes[1].x,s.heroes[1].z,{hero:1});
@@ -108,25 +125,35 @@ test('Повторение прежних ролей не создаёт скр�
 });
 
 test('Автоматический выпуск не засчитывается как освоенная ручная команда',()=>{
-  const {s,ready}=fixture();ready();
+  const {s}=fixture();
   s.ev({t:'catch',catcher:0,receiver:1});s.ev({t:'release',hero:1,reason:'overload',automatic:true});
   assert.deepEqual(s.tutorial.releases,[0,1]);assert.deepEqual(s.tutorial.manualReleases,[0,0]);
   assert.deepEqual(s.tutorial.overloads,[0,1]);
 });
 
 test('Учебный стрелок не стреляет в реактор вместо закрытого им игрока',()=>{
-  const {s,advance,ready}=fixture();ready();
+  const {s,advance}=fixture();
   s.heroes[0].x=0;s.heroes[0].z=6.8;advance(3);
-  assert.equal(s.tutorial.shotsFired,0);assert(s.tutorial.waitingForClearLine);
+  assert.equal(s.tutorial.shotsFired,0);assert.equal(s.tutorial.waitReason,'line');
   s.heroes[0].x=-2.4;s.heroes[0].z=.8;advance(2);
-  assert.equal(s.tutorial.shotsFired,1);assert(!s.tutorial.waitingForClearLine);
+  assert.equal(s.tutorial.shotsFired,1);assert.equal(s.tutorial.waitReason,null);
 });
+
+for(const [reason,blocked] of [['energy',{charge:.5}],['cooldown',{cooldown:1}],['release',{needsRelease:true}],['stun',{stun:.2}]]){
+  test(`Новая учебная атака ждёт реальной готовности ловящего: ${reason}`,()=>{
+    const {s,enemy,advance}=fixture(),h=s.heroes[0];Object.assign(h,blocked);
+    advance(4);assert.equal(s.tutorial.shotsFired,0);assert.notEqual(enemy.state,'aim');
+    assert.equal(s.tutorial.waitReason,reason);
+    Object.assign(h,{charge:1,cooldown:0,needsRelease:false,stun:0});
+    advance(2);assert.equal(s.tutorial.shotsFired,1);assert.equal(s.tutorial.waitReason,null);
+  });
+}
 
 test('Обучение не перехватывает обычный AI следующих секторов',()=>{
   const {s,enemy}=fixture();s.tutorial=createTutorial(1);
   assert(!s.tutorial.active);assert(!s.tutorial.safeRules);
   assert.equal(updateTutorialEnemy(s,enemy,CFG.dt),false);
-  const next=LEVELS[1].waves;
+  const next=tutorialEncounterAt(1).waves;
   assert.equal(next[0].length,1);assert.equal(next[0][0].type,'shooter');
   for(const wall of LEVELS[1].walls){
     assert(!circleAABBPush({...next[0][0]},CFG.enemy.shooter.radius,wall),'первый подвижный стрелок появляется вне укрытий');
@@ -135,10 +162,10 @@ test('Обучение не перехватывает обычный AI сле�
   assert(next[2].some(e=>e.type==='shield'));
 });
 
-test('Повторный запуск очищает готовность и вклад обоих людей',()=>{
-  const a=createTutorial(0),b=createTutorial(0);a.ready[0]=true;a.captures[0]=2;a.practiceEnemyIds.push(99);a.practiceKills=1;
-  assert.deepEqual(b.ready,[false,false]);assert.deepEqual(b.captures,[0,0]);
-  assert.equal(b.stage,'ready');assert(b.safeRules);assert.equal(b.practiceKills,0);assert.deepEqual(b.practiceEnemyIds,[]);
+test('Повторный запуск очищает ожидание и вклад обоих людей',()=>{
+  const a=createTutorial(0),b=createTutorial(0);a.waitReason='energy';a.captures[0]=2;a.practiceEnemyIds.push(99);a.practiceKills=1;
+  assert.equal(b.waitReason,null);assert.deepEqual(b.captures,[0,0]);
+  assert.equal(b.stage,'catch');assert(b.safeRules);assert.equal(b.practiceKills,0);assert.deepEqual(b.practiceEnemyIds,[]);
 });
 
 // Isolate scheduling from combat damage while using the real queue, spawn
@@ -203,8 +230,8 @@ test('Ранняя смерть первого сразу запускает п�
   const second=s.enemies[0];assert.equal(s.tutorial.practiceEnemyIds[1],second.id);
   for(let i=0;i<700;i++)tick();assert.equal(s.enemies.length,1);assert.equal(s.tutorial.practiceEnemyIds.length,2);
   s.damageEnemy(second,second.hp,0,0,{hero:0});tick();
-  assert.equal(s.phase,'intermission');assert.equal(s.tutorial.stage,'done');assert(s.tutorial.completed);
-  assert.equal(s.tutorial.practiceKills,2);assert.equal(s.events.filter(e=>e.t==='roomCleared').length,1);
+  assert.equal(s.phase,'route');assert.equal(s.tutorial.stage,'done');assert(s.tutorial.completed);
+  assert.equal(s.tutorial.practiceKills,2);assert.equal(s.events.filter(e=>e.t==='encounterComplete').length,1);
 });
 
 test('Смерть во время уже идущего предупреждения не задерживает второе подкрепление',()=>{
@@ -254,17 +281,25 @@ function tutorialKeyboardLoop(s){
   return {tick,advance,until,turnFor,face,turnFrames};
 }
 
-test('Ручные повороты проходят обучение и обычные подкрепления до смены сектора',()=>{
+test('После раннего удержания урок проходится с новых посадочных мест обычной батареей и ручным вводом',()=>{
   const s=new Simulation(93,{tutorial:true}),keys=tutorialKeyboardLoop(s);
-  const teamHP=s.team.hp,coreHP=s.core.hp;
+  // Isolate combat from the transport animation, using its actual authored
+  // disembarkation targets instead of the legacy diagnostic combat spawns.
+  for(const h of s.heroes){const pad=s.getLevel().operation.boarding[h.id];Object.assign(h,{x:pad.x,z:pad.z,px:pad.x,pz:pad.z});}
+  const crewHP=s.heroes.map(hero=>hero.hp),coreHP=s.core.hp;
   assert(s.tutorial?.active,'учебный режим должен подключаться к настоящей симуляции');
 
   keys.advance(4,[true,false]);
-  assert.deepEqual(s.tutorial.ready,[true,false]);assert.equal(s.tutorial.stage,'ready');
+  assert.equal(s.tutorial.stage,'catch');assert.equal(s.tutorial.waitReason,'cooldown');
+  assert(!s.heroes[0].active&&s.heroes[0].cooldown>0,'раннее удержание честно истощает батарею');
   assert.equal(s.enemies.length,1);assert.equal(s.tutorial.shotsFired,0);
   const enemy=s.enemies[0],origin={x:enemy.x,z:enemy.z};
-  keys.until(()=>!!s.heroes[1].slot,[true,true],6,'P1 должен поймать снаряд и передать его P2');
-  assert.deepEqual(s.tutorial.ready,[true,true]);assert.deepEqual(s.tutorial.captures,[1,0]);
+  keys.face(0,enemy,[false,false]);keys.face(1,enemy,[false,false]);
+  keys.until(()=>enemy.state==='aim',[false,false],4,'отпускание и восстановление разрешают новую атаку без F-ready');
+  const firstAimAt=s.time;
+  keys.until(()=>!!s.heroes[1].slot,[true,true],3,'полной батареи хватает на удержание с начала дальнего телеграфа');
+  assert(s.time-firstAimAt>2,'новая высадка действительно проверяет длинный перелёт');
+  assert.deepEqual(s.tutorial.captures,[1,0]);
   assert.equal(s.tutorial.loadedHeroId,1);assert.equal(s.tutorial.shotsFired,1);
 
   // P2 was already holding the key at delivery. Holding must not spend the
@@ -280,7 +315,8 @@ test('Ручные повороты проходят обучение и обы�
   assert.equal(s.tutorial.catcherId,1);assert.equal(s.tutorial.receiverId,0);
   assert.deepEqual(s.tutorial.manualReleases,[0,1]);assert.deepEqual(s.tutorial.hits,[0,1]);
 
-  keys.until(()=>!!s.heroes[0].slot,[false,true],7,'после смены ролей P2 должен передать заряд P1');
+  keys.until(()=>enemy.state==='aim'&&enemy.targetKey===1,[false,false],5,'после смены ролей учитель ждёт реальную батарею P2');
+  keys.until(()=>!!s.heroes[0].slot,[false,true],3,'после смены ролей P2 должен передать заряд P1');
   assert.deepEqual(s.tutorial.captures,[1,1]);assert.equal(s.tutorial.loadedHeroId,0);
   keys.advance(CFG.hero.receiveTime+.2,[false,true]);keys.face(0,enemy,[false,true]);keys.tick([true,true]);
   assert.equal(s.heroes[0].slot,null);
@@ -290,17 +326,17 @@ test('Ручные повороты проходят обучение и обы�
   assert.deepEqual(s.tutorial.manualReleases,[1,1]);assert.deepEqual(s.tutorial.hits,[1,1]);
   assert.deepEqual(s.tutorial.overloads,[0,0]);assert.equal(s.tutorial.shotsFired,2);
   assert.equal(s.stats.catches,2);assert.equal(s.stats.redirects,2);assert.equal(s.stats.kills,1);
-  assert.equal(s.team.hp,teamHP);assert.equal(s.core.hp,coreHP);assert.equal(s.stats.heroHits,0);
+  assert.deepEqual(s.heroes.map(hero=>hero.hp),crewHP);assert.equal(s.core.hp,coreHP);assert.equal(s.stats.heroHits,0);
   assert.equal(enemy.x,origin.x);assert.equal(enemy.z,origin.z);
   assert(keys.turnFrames.every(n=>n>0),'оба ответа должны использовать ручные клавиши поворота');
 
   const introEndedAt=s.time;
   keys.until(()=>s.enemies.some(e=>!e.dead),[false,false],4,'следующая волна должна появиться без смены арены');
   const firstSpawnAt=s.time;
-  assert(firstSpawnAt-introEndedAt>=LEVELS[0].wavePause+CFG.spawnTelegraph-CFG.dt*2);
+  assert(firstSpawnAt-introEndedAt>=tutorialEncounterAt(0).wavePause+CFG.spawnTelegraph-CFG.dt*2);
   assert.equal(s.enemies.filter(e=>!e.dead).length,1,'сначала появляется только первое обычное подкрепление');
   assert.equal(s.room,0);assert.equal(s.phase,'combat');assert.equal(s.waveIndex,2);
-  assert(!s.events.some(e=>e.t==='roomCleared'));
+  assert(!s.events.some(e=>e.t==='encounterComplete'));
   const moved=new Set();
   const payloads=[null,null],targets=[null,null];
   for(let i=0;i<60*45&&s.phase==='combat';i++){
@@ -318,7 +354,14 @@ test('Ручные повороты проходят обучение и обы�
         }
       }else{
         const threat=alive.find(e=>e.targetKey===h.id)||alive[0];
-        if(threat){turns[h.id]=keys.turnFor(h,threat);held[h.id]=!h.needsRelease;}
+        const incoming=s.projectiles.filter(p=>!p.dead&&p.faction!=='friendly'&&
+          segCircle(p.x,p.z,p.vx*.8,p.vz*.8,CFG.hero.catchRange+CFG.hero.deviceOff,h.x,h.z,CFG.hero.radius)!==null)
+          .sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z))[0];
+        const point=incoming??threat;
+        if(point){
+          turns[h.id]=keys.turnFor(h,point);
+          held[h.id]=!!incoming&&!h.needsRelease&&h.cooldown===0&&h.stun<=0;
+        }
       }
       payloads[h.id]=h.slot;
     }
@@ -326,16 +369,21 @@ test('Ручные повороты проходят обучение и обы�
     for(const enemy of alive)if(Math.hypot(enemy.x-enemy.anchor.x,enemy.z-enemy.anchor.z)>.1)moved.add(enemy.id);
     if(s.tutorial.practiceKills<2){assert.equal(s.room,0);assert.equal(s.phase,'combat');}
   }
-  assert.equal(s.phase,'intermission');assert.equal(s.room,0);assert.equal(s.tutorial.stage,'done');
+  assert.equal(s.phase,'route');assert.equal(s.room,0);assert.equal(s.tutorial.stage,'done');
   assert(s.tutorial.completed);assert.equal(s.tutorial.practiceKills,2);assert.equal(s.stats.kills,3);
   assert.deepEqual(s.tutorial.overloads,[0,0]);assert(s.tutorial.manualReleases.every(n=>n>=1));
   assert(moved.size>=1,'подкрепление действительно перемещалось во время боя');
   assert.equal(s.tutorial.practiceEnemyIds.length,2);
 
-  keys.until(()=>s.room===1,[false,false],CFG.intermission+.1,'переход разрешён после обеих волн');
+  const decision=(seat,action,extra={})=>s.runCommand(seat,{action,version:s.roomVersion,choiceVersion:s.run.choiceVersion,...extra});
+  claimPendingUpgrades(s);
+  assert(decision(0,'select',{nodeId:'power_yard'}).ok);
+  assert(decision(0,'ready',{ready:true}).ok);assert.equal(s.phase,'route');
+  assert(decision(1,'ready',{ready:true}).ok);
+  keys.until(()=>s.room===1,[false,false],RUN_TRAVEL_TIME+.1,'переход разрешён после обеих волн и готовности двоих');
   assert(!s.tutorial.active);assert(!s.tutorial.safeRules);
-  s.reset();assert.equal(s.room,0);assert.equal(s.tutorial.stage,'ready');assert.equal(s.waveIndex,0);
-  assert.deepEqual(s.tutorial.ready,[false,false]);assert.deepEqual(s.tutorial.captures,[0,0]);
+  s.reset();assert.equal(s.room,0);assert.equal(s.tutorial.stage,'catch');assert.equal(s.waveIndex,0);
+  assert.equal(s.tutorial.waitReason,null);assert.deepEqual(s.tutorial.captures,[0,0]);
   assert.equal(s.tutorial.practiceKills,0);assert.deepEqual(s.tutorial.practiceEnemyIds,[]);
 });
 

@@ -1,11 +1,12 @@
-const NETWORK_PROTOCOL=2;
+import { NETWORK_PROTOCOL, GAMEPLAY_REVISION } from './network-protocol.js';
 const NETWORK_RETRY_WINDOW=60_000;
 const NETWORK_TOKEN_PREFIX='rts-room-session:';
 const NETWORK_ATTEMPT_PREFIX='rts-room-attempt:';
 const NETWORK_ATTEMPT_PATTERN=/^[a-f0-9]{64}$/;
-const NETWORK_TERMINAL_ERRORS=new Set(['protocol_mismatch','room_not_found','room_full','invalid_token','seat_occupied','already_joined','server_full','room_closed','room_expired','local_test_only','attempt_confirmed']);
+const NETWORK_TERMINAL_ERRORS=new Set(['protocol_mismatch','content_mismatch','room_not_found','room_full','invalid_token','seat_occupied','already_joined','server_full','room_closed','room_expired','local_test_only','attempt_confirmed']);
 const NETWORK_ERROR_TEXT={
   protocol_mismatch:'Версии игры различаются. Обновите страницу.',
+  content_mismatch:'Игровые данные клиента и сервера различаются. Обновите страницу.',
   room_not_found:'Комната не найдена или уже закрыта. Попросите новую ссылку.',
   room_full:'В комнате уже два игрока.',
   invalid_token:'Не удалось вернуть ваше место. Откройте новую комнату.',
@@ -14,9 +15,10 @@ const NETWORK_ERROR_TEXT={
   already_joined:'Вы уже подключены к комнате.',
   not_joined:'Сначала подключитесь к комнате.',
   not_ready:'Для продолжения нужны оба подключённых игрока.',
-  not_host:'Перезапустить операцию может создатель комнаты.',
+  not_host:'Это действие доступно создателю комнаты.',
+  expedition_stale:'Состояние экспедиции изменилось. Повторите выбор.',
   server_full:'Все комнаты заняты. Попробуйте позже.',
-  room_closed:'Комната закрыта. Создайте новую операцию.',
+  room_closed:'Комната закрыта. Создайте новую экспедицию.',
   room_expired:'Время ожидания истекло. Создайте новую комнату.',
   local_test_only:'Проверка двух окон доступна только через localhost на этом компьютере.',
   rate_limit:'Слишком много запросов. Подключитесь снова через несколько секунд.',
@@ -31,7 +33,7 @@ export class NetworkClient{
     this.location=options.location??globalThis.location;
     this.crypto=options.crypto??globalThis.crypto;
     try{this.storage=options.storage??globalThis.sessionStorage;}catch{this.storage=null;}
-    this.room=null;this.seat=null;this.token=null;this.roomState=null;this.controlEpoch=null;
+    this.room=null;this.seat=null;this.token=null;this.roomState=null;this.controlEpoch=null;this.stageRevision=null;
     this.status='idle';this.connected=false;this.seq=0;
     this.socket=null;this.intent=null;this.attemptStorageKey=null;this.generation=0;
     this.retryCount=0;this.retryStarted=0;this.retryTimer=null;this.heartbeat=null;this.handshakeTimer=null;
@@ -41,7 +43,7 @@ export class NetworkClient{
   create(options={}){
     const localTest=options.localTest===true,key=NETWORK_ATTEMPT_PREFIX+'create:'+Number(localTest),attempt=this._initialAttempt(key);
     if(!attempt)return false;
-    this._begin({type:'create',protocol:NETWORK_PROTOCOL,localTest,attempt},key);return true;
+    this._begin({type:'create',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,localTest,attempt,...(options.actOne===true?{actOne:true}:{})},key);return true;
   }
   join(room,token){
     const code=String(room??'').trim();
@@ -49,7 +51,7 @@ export class NetworkClient{
     const saved=token??this._loadToken(code);
     const key=saved?null:NETWORK_ATTEMPT_PREFIX+'join:'+code,attempt=saved?null:this._initialAttempt(key);
     if(!saved&&!attempt)return false;
-    this._begin({type:'join',protocol:NETWORK_PROTOCOL,room:code,...(saved?{token:saved}:{attempt})},key);
+    this._begin({type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:code,...(saved?{token:saved}:{attempt})},key);
     return true;
   }
   _initialAttempt(key){
@@ -69,7 +71,7 @@ export class NetworkClient{
   }
   _begin(intent,attemptStorageKey=null){
     this._stopTimers();this._dropSocket();
-    this.intent=intent;this.attemptStorageKey=attemptStorageKey;this.room=intent.room??null;this.seat=null;this.token=intent.token??null;this.roomState=null;this.controlEpoch=null;
+    this.intent=intent;this.attemptStorageKey=attemptStorageKey;this.room=intent.room??null;this.seat=null;this.token=intent.token??null;this.roomState=null;this.controlEpoch=null;this.stageRevision=null;
     this.manualClose=false;this.connected=false;this.retryCount=0;this.retryStarted=0;
     this._connect(false);
   }
@@ -78,7 +80,7 @@ export class NetworkClient{
     if(!/^https?:$/.test(this.location?.protocol??'')){
       this.manualClose=true;this._error('server_required','Для игры по сети откройте игру через сервер. Автономный файл работает на одном компьютере.');return;
     }
-    this._stopTimers();this._dropSocket();this.connected=false;
+    this._stopTimers();this._dropSocket();this.connected=false;this.stageRevision=null;this.stateHeader=null;
     const generation=this.generation;
     this._setStatus(reconnecting?'reconnecting':'connecting',reconnecting?'Восстанавливаем соединение…':'Подключаемся к серверу…');
     const url=new URL('/ws',this.location.href);url.protocol=url.protocol==='https:'?'wss:':'ws:';
@@ -100,20 +102,30 @@ export class NetworkClient{
         if(packet.protocol!==NETWORK_PROTOCOL||![0,1].includes(packet.seat)||typeof packet.room!=='string'||typeof packet.token!=='string'){
           this._terminal('protocol_mismatch');return;
         }
+        if(packet.gameplayRevision!==GAMEPLAY_REVISION){this._terminal('content_mismatch');return;}
         clearTimeout(this.handshakeTimer);this.handshakeTimer=null;
         this.room=packet.room;this.seat=packet.seat;this.token=packet.token;
         this.connected=true;this.retryCount=0;this.retryStarted=0;
-        this.intent={type:'join',protocol:NETWORK_PROTOCOL,room:this.room,token:this.token};
+        this.intent={type:'join',protocol:NETWORK_PROTOCOL,gameplayRevision:GAMEPLAY_REVISION,room:this.room,token:this.token};
         try{this.storage?.setItem(NETWORK_TOKEN_PREFIX+this.room,this.token);}catch{}
         this._clearAttempt();
         this._setStatus('connected','Связь установлена');
         this.onWelcome?.(packet);
         this._startHeartbeat();
       }else if(packet.type==='room'){
+        if(Number.isSafeInteger(packet.controlEpoch)&&packet.controlEpoch<this.controlEpoch)return;
         if(Number.isSafeInteger(packet.controlEpoch))this.controlEpoch=packet.controlEpoch;
         this.roomState=packet;this.onRoom?.(packet);
       }else if(packet.type==='state'){
+        if(Number.isSafeInteger(packet.controlEpoch)&&packet.controlEpoch<this.controlEpoch)return;
+        if(packet.epoch===this.stateHeader?.epoch&&(packet.tick<this.stateHeader.tick||
+          Number.isSafeInteger(packet.stateSeq)&&packet.stateSeq<this.stateHeader.stateSeq))return;
+        this.stateHeader={epoch:packet.epoch,tick:packet.tick,stateSeq:packet.stateSeq??-1};
         if(Number.isSafeInteger(packet.controlEpoch))this.controlEpoch=packet.controlEpoch;
+        // A room announcement can precede its scene snapshot. Keep the old
+        // stage until this state is received; old input must not acquire a new
+        // interaction meaning while the client still displays the old stage.
+        this.stageRevision=packet.state?.operation?.revision??0;
         this.onState?.(packet);
       }else if(packet.type==='pong'){
         if(Number.isFinite(packet.sentAt)){const ms=Date.now()-packet.sentAt;if(ms>=0&&ms<30_000)this.onPong?.(ms);}
@@ -158,8 +170,12 @@ export class NetworkClient{
   }
   ready(){return this._send({type:'ready'});}
   sendInput(command){
+    if(!this.connected||!Number.isSafeInteger(this.controlEpoch)||!Number.isSafeInteger(this.stageRevision))return false;
+    return this._send({type:'input',seq:++this.seq,controlEpoch:this.controlEpoch,stageRevision:this.stageRevision,command});
+  }
+  expedition(command){
     if(!this.connected||!Number.isSafeInteger(this.controlEpoch))return false;
-    return this._send({type:'input',seq:++this.seq,controlEpoch:this.controlEpoch,command});
+    return this._send({type:'expedition',controlEpoch:this.controlEpoch,command});
   }
   setPaused(paused){return this._send({type:'pause',paused:!!paused});}
   setPresence(foreground){return this._send({type:'presence',foreground:!!foreground});}
@@ -172,7 +188,7 @@ export class NetworkClient{
     this.manualClose=true;this._send({type:'leave'});this._stopTimers();this._dropSocket();
     this._clearAttempt();
     if(this.room){try{this.storage?.removeItem(NETWORK_TOKEN_PREFIX+this.room);}catch{}}
-    this.room=null;this.seat=null;this.token=null;this.roomState=null;this.controlEpoch=null;this.intent=null;this.connected=false;
+    this.room=null;this.seat=null;this.token=null;this.roomState=null;this.controlEpoch=null;this.stageRevision=null;this.stateHeader=null;this.intent=null;this.connected=false;
     this._setStatus('closed','Вы вышли из комнаты');
   }
   _loadToken(room){try{return this.storage?.getItem(NETWORK_TOKEN_PREFIX+room)||null;}catch{return null;}}

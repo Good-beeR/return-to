@@ -25,6 +25,37 @@ export function settleSpring(value,velocity,target,frequency,dt){
   const offset=value-target,c=velocity+frequency*offset,decay=Math.exp(-frequency*dt);
   return {value:target+(offset+c*dt)*decay,velocity:(velocity-frequency*c*dt)*decay};
 }
+
+// The mast flexes independently of the heavy chassis. Angular frequency and
+// exponential decay are in radians/s and 1/s respectively. Length is in world units.
+export const ANTENNA_PROFILES=Object.freeze([
+  Object.freeze({length:.265,restZ:0,frequency:24,decay:12,drag:.21,bend:.30}),    // Atlas
+  Object.freeze({length:.315,restZ:-.14,frequency:20,decay:9,drag:.24,bend:.28}) // Vector
+]);
+export function createAntennaMotion(){return {x:0,z:0,vx:0,vz:0};}
+export function updateAntennaMotion(m,profile,drive,yaw,kick,dt){
+  if(!(dt>0))return m;
+  const c=Math.cos(yaw),s=Math.sin(yaw),speed=HOVER_PROFILES.hero.speed;
+  const forward=clamp((s*drive.vx+c*drive.vz)/speed,-1,1);
+  const side=clamp((c*drive.vx-s*drive.vz)/speed,-1,1);
+  // Air drag bends the tip against travel. Braking reverses the inertial
+  // load before the chassis stops. Only local pitch and roll are animated.
+  const {frequency:w,decay:d,drag,bend}=profile;
+  const targetX=clamp(-forward*drag-drive.forwardThrust*bend+kick,-.48,.48);
+  const targetZ=clamp(side*drag+drive.sideThrust*bend,-.48,.48);
+  // Exact underdamped spring for this sample, with a damped frequency w.
+  const envelope=Math.exp(-d*dt),a=envelope*Math.cos(w*dt),b=envelope*Math.sin(w*dt)/w;
+  const dx=m.x-targetX,dz=m.z-targetZ,k=w*w+d*d;
+  m.x=targetX+(a+d*b)*dx+b*m.vx;
+  m.z=targetZ+(a+d*b)*dz+b*m.vz;
+  m.vx=(a-d*b)*m.vx-k*b*dx;
+  m.vz=(a-d*b)*m.vz-k*b*dz;
+  // Fast alternating turns and sudden stops cannot drive the joint through its seat.
+  if(Math.abs(m.x)>.62){m.x=Math.sign(m.x)*.62;m.vx=0;}
+  if(Math.abs(m.z)>.62){m.z=Math.sign(m.z)*.62;m.vz=0;}
+  return m;
+}
+
 export function updateHoverMotion(m,profile,{vx=0,vz=0,ax,az,yaw=0,time=0,seed=0,brace=0,recoil=0,impact=0,stunned=false,charge=false,recover=false},dt){
   if(!(dt>0))return m;
   const max=profile.speed*1.6,mag=Math.hypot(vx,vz),limit=mag>max?max/mag:1,rawX=vx*limit,rawZ=vz*limit;
